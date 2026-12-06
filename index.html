@@ -128,6 +128,15 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 .digi span{font:500 15px Outfit;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 14px}
 .timerbig.txt{font-size:clamp(26px,3.2vw,54px)!important;padding:.4em 0}
 .wordbig.catv{color:var(--honey)}.wordlbl{font:600 17px Outfit;color:var(--honey);text-align:center;letter-spacing:.08em}.wordbig{font:600 clamp(40px,5.6vw,92px)/1.05 "Cormorant Garamond",serif;color:#fffaf2;text-align:center;margin:2px 0 8px;overflow-wrap:anywhere}.wordbig.empty{font:italic 500 clamp(18px,1.8vw,26px) "Cormorant Garamond",serif;color:#cfd8cc}
+.qboard{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1vw,16px);align-self:start;padding:clamp(10px,1.2vw,18px);border-radius:24px;background:linear-gradient(160deg,#22372b,#1a2b21);border:1px solid rgba(233,196,122,.45);box-shadow:0 20px 40px -26px rgba(43,33,25,.6)}
+.qboard.many{grid-template-columns:repeat(4,1fr)}
+.qt{position:relative;min-height:clamp(78px,9vw,150px);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;background:linear-gradient(#fbf3e3,#f1e2c6);border:2px solid #e9c47a;color:#2b2119;transition:transform .5s,opacity .5s,background .5s;transform-style:preserve-3d}
+.qt b{position:absolute;top:8px;left:12px;font:700 clamp(13px,1.1vw,18px) Orbitron,Outfit;color:#b98222}
+.qt span{font:600 clamp(20px,2.3vw,40px)/1.05 "Cormorant Garamond",serif}
+.qt.used{opacity:.38;filter:grayscale(.5)}.qt.used::after{content:"sudah dipilih";position:absolute;bottom:6px;font:500 clamp(11px,.9vw,14px) Outfit;color:#5b4a38}
+.qt.sel{opacity:1;filter:none;background:linear-gradient(#e9c47a,#d9a441);border-color:#fffaf2;box-shadow:0 0 0 4px rgba(233,196,122,.45),0 18px 30px -12px rgba(0,0,0,.5);animation:flip .8s ease both}.qt.sel::after{content:"dipilih";color:#2b2119;font-weight:700}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(1.05)}100%{transform:rotateY(0) scale(1.04)}}
+.cats .chip.usedc{opacity:.55;text-decoration:line-through}
 .wsec{border-top:2px solid var(--line);padding-top:12px;margin-top:14px}.wh{display:flex;gap:10px;align-items:flex-start;font:700 18px Outfit}.wh small{display:block;font:400 14px Outfit;color:var(--muted,#7a6a58);margin-top:2px}.wn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--honey);color:var(--ink);display:grid;place-items:center;font:700 16px Outfit}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.cats .chip{border-radius:999px;background:#f1e2c6;border:1.5px solid var(--gold);font:600 16px Outfit;min-height:44px;padding:6px 18px}.cats .chip.on{background:var(--ink);color:var(--honey);border-color:var(--ink);box-shadow:0 0 0 3px rgba(233,196,122,.55)}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}.wgrid button{min-height:54px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 10px -6px rgba(43,33,25,.35);font:600 17px Outfit}.wgrid button.used{opacity:.5;text-decoration:line-through;box-shadow:none;background:transparent}.wgrid button.ed{border-style:dashed}.wgrid button.cur{background:var(--honey);color:var(--ink);opacity:1;text-decoration:none}.chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
@@ -395,7 +404,7 @@ const DICE = [
 
 // ====== STATE ======
 let scores = [], words = [], state = {current:null, reveal:false}, mode = "demo", pin = null;
-const SEED={Hewan:["Gajah","Kucing","Monyet","Kelinci","Burung","Ular","Kanguru","Pinguin","Ayam","Kepiting"],Superhero:["Superman","Spiderman","Iron Man","Batman","Hulk","Captain America","Thor","Wonder Woman","Flash","Aquaman"],Natal:["Sinterklas","Pohon Natal","Rusa","Malaikat","Bintang","Bayi Yesus","Kado","Lonceng","Manusia Salju","Paduan Suara"],Profesi:["Dokter","Polisi","Koki","Guru","Pilot","Pemadam Kebakaran","Fotografer","Petani","Tukang Cukur","Dirigen"],Kegiatan:["Sikat Gigi","Mandi","Menyetir","Memasak","Tidur","Selfie","Menyapu","Berdoa","Menyanyi","Berenang"],Olahraga:["Bulu Tangkis","Sepak Bola","Basket","Tinju","Panahan","Golf","Lari","Angkat Besi","Bowling","Bersepeda"],"Alat Musik":["Gitar","Drum","Piano","Biola","Terompet","Seruling","Harmonika","Saksofon","Angklung","Bass"]};
+const SEED={Superhero:["Superman","Spiderman","Iron Man","Batman","Hulk","Captain America","Thor","Wonder Woman"],"Alat Musik":["Gitar","Drum","Piano","Biola","Terompet","Seruling","Angklung","Saksofon"],Hewan:["Gajah","Kelinci","Monyet","Kanguru","Pinguin","Ular","Burung","Kepiting"],Olahraga:["Bulu tangkis","Renang","Sepak bola","Basket","Tinju","Panahan","Bowling","Golf"],Natal:["Sinterklas","Pohon Natal","Rusa","Manusia salju","Hadiah","Lonceng","Lilin","Bintang"],"Tokoh Kisah Natal":["Maria","Yusuf","Bayi Yesus","Malaikat","Gembala","Orang Majus","Domba","Raja Herodes"],Ekspresi:["Marah","Kaget","Malu","Ngantuk","Sedih","Takut","Bingung","Jijik"],"Kartun Anak":["Elsa","Doraemon","Upin Ipin","SpongeBob","Pikachu","Mickey Mouse","Shrek","Minion"],Kendaraan:["Motor","Mobil","Pesawat","Kereta","Sepeda","Kapal","Helikopter","Becak"]};
 const seedWords=()=>{ let i=1000; return Object.entries(SEED).flatMap(([c,ws])=>ws.map(w=>({id:i++,cat:c,word:w,active:true}))); };
 
 const sum = f => scores.filter(r=>!r.voided).filter(f).reduce((a,r)=>a+(r.points|0),0);
@@ -430,7 +439,8 @@ const api = {
       if(fn==="set_q") d.state.q=args.p_q;
       if(fn==="add_word"){ d.words=d.words||seedWords(); d.words.push({id:Date.now(),cat:args.p_cat.trim(),word:args.p_word.trim(),active:true}); }
       if(fn==="edit_word"){ (d.words||[]).forEach(w=>{ if(w.id===args.p_id){ if(args.p_cat) w.cat=args.p_cat.trim(); if(args.p_word) w.word=args.p_word.trim(); if(args.p_active!==null&&args.p_active!==undefined) w.active=args.p_active; } }); }
-      if(fn==="show_cat"){ d.state.cat=args.p_cat; d.state.word=null; }
+      if(fn==="show_cat"){ d.state.word=null; d.state.cat=args.p_cat; if(args.p_cat==null) d.state.cats_used=[]; else { d.state.board=true; const u=d.state.cats_used||[]; if(!u.includes(args.p_cat)) u.push(args.p_cat); d.state.cats_used=u; } }
+      if(fn==="set_board"){ d.state.board=!!args.p_on; }
       if(fn==="show_word"){ d.state.word=args.p_word; if(args.p_end){ d.state.t_game="telepathy"; d.state.t_end=args.p_end; d.state.t_left=null; } }
       if(fn==="set_kado"){ const tot=Math.max(1,Math.min(args.p_total??d.state.k_total??20,200)); d.state.k_total=tot; d.state.k_turn=Math.max(0,Math.min(args.p_turn??d.state.k_turn??0,tot)); }
       if(fn==="set_timer"){ d.state.t_game=args.p_game; d.state.t_end=args.p_end; d.state.t_left=args.p_left; }
@@ -529,7 +539,7 @@ $("#gameViews").innerHTML=GAMES.map(g=>`
   <div class="gamehead"><div><span class="tag">${g.time}</span><span class="tag k">${g.kind==="anak"?"Game anak":"Game dewasa"} · ${esc(g.pic)}</span><h1 style="margin-top:8px">${g.title}</h1></div>
   <div id="gs-${g.id}" style="font:600 clamp(18px,2vw,30px) Outfit"></div></div>
   <div class="stagewrap">
-    <div class="stage"><svg viewBox="0 0 800 400" id="sc-${g.id}" class="scene">${g.svg()}</svg><div class="cap" id="cap-${g.id}"></div></div>
+    ${g.nq?`<div class="qboard hidden" id="qBoard"></div>`:""}<div class="stage"><svg viewBox="0 0 800 400" id="sc-${g.id}" class="scene">${g.svg()}</svg><div class="cap" id="cap-${g.id}"></div></div>
     <div>
       <div class="tbox">${g.nq?`<div class="wordlbl" id="wLbl">Kata</div><div class="wordbig" id="wordBig"></div>`:""}<div class="timerbig" data-tm="${g.id}"></div>${tctrl(g.id)}</div>
       <ol class="steps" style="margin-top:12px" id="st-${g.id}">${g.steps.map((s,i)=>`<li data-i="${i+1}">${s}</li>`).join("")}</ol>
@@ -630,6 +640,8 @@ function render(before=[0,0]){
   GAMES.forEach(g=>{ const el=$("#gs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.innerHTML=(g.nq?`<span class="digi"><b>${state.q||1}/${g.nq}</b><span>Soal</span></span>`:"")+`<span class="digi"><b>${String(x.s).padStart(2,"0")}</b><span>Tim Suami</span></span><span class="digi i"><b>${String(x.i).padStart(2,"0")}</b><span>Tim Istri</span></span>`; } else { const k=kids(g.id).slice(0,3); el.innerHTML=k.length?k.map(([n,p],i)=>`<span class="rk">${i+1}</span>${esc(n)} ${p}`).join(" &nbsp; "):`<span class="muted" style="font-size:15px">Dinilai terpisah · hadiah khusus anak</span>`; } });
   const kt0=state.k_turn||0, kn=state.k_total||20, ktxt = kt0===0 ? `Siap · ${kn} peserta` : (kt0>=kn ? `Semua sudah melempar (${kn}/${kn})` : `Giliran ${kt0} / ${kn}`);
   $("#kTurn").textContent=ktxt; const kj=$("#kTurnJ"); if(kj) kj.textContent=ktxt;
+  const qb=$("#qBoard"); if(qb){ const cats=[...new Set(words.map(w=>w.cat))], used=state.cats_used||[], on=!!state.board; qb.classList.toggle("hidden",!on); qb.classList.toggle("many",cats.length>9); qb.nextElementSibling.classList.toggle("hidden",on);
+    const html=cats.map((c,i)=>`<div class="qt ${c===state.cat?"sel":used.includes(c)?"used":""}"><b>${i+1}</b><span>${esc(c)}</span></div>`).join(""); if(qb.dataset.h!==html){ qb.innerHTML=html; qb.dataset.h=html; } }
   const wbg=$("#wordBig"); if(wbg){ const w=state.word, c=state.cat; $("#wLbl").textContent=w?(c?"Kategori "+c+" · Kata":"Kata"):(c?"Kategori":"Kata"); wbg.textContent=w||c||"Menunggu kata dari juri…"; wbg.classList.toggle("empty",!w&&!c); wbg.classList.toggle("catv",!w&&!!c); }
   follow();
   renderReveal(tS,tI); renderJudge();
@@ -659,13 +671,14 @@ $("#curSel").onchange=e=>act("set_state",{p_current:e.target.value||null,p_revea
 $("#curAuto").onclick=()=>act("set_state",{p_current:null,p_reveal:null},"Mengikuti jam");
 $("#revOn").onclick=()=>{ act("set_state",{p_current:state.current,p_reveal:true},"Pemenang dibuka!"); location.hash="juara"; };
 $("#revOff").onclick=()=>act("set_state",{p_current:state.current,p_reveal:false},"Tirai ditutup");
-$("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; act("void_all",{},"Semua skor direset").then(()=>act("set_state",{p_current:null,p_reveal:false})).then(()=>act("set_q",{p_q:1})).then(()=>act("set_timer",{p_game:null,p_end:null,p_left:null})).then(()=>act("set_kado",{p_turn:0,p_total:null})).then(()=>act("show_word",{p_word:null,p_end:null})).then(()=>act("show_cat",{p_cat:null})); };
+$("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; act("void_all",{},"Semua skor direset").then(()=>act("set_state",{p_current:null,p_reveal:false})).then(()=>act("set_q",{p_q:1})).then(()=>act("set_timer",{p_game:null,p_end:null,p_left:null})).then(()=>act("set_kado",{p_turn:0,p_total:null})).then(()=>act("show_word",{p_word:null,p_end:null})).then(()=>act("show_cat",{p_cat:null})).then(()=>act("set_board",{p_on:false})); };
 $("#jGames").innerHTML=GAMES.map(g=>{
   if(g.nq){ const ppl=side=>[1,2,3,4,5,6,7].map(n=>`<button class="${side==="suami"?"bs":"bi"}" data-add="${g.id}|${side}|${n}">${n} orang</button>`).join("");
     return `<div class="card"><h3>${g.title}</h3><p class="muted" style="margin:0">${g.scoring}</p>
     <div class="jrow" id="qrow">${Array.from({length:g.nq},(_,i)=>`<button data-q="${i+1}">Soal ${i+1}</button>`).join("")}</div>
     <div class="wsec"><div class="wh"><span class="wn">1</span><div>Pilih kategori<small>Dipilih tim yang maju. Langsung tampil di proyektor, kata masih rahasia.</small></div></div>
-      <div class="cats" id="catRow"></div></div>
+      <div class="cats" id="catRow"></div>
+      <div class="jrow"><button data-board="1" id="boardBtn">Tampilkan papan kategori</button><button data-bres="1">Reset papan</button></div></div>
     <div class="wsec"><div class="wh"><span class="wn">2</span><div>Pilih kata<small>Kata tampil di proyektor dan hitungan 1-2-3 langsung berjalan.</small></div></div>
       <div class="wgrid" id="wordGrid"></div>
       <div class="jrow"><button class="bg big" data-wrand="1">Kata acak</button><button data-whide="1">Sembunyikan kata</button></div></div>
@@ -707,6 +720,8 @@ $("#undoBtn").onclick=()=>{ if(undoId==null) return; const id=undoId; undoId=nul
 $("#jGames").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
   const key=b.dataset.add||b.dataset.kid||""; if(key&&lastTap.k===key&&Date.now()-lastTap.t<400){ toast("Tombol ditekan dua kali, diabaikan"); return; } lastTap={k:key,t:Date.now()};
   if(b.dataset.q){ act("set_q",{p_q:+b.dataset.q},"Soal "+b.dataset.q); return; }
+  if(b.dataset.board){ act("set_board",{p_on:!state.board},state.board?"Proyektor: animasi aturan":"Proyektor: papan kategori"); return; }
+  if(b.dataset.bres){ act("show_cat",{p_cat:null},"Papan kategori direset"); return; }
   if(b.dataset.cat){ wb.cat=b.dataset.cat; renderWords(); if(!wb.edit) act("show_cat",{p_cat:wb.cat},"Kategori tampil: "+wb.cat); return; }
   if(b.dataset.wrand){ const list=words.filter(w=>w.cat===wb.cat); if(!list.length){ toast("Kategori ini belum ada kata"); return; } let pool=list.filter(w=>!wb.used.has(w.word)); if(!pool.length){ toast("Semua kata sudah terpakai, diacak ulang"); pool=list; } const w=pool[Math.floor(Math.random()*pool.length)]; wb.used.add(w.word); act("show_word",{p_word:w.word,p_end:new Date(Date.now()+3000).toISOString()},"Tampil: "+w.word); renderWords(); return; }
   if(b.dataset.wid){ const w=words.find(x=>String(x.id)===b.dataset.wid); if(!w) return;
@@ -730,7 +745,7 @@ $("#log").onclick=e=>{ const b=e.target.closest("[data-del]"); if(b) act("void_s
 const wb={cat:null,edit:false,id:null,used:new Set()};
 function renderWords(){ const grid=$("#wordGrid"); if(!grid) return;
   const cats=[...new Set(words.map(w=>w.cat))]; if(!wb.cat) wb.cat=cats[0]||null; if(wb.cat&&!cats.includes(wb.cat)) cats.push(wb.cat);
-  $("#catRow").innerHTML=cats.map(c=>`<button class="chip ${c===wb.cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  const used=state.cats_used||[]; $("#catRow").innerHTML=cats.map(c=>`<button class="chip ${c===wb.cat?"on":""} ${used.includes(c)&&c!==state.cat?"usedc":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join(""); const bb=$("#boardBtn"); if(bb) bb.textContent=state.board?"Kembali ke animasi aturan":"Tampilkan papan kategori";
   const list=words.filter(w=>w.cat===wb.cat);
   grid.innerHTML=list.length?list.map(w=>`<button data-wid="${w.id}" class="${wb.edit?"ed":""} ${wb.used.has(w.word)&&!wb.edit?"used":""} ${wb.id===w.id?"bg":""} ${!wb.edit&&state.word===w.word?"cur":""}">${esc(w.word)}</button>`).join(""):`<span class="muted">Belum ada kata.</span>`;
   $("#catlist").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
