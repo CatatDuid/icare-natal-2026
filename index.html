@@ -34,7 +34,7 @@ nav a{flex:none;color:var(--ink);text-decoration:none;font:500 15px Outfit,sans-
 nav a:hover{background:#fff}
 nav a.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
 nav a.jr{margin-left:auto}
-.tg{padding:8px 12px;font-size:14px;min-height:40px;white-space:nowrap}.tg.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.tg::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#cbb894;margin-right:7px;vertical-align:middle}.tg.on::before{background:var(--honey)}
+.tg{padding:8px 12px;font-size:14px;min-height:40px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.tg .tl{display:inline}.tg.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}.tg{opacity:.75}.tg.on{opacity:1}
 button,.btn{font:500 16px Outfit,sans-serif;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 2px rgba(43,33,25,.06);transition:background .2s,transform .1s}
 button:hover{background:#fff}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
@@ -157,7 +157,7 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 .banner{background:#f1e2c6;border:1px solid #e3cc9e;border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:15px}
 .hidden{display:none!important}
 @media (max-width:800px){.stagewrap{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.fsl{display:none}.now,.tg{display:none}.top{justify-content:space-between}.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vs{display:none}.team{border-radius:20px}.team::before{inset:6px}nav a.jr{margin-left:0}.brand{font-size:19px}}
+@media (max-width:600px){.fsl{display:none}.now,.tg .tl{display:none}.tg{padding:8px 10px;min-width:44px;justify-content:center}.top{gap:6px}.brand{flex:1;overflow:hidden;text-overflow:ellipsis}.top{justify-content:space-between}.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vs{display:none}.team{border-radius:20px}.team::before{inset:6px}nav a.jr{margin-left:0}.brand{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
 </style>
 </head>
@@ -168,7 +168,7 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
   <div class="top">
     <div class="brand">Christmas Icare <i>the Chosen</i></div>
     <div class="now" id="nowline"><span class="live" id="live"></span>Memuat…</div>
-    <button id="sndBtn" class="tg" aria-pressed="false" title="Efek suara lembut">Suara</button><button id="narBtn" class="tg" aria-pressed="false" title="Narasi aturan dalam Bahasa Indonesia">Narasi</button><button id="fs" title="Layar penuh (tombol F)">⛶<span class="fsl"> Layar penuh</span></button>
+    <button id="sndBtn" class="tg" aria-pressed="false" title="Efek suara lembut"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="tl">Suara</span></button><button id="narBtn" class="tg" aria-pressed="false" title="Narasi aturan dalam Bahasa Indonesia"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tl">Narasi</span></button><button id="fs" title="Layar penuh (tombol F)">⛶<span class="fsl"> Layar penuh</span></button>
   </div>
   <nav id="nav"></nav>
 </header>
@@ -439,7 +439,7 @@ $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast(
 
 // ====== SUARA & NARASI ======
 const AU={snd:false,nar:false,ctx:null};
-try{ AU.snd=localStorage.getItem("icare_snd")==="1"; AU.nar=localStorage.getItem("icare_nar")==="1"; }catch(e){}
+try{ AU.snd=localStorage.getItem("icare_snd")!=="0"; AU.nar=localStorage.getItem("icare_nar")==="1"; }catch(e){}
 function ac(){ if(!AU.ctx){ try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(AU.ctx.state==="suspended") AU.ctx.resume().catch(()=>{}); return AU.ctx; }
 function bell(f,t0=0,vol=.1,len=1.6){ if(!AU.snd) return; const c=ac(); if(!c) return; const t=c.currentTime+t0+.02;
   [[1,1],[2.01,.32],[3.03,.1]].forEach(([m,v])=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+len/m); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+len+.05); }); }
@@ -453,7 +453,7 @@ function say(text,done){ if(!AU.nar||!hasTTS){ done&&done(); return; } let fin=f
   setTimeout(f,3000+text.length*90); }
 function hush(){ try{ hasTTS&&speechSynthesis.cancel(); }catch(e){} }
 function syncAU(){ [["#sndBtn",AU.snd],["#narBtn",AU.nar]].forEach(([q,v])=>{ const b=$(q); b.classList.toggle("on",v); b.setAttribute("aria-pressed",String(v)); }); try{ localStorage.setItem("icare_snd",AU.snd?"1":"0"); localStorage.setItem("icare_nar",AU.nar?"1":"0"); }catch(e){} }
-document.addEventListener("click",()=>{ if(AU.snd) ac(); },{capture:true});
+["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ if(AU.snd) ac(); },{capture:true,passive:true}));
 // ====== VIEW GAME ======
 const scn={};
 const tctrl = id => `<div class="ctrl tctrl hidden"><button class="bg" data-t="start|${id}">▶ Mulai timer</button><button data-t="pause|${id}">⏸ Jeda</button><button data-t="reset|${id}">↺ Reset ${mmssS(GBY[id].timer||60)}</button></div>`;
