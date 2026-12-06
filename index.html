@@ -121,6 +121,7 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 .digi b{font:700 clamp(34px,5vw,78px) Orbitron,monospace;background:#22372b;color:var(--honey);border-radius:16px;padding:6px 18px;min-width:2.6em;text-align:center;box-shadow:inset 0 0 0 1px rgba(233,196,122,.4)}
 .digi.i b{background:#5d2125}
 .digi span{font:500 15px Outfit;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 14px}
+.timerbig.txt{font-size:clamp(26px,3.2vw,54px)!important;padding:.4em 0}
 .timerbig.end{color:#e58a6f;animation:bump .8s ease 3}
 /* dice */
 .faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -307,9 +308,9 @@ const GAMES = [
        <text x="400" y="120" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="${G}">1 cup di tiap tangan</text></g>
      <g class="k a2 mv"><g transform="translate(200 250)">${pair(I)}${cot(0,-30)}</g></g>
      <g class="k pop a4" transform="translate(400 40)"><rect x="-150" y="0" width="300" height="56" rx="16" fill="${G}"/><text y="38" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">Juara 1: 10 · 2: 8 · 3: 6</text></g>`}},
-  {id:"telepathy", kind:"dewasa", title:"Telepathy Runningman", time:"20.00–20.15", pic:"Daniel", step:1,
-   scoring:"5 soal Tim Suami, 5 soal Tim Istri. 1 poin tiap orang yang gayanya sama.",
-   steps:["Juri menyebut 1 kata, misalnya \"GAJAH\".","Hitungan 3, semua anggota tim langsung memeragakan, tanpa diskusi.","Dihitung berapa orang yang gayanya sama.","Tiap orang yang sama = 1 poin. 5 soal per tim."],
+  {id:"telepathy", kind:"dewasa", title:"Telepathy Runningman", time:"20.00–20.15", pic:"Daniel", step:1, timer:3, countdown:true, nq:5,
+   scoring:"Total 5 soal. Poin = jumlah orang yang gayanya sama (1–7 orang).",
+   steps:["MC membacakan 1 kata, misalnya \"GAJAH\".","Hitungan 1, 2, 3, semua anggota tim langsung memeragakan, tanpa diskusi.","Dihitung berapa orang yang gayanya sama.","Poin = jumlah orang yang sama. Total 5 soal."],
    svg:()=>{ let ppl=""; const xs=[130,265,400,535,670]; const same=[0,1,3];
      xs.forEach((x,i)=>{ const s=same.includes(i);
        ppl+=person(x,220,S,1);
@@ -380,6 +381,7 @@ const api = {
       if(fn==="void_score") d.scores.forEach(r=>{ if(r.id===args.p_id) r.voided=true; });
       if(fn==="set_state"){ if(args.p_current!==undefined) d.state.current=args.p_current; if(args.p_reveal!==null&&args.p_reveal!==undefined) d.state.reveal=args.p_reveal; }
       if(fn==="void_all") d.scores.forEach(r=>r.voided=true);
+      if(fn==="set_q") d.state.q=args.p_q;
       if(fn==="set_timer"){ d.state.t_game=args.p_game; d.state.t_end=args.p_end; d.state.t_left=args.p_left; }
       demo.write(d); return true;
     }
@@ -456,7 +458,7 @@ function syncAU(){ [["#sndBtn",AU.snd],["#narBtn",AU.nar]].forEach(([q,v])=>{ co
 ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ if(AU.snd) ac(); },{capture:true,passive:true}));
 // ====== VIEW GAME ======
 const scn={};
-const tctrl = id => `<div class="ctrl tctrl hidden"><button class="bg" data-t="start|${id}">▶ Mulai timer</button><button data-t="pause|${id}">⏸ Jeda</button><button data-t="reset|${id}">↺ Reset ${mmssS(GBY[id].timer||60)}</button></div>`;
+const tctrl = id => GBY[id].countdown ? `<div class="ctrl tctrl hidden"><button class="bg big" data-t="start|${id}">▶ Hitung 1-2-3</button></div>` : `<div class="ctrl tctrl hidden"><button class="bg" data-t="start|${id}">▶ Mulai timer</button><button data-t="pause|${id}">⏸ Jeda</button><button data-t="reset|${id}">↺ Reset ${mmssS(GBY[id].timer||60)}</button></div>`;
 const mmssS = n => `${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
 $("#gameViews").innerHTML=GAMES.map(g=>`
 <section class="view" id="v-${g.id}">
@@ -491,12 +493,12 @@ const dur = id => GBY[id]?.timer || 60;
 function tLeft(id){ if(state.t_game!==id) return dur(id); if(state.t_end) return Math.max(0,Math.ceil((Date.parse(state.t_end)-Date.now())/1000)); return state.t_left ?? dur(id); }
 const mmss = n => `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`;
 function tickTimers(){ document.querySelectorAll("[data-tm]").forEach(el=>{ const id=el.dataset.tm, l=tLeft(id), run=state.t_game===id&&!!state.t_end;
-  const txt = (run&&l===0) ? "Waktu habis!" : mmss(l); if(el.textContent!==txt) el.textContent=txt; el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
+  const cd=GBY[id]?.countdown; const txt = cd ? (run ? (l>0 ? String(dur(id)+1-l) : "Peragakan!") : "1 · 2 · 3") : ((run&&l===0) ? "Waktu habis!" : mmss(l)); if(el.textContent!==txt) el.textContent=txt; el.classList.toggle("txt",txt.length>5); el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
   document.querySelectorAll(".tctrl").forEach(c=>c.classList.toggle("hidden",!pin)); }
 const lastL={};
-setInterval(()=>{ tickTimers(); GAMES.forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); } lastL[id]=run?l:undefined; }); },250);
+setInterval(()=>{ tickTimers(); GAMES.forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); } lastL[id]=run?l:undefined; }); },250);
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; const [cmd,id]=b.dataset.t.split("|"); const l=tLeft(id);
-  if(cmd==="start"){ const left=l>0?l:dur(id); act("set_timer",{p_game:id,p_end:new Date(Date.now()+left*1000).toISOString(),p_left:null},"Timer mulai"); }
+  if(cmd==="start"){ const left=(l>0&&!GBY[id].countdown)?l:dur(id); act("set_timer",{p_game:id,p_end:new Date(Date.now()+left*1000).toISOString(),p_left:null},"Timer mulai"); }
   if(cmd==="pause") act("set_timer",{p_game:id,p_end:null,p_left:l},"Timer dijeda");
   if(cmd==="reset") act("set_timer",{p_game:id,p_end:null,p_left:dur(id)},"Timer direset");
 });
@@ -559,7 +561,7 @@ function render(before=[0,0]){
   $("#perGame").innerHTML=GAMES.filter(g=>g.kind==="dewasa").map(g=>{ const x=gameScore(g.id); return `<div class="kv"><span>${g.title}</span><b><span style="color:var(--green)">${x.s}</span> : <span style="color:var(--red)">${x.i}</span></b></div>`; }).join("");
   const kt=kids(); $("#kidsTop").innerHTML = kt.length ? kt.slice(0,5).map(([n,p],i)=>`<div class="kv"><span><span class="rk">${i+1}</span>${esc(n)}</span><b>${p} poin</b></div>`).join("") : `<p class="muted" style="margin:0">Belum ada skor anak.</p>`;
   $("#rdList").innerHTML=RUNDOWN.map((r,i)=>`<li class="${r.id===cid?"cur":ci>=0&&i<ci?"done":""}"><div class="tm">${r.s}<small>s/d ${r.e}</small></div><div><div class="tt">${r.g||r.id==="kado"||r.id==="juara"?`<a href="#${r.id}">${esc(r.t)}</a>`:esc(r.t)}</div><div class="ds">${esc(r.d)}</div><span class="pic">PIC: ${esc(r.p)}</span></div></li>`).join("");
-  GAMES.forEach(g=>{ const el=$("#gs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.innerHTML=`<span class="digi"><b>${String(x.s).padStart(2,"0")}</b><span>Tim Suami</span></span><span class="digi i"><b>${String(x.i).padStart(2,"0")}</b><span>Tim Istri</span></span>`; } else { const k=kids(g.id).slice(0,3); el.innerHTML=k.length?k.map(([n,p],i)=>`<span class="rk">${i+1}</span>${esc(n)} ${p}`).join(" &nbsp; "):`<span class="muted" style="font-size:15px">Dinilai terpisah · hadiah khusus anak</span>`; } });
+  GAMES.forEach(g=>{ const el=$("#gs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.innerHTML=(g.nq?`<span class="digi"><b>${state.q||1}/${g.nq}</b><span>Soal</span></span>`:"")+`<span class="digi"><b>${String(x.s).padStart(2,"0")}</b><span>Tim Suami</span></span><span class="digi i"><b>${String(x.i).padStart(2,"0")}</b><span>Tim Istri</span></span>`; } else { const k=kids(g.id).slice(0,3); el.innerHTML=k.length?k.map(([n,p],i)=>`<span class="rk">${i+1}</span>${esc(n)} ${p}`).join(" &nbsp; "):`<span class="muted" style="font-size:15px">Dinilai terpisah · hadiah khusus anak</span>`; } });
   renderReveal(tS,tI); renderJudge();
 }
 let lastReveal=null;
@@ -589,6 +591,13 @@ $("#revOn").onclick=()=>{ act("set_state",{p_current:state.current,p_reveal:true
 $("#revOff").onclick=()=>act("set_state",{p_current:state.current,p_reveal:false},"Tirai ditutup");
 $("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; act("void_all",{},"Semua skor direset"); };
 $("#jGames").innerHTML=GAMES.map(g=>{
+  if(g.nq){ const ppl=side=>[1,2,3,4,5,6,7].map(n=>`<button class="${side==="suami"?"bs":"bi"}" data-add="${g.id}|${side}|${n}">${n} orang</button>`).join("");
+    return `<div class="card"><h3>${g.title}</h3><p class="muted" style="margin:0">${g.scoring}</p>
+    <div class="jrow" id="qrow">${Array.from({length:g.nq},(_,i)=>`<button data-q="${i+1}">Soal ${i+1}</button>`).join("")}</div>
+    <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}
+    <p style="margin:10px 0 0;font-weight:700">Tim Suami: berapa orang yang sama?</p><div class="jrow">${ppl("suami")}</div>
+    <p style="margin:6px 0 0;font-weight:700">Tim Istri: berapa orang yang sama?</p><div class="jrow">${ppl("istri")}</div>
+    <div class="muted" id="jgs-${g.id}"></div></div>`; }
   if(g.kind==="dewasa"){ const st=g.step; return `<div class="card"><h3>${g.title}</h3><p class="muted" style="margin:0">${g.scoring}</p>
     <div class="jrow"><button class="bs big" data-add="${g.id}|suami|${st}">+${st} Suami</button><button class="bi big" data-add="${g.id}|istri|${st}">+${st} Istri</button></div>
     <div class="jrow"><button data-add="${g.id}|suami|-${st}">−${st} Suami</button><button data-add="${g.id}|istri|-${st}">−${st} Istri</button></div>
@@ -600,17 +609,19 @@ $("#jGames").innerHTML=GAMES.map(g=>{
     <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}<div class="muted" id="jgs-${g.id}"></div></div>`;
 }).join("")+`<datalist id="kidlist"></datalist>`;
 $("#jGames").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
-  if(b.dataset.add){ const [g,side,p]=b.dataset.add.split("|"); act("add_score",{p_game:g,p_side:side,p_kid:null,p_points:+p},`${+p>0?"+":""}${p} Tim ${side==="suami"?"Suami":"Istri"}`); }
+  if(b.dataset.q){ act("set_q",{p_q:+b.dataset.q},"Soal "+b.dataset.q); return; }
+  if(b.dataset.add){ const [g,side,p]=b.dataset.add.split("|"); act("add_score",{p_game:g,p_side:side,p_kid:GBY[g].nq?`Soal ${state.q||1}`:null,p_points:+p},`${+p>0?"+":""}${p} Tim ${side==="suami"?"Suami":"Istri"}`); }
   if(b.dataset.kid){ const [g,p]=b.dataset.kid.split("|"); const nm=$("#kid-"+g).value.trim(); if(!nm){ toast("Isi nama anak dulu"); $("#kid-"+g).focus(); return; } act("add_score",{p_game:g,p_side:"anak",p_kid:nm.slice(0,40),p_points:+p},`${+p>0?"+":""}${p} untuk ${nm}`); }
 };
 $("#log").onclick=e=>{ const b=e.target.closest("[data-del]"); if(b) act("void_score",{p_id:+b.dataset.del},"Skor dibatalkan"); };
 function renderJudge(){
   const on=!!pin; $("#pinGate").classList.toggle("hidden",on); $("#judge").classList.toggle("hidden",!on); if(!on) return;
   $("#curSel").value=state.current||"";
+  document.querySelectorAll("#qrow [data-q]").forEach(b=>b.classList.toggle("bg",+b.dataset.q===(state.q||1)));
   GAMES.forEach(g=>{ const el=$("#jgs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.textContent=`Skor game ini: Suami ${x.s} · Istri ${x.i}`; } else { const k=kids(g.id); el.textContent=k.length?"Skor: "+k.map(([n,p])=>`${n} ${p}`).join(", "):"Belum ada skor."; } });
   $("#kidlist").innerHTML=kids().map(([n])=>`<option value="${esc(n)}">`).join("");
   const last=scores.filter(r=>!r.voided).slice(-15).reverse();
-  $("#log").innerHTML=last.length?last.map(r=>{ const t=new Date(r.created_at); const hh=isNaN(t)?"":`${String(t.getHours()).padStart(2,"0")}.${String(t.getMinutes()).padStart(2,"0")}`; const who=r.side==="anak"?esc(r.kid):r.side==="suami"?"Tim Suami":"Tim Istri";
+  $("#log").innerHTML=last.length?last.map(r=>{ const t=new Date(r.created_at); const hh=isNaN(t)?"":`${String(t.getHours()).padStart(2,"0")}.${String(t.getMinutes()).padStart(2,"0")}`; const who=r.side==="anak"?esc(r.kid):(r.side==="suami"?"Tim Suami":"Tim Istri")+(r.kid?` (${esc(r.kid)})`:"");
     return `<li><span>${hh} · ${esc(GBY[r.game]?.title||r.game)} · ${who} <b>${r.points>0?"+":""}${r.points|0}</b></span><button data-del="${r.id}">Hapus</button></li>`; }).join(""):`<li class="muted">Belum ada skor.</li>`;
 }
 
