@@ -203,10 +203,11 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 
   <section class="view" id="v-kado">
     <div class="gamehead"><div><span class="tag">20.45–21.00</span><span class="tag k">Henry & Daniel</span><h1 style="margin-top:8px">Tukar Kado</h1></div></div>
-    <p class="sub">Semua duduk melingkar memegang kado. Bergiliran, tiap orang melempar dadu bantal lalu ikuti angka yang keluar.</p>
+    <p class="sub">Semua duduk melingkar memegang kado. Bergiliran, tiap orang melempar dadu bantal 1 kali lalu ikuti angka yang keluar. Selesai setelah semua kebagian giliran (batas waktu 5 menit).</p>
     <div class="stagewrap">
       <div class="stage"><svg id="circle" viewBox="0 0 600 420" aria-label="Animasi tukar kado"></svg><div class="cap" id="kadoCap"></div></div>
       <div>
+        <div class="tbox" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><div id="kTurn" style="font:600 clamp(22px,2.4vw,38px) Outfit;color:var(--honey)"></div><div class="timerbig" data-tm="kado" style="font-size:clamp(30px,3.4vw,56px)"></div><div id="kTctrl" style="flex-basis:100%"></div></div>
         <div class="faces" id="faces"></div>
         <div class="ctrl"><button id="autoKado">⏸ Jeda animasi</button><button id="rollBtn" class="bg">Dadu digital (opsional)</button></div>
         <div id="dieBox" class="hidden" style="margin-top:12px;text-align:center"><svg class="bigdie" id="bigDie" viewBox="0 0 100 100"></svg><div id="dieTxt" style="font:600 24px Outfit;margin-top:8px"></div></div>
@@ -295,17 +296,16 @@ const GAMES = [
      <g class="k pop a4" transform="translate(400 120)"><rect x="-150" y="-28" width="300" height="52" rx="14" fill="${G}"/><text y="10" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">+1 untuk Tim Istri</text></g>`},
   {id:"reindeer", kind:"anak", title:"Reindeer's Cup", time:"19.45–20.00", pic:"Aurel", place:true,
    scoring:"Juara 1 = 10 poin, juara 2 = 8 poin, juara 3 = 6 poin.",
-   steps:["Setiap anak memegang 2 cup: satu di tangan kiri, satu di tangan kanan.","Jepit kapas memakai kedua cup, tanpa menyentuhnya dengan tangan.","Pindahkan kapas ke wadah tujuan secepat dan sebanyak mungkin.","Juara 1, 2, dan 3 mendapat 10, 8, dan 6 poin."],
+   steps:["Masukkan tangan ke dalam cup: satu cup di tangan kiri, satu di tangan kanan, seperti kaki rusa.","Ambil kapas dengan menjepitnya memakai bagian bawah kedua cup.","Pindahkan kapas ke wadah tujuan secepat dan sebanyak mungkin.","Juara 1, 2, dan 3 mendapat 10, 8, dan 6 poin."],
    svg:()=>{ const cot=(x,y)=>`<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="#d9c7a8" stroke-width="2"/>`;
      let puffs=""; for(let i=0;i<9;i++) puffs+=cot(150+(i%3)*26+(i>5?13:0),292-Math.floor(i/3)*16);
      let puffs2=""; for(let i=0;i<5;i++) puffs2+=cot(560+(i%3)*26,292-Math.floor(i/3)*16);
-     const pair=(c)=>`<g transform="translate(-34 -30) rotate(90)">${cupShape(0,22,c,40,44)}</g><g transform="translate(34 -30) rotate(-90)">${cupShape(0,22,c,40,44)}</g>`;
+     const pair=(c)=>`<path d="M-86 -30 H-60 M86 -30 H60" stroke="#f3c9a2" stroke-width="12" stroke-linecap="round"/><g transform="translate(-36 -30) rotate(-90)">${cupShape(0,22,c,40,44)}</g><g transform="translate(36 -30) rotate(90)">${cupShape(0,22,c,40,44)}</g>`;
      return `${floor}<path d="M110 290 h160 l-20 45 h-120z" fill="#8a5a36"/>${puffs}
      <path d="M520 290 h160 l-20 45 h-120z" fill="#8a5a36"/><g class="k a3">${puffs2}</g>
      <g class="k a1">${person(400,255,KID,1)}</g>
-     <g class="k x1"><g transform="translate(330 300)">${cupShape(0,0,I,40,44)}</g><g transform="translate(470 300)">${cupShape(0,0,I,40,44)}</g>
-       <path d="M374 285 L345 270 M426 285 L455 270" stroke="#f3c9a2" stroke-width="10" stroke-linecap="round"/>
-       <text x="400" y="120" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="${G}">1 cup di tiap tangan</text></g>
+     <g class="k x1"><path d="M374 285 H352 M426 285 H448" stroke="#f3c9a2" stroke-width="10" stroke-linecap="round"/><g transform="translate(332 285) rotate(90)">${cupShape(0,22,I,40,44)}</g><g transform="translate(468 285) rotate(-90)">${cupShape(0,22,I,40,44)}</g>
+       <text x="400" y="120" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="${G}">Tangan masuk ke dalam cup</text></g>
      <g class="k a2 mv"><g transform="translate(200 250)">${pair(I)}${cot(0,-30)}</g></g>
      <g class="k pop a4" transform="translate(400 40)"><rect x="-150" y="0" width="300" height="56" rx="16" fill="${G}"/><text y="38" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">Juara 1: 10 · 2: 8 · 3: 6</text></g>`}},
   {id:"telepathy", kind:"dewasa", title:"Telepathy Runningman", time:"20.00–20.15", pic:"Daniel", step:1, timer:3, countdown:true, nq:5,
@@ -322,7 +322,7 @@ const GAMES = [
      return `${floor}<g class="k pop a1" transform="translate(400 50)"><rect x="-110" y="-30" width="220" height="62" rx="14" fill="#fff" stroke="#d6bf96" stroke-width="2"/><text y="14" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="38" fill="#2b2119">GAJAH</text></g>${ppl}
      <g class="k pop a4" transform="translate(400 372)"><rect x="-170" y="-26" width="340" height="50" rx="14" fill="${G}"/><text y="10" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">3 sama = 3 poin</text></g>`}},
   {id:"cup", kind:"anak", title:"Cup Building", time:"20.15–20.30", pic:"Chintya", step:1, timer:20,
-   scoring:"1 poin untuk setiap gelas yang posisi dan warnanya benar (3 gelas).",
+   scoring:"1 poin untuk setiap gelas yang posisi dan warnanya benar (3 gelas). Bisa beberapa ronde, poin dijumlahkan per anak.",
    steps:["Lihat dan hafalkan susunan 3 gelas warna-warni selama 20 detik.","Contoh susunan ditutup.","Susun ulang ketiga gelas persis seperti yang diingat.","Setiap gelas yang benar = 1 poin."],
    svg:()=>{ const cols=["#7a2e32","#2f4a3a","#d9a441"]; const pos=[[-28,0],[28,0],[0,-52]];
      const stack=(ox,oy,cls,wrong)=>pos.map(([x,y],i)=>`<g class="k ${cls} ${cls.includes('a3')?'cupin':''}" style="animation-delay:${i*.3}s">${cupShape(ox+x,oy+y,(wrong&&i==2)?cols[1]:cols[i],50,50)}</g>`).join("");
@@ -333,9 +333,9 @@ const GAMES = [
      <g>${stack(560,330,"a3",true)}</g>${person(700,250,KID,.8,'class="k a3"')}
      ${pos.map(([x,y],i)=>mark(560+x,330+y-64,i!==2)).join("")}
      <g class="k pop a4" transform="translate(560 120)"><rect x="-130" y="-28" width="260" height="54" rx="14" fill="${G}"/><text y="10" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">2 benar = 2 poin</text></g>`}},
-  {id:"cupplate", kind:"dewasa", title:"Cup & Plate Building", time:"20.30–20.45", pic:"Aurel & Chintya", step:2,
-   scoring:"2 poin untuk setiap cup yang berhasil tersusun.",
-   steps:["Siapkan gelas dan piring kecil.","Susun bergantian: gelas, piring, gelas, piring… ke atas.","Menara harus tetap berdiri.","Setiap cup yang tersusun = 2 poin."],
+  {id:"cupplate", kind:"dewasa", title:"Cup & Plate Building", time:"20.30–20.45", pic:"Aurel & Chintya", step:2, timer:90,
+   scoring:"2 poin untuk setiap cup yang berhasil tersusun. Waktu 1,5 menit.",
+   steps:["Timer 1,5 menit. Pemain tiap tim maju bergiliran.","Susun bergantian: gelas, piring, gelas, piring… ke atas.","Menara harus tetap berdiri.","Setiap cup yang tersusun = 2 poin."],
    svg:()=>{ let t=""; for(let i=0;i<4;i++){ const y=330-i*58; t+=`<g class="k a2 cupin" style="animation-delay:${i*.45}s">${cupShape(400,y,i%2?I:S,48,44)}</g><g class="k a2 cupin" style="animation-delay:${i*.45+.22}s"><rect x="355" y="${y-58}" width="90" height="12" rx="6" fill="#fff" stroke="#cdb48e"/></g>`; }
      return `${floor}<g class="k a1">${cupShape(170,330,S,48,44)}${cupShape(230,330,I,48,44)}<rect x="125" y="300" width="0" height="0"/><rect x="560" y="318" width="90" height="12" rx="6" fill="#fff" stroke="#cdb48e"/><rect x="560" y="304" width="90" height="12" rx="6" fill="#fff" stroke="#cdb48e"/><rect x="560" y="290" width="90" height="12" rx="6" fill="#fff" stroke="#cdb48e"/></g>${t}
      <g class="k pop a3" transform="translate(400 50)"><text text-anchor="middle" font-family="Outfit" font-weight="700" font-size="34" fill="${G}">Jangan sampai roboh!</text></g>
@@ -382,6 +382,7 @@ const api = {
       if(fn==="set_state"){ if(args.p_current!==undefined) d.state.current=args.p_current; if(args.p_reveal!==null&&args.p_reveal!==undefined) d.state.reveal=args.p_reveal; }
       if(fn==="void_all") d.scores.forEach(r=>r.voided=true);
       if(fn==="set_q") d.state.q=args.p_q;
+      if(fn==="set_kado"){ const tot=Math.max(1,Math.min(args.p_total??d.state.k_total??20,200)); d.state.k_total=tot; d.state.k_turn=Math.max(0,Math.min(args.p_turn??d.state.k_turn??0,tot)); }
       if(fn==="set_timer"){ d.state.t_game=args.p_game; d.state.t_end=args.p_end; d.state.t_left=args.p_left; }
       demo.write(d); return true;
     }
@@ -458,7 +459,8 @@ function syncAU(){ [["#sndBtn",AU.snd],["#narBtn",AU.nar]].forEach(([q,v])=>{ co
 ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ if(AU.snd) ac(); },{capture:true,passive:true}));
 // ====== VIEW GAME ======
 const scn={};
-const tctrl = id => GBY[id].countdown ? `<div class="ctrl tctrl hidden"><button class="bg big" data-t="start|${id}">▶ Hitung 1-2-3</button></div>` : `<div class="ctrl tctrl hidden"><button class="bg" data-t="start|${id}">▶ Mulai timer</button><button data-t="pause|${id}">⏸ Jeda</button><button data-t="reset|${id}">↺ Reset ${mmssS(GBY[id].timer||60)}</button></div>`;
+const EXTRA={kado:{timer:300}}; const GX=id=>GBY[id]||EXTRA[id]||{};
+const tctrl = id => GX(id).countdown ? `<div class="ctrl tctrl hidden"><button class="bg big" data-t="start|${id}">▶ Hitung 1-2-3</button></div>` : `<div class="ctrl tctrl hidden"><button class="bg" data-t="start|${id}">▶ Mulai timer</button><button data-t="pause|${id}">⏸ Jeda</button><button data-t="reset|${id}">↺ Reset ${mmssS(GX(id).timer||60)}</button></div>`;
 const mmssS = n => `${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
 $("#gameViews").innerHTML=GAMES.map(g=>`
 <section class="view" id="v-${g.id}">
@@ -489,16 +491,16 @@ document.addEventListener("click",e=>{
   if(t.matches(".steps li")){ const id=t.parentElement.id.slice(3), S=scn[id]; if(S){ S.paused=true; S.tok++; clearTimeout(S.h); } const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="▶ Lanjut"; setStep(id,+t.dataset.i); SFX.step(); say(GBY[id].steps[+t.dataset.i-1]); }
 });
 // timer tersinkron: dikontrol juri, tampil di semua layar
-const dur = id => GBY[id]?.timer || 60;
+const dur = id => GX(id).timer || 60;
 function tLeft(id){ if(state.t_game!==id) return dur(id); if(state.t_end) return Math.max(0,Math.ceil((Date.parse(state.t_end)-Date.now())/1000)); return state.t_left ?? dur(id); }
 const mmss = n => `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`;
 function tickTimers(){ document.querySelectorAll("[data-tm]").forEach(el=>{ const id=el.dataset.tm, l=tLeft(id), run=state.t_game===id&&!!state.t_end;
-  const cd=GBY[id]?.countdown; const txt = cd ? (run ? (l>0 ? String(dur(id)+1-l) : "Peragakan!") : "1 · 2 · 3") : ((run&&l===0) ? "Waktu habis!" : mmss(l)); if(el.textContent!==txt) el.textContent=txt; el.classList.toggle("txt",txt.length>5); el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
+  const cd=GX(id).countdown; const txt = cd ? (run ? (l>0 ? String(dur(id)+1-l) : "Peragakan!") : "1 · 2 · 3") : ((run&&l===0) ? "Waktu habis!" : mmss(l)); if(el.textContent!==txt) el.textContent=txt; el.classList.toggle("txt",txt.length>5); el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
   document.querySelectorAll(".tctrl").forEach(c=>c.classList.toggle("hidden",!pin)); }
 const lastL={};
-setInterval(()=>{ tickTimers(); GAMES.forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); } lastL[id]=run?l:undefined; }); },250);
+setInterval(()=>{ tickTimers(); [...GAMES,{id:"kado"}].forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); } lastL[id]=run?l:undefined; }); },250);
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; const [cmd,id]=b.dataset.t.split("|"); const l=tLeft(id);
-  if(cmd==="start"){ const left=(l>0&&!GBY[id].countdown)?l:dur(id); act("set_timer",{p_game:id,p_end:new Date(Date.now()+left*1000).toISOString(),p_left:null},"Timer mulai"); }
+  if(cmd==="start"){ const left=(l>0&&!GX(id).countdown)?l:dur(id); act("set_timer",{p_game:id,p_end:new Date(Date.now()+left*1000).toISOString(),p_left:null},"Timer mulai"); }
   if(cmd==="pause") act("set_timer",{p_game:id,p_end:null,p_left:l},"Timer dijeda");
   if(cmd==="reset") act("set_timer",{p_game:id,p_end:null,p_left:dur(id)},"Timer direset");
 });
@@ -562,6 +564,8 @@ function render(before=[0,0]){
   const kt=kids(); $("#kidsTop").innerHTML = kt.length ? kt.slice(0,5).map(([n,p],i)=>`<div class="kv"><span><span class="rk">${i+1}</span>${esc(n)}</span><b>${p} poin</b></div>`).join("") : `<p class="muted" style="margin:0">Belum ada skor anak.</p>`;
   $("#rdList").innerHTML=RUNDOWN.map((r,i)=>`<li class="${r.id===cid?"cur":ci>=0&&i<ci?"done":""}"><div class="tm">${r.s}<small>s/d ${r.e}</small></div><div><div class="tt">${r.g||r.id==="kado"||r.id==="juara"?`<a href="#${r.id}">${esc(r.t)}</a>`:esc(r.t)}</div><div class="ds">${esc(r.d)}</div><span class="pic">PIC: ${esc(r.p)}</span></div></li>`).join("");
   GAMES.forEach(g=>{ const el=$("#gs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.innerHTML=(g.nq?`<span class="digi"><b>${state.q||1}/${g.nq}</b><span>Soal</span></span>`:"")+`<span class="digi"><b>${String(x.s).padStart(2,"0")}</b><span>Tim Suami</span></span><span class="digi i"><b>${String(x.i).padStart(2,"0")}</b><span>Tim Istri</span></span>`; } else { const k=kids(g.id).slice(0,3); el.innerHTML=k.length?k.map(([n,p],i)=>`<span class="rk">${i+1}</span>${esc(n)} ${p}`).join(" &nbsp; "):`<span class="muted" style="font-size:15px">Dinilai terpisah · hadiah khusus anak</span>`; } });
+  const kt0=state.k_turn||0, kn=state.k_total||20, ktxt = kt0===0 ? `Siap · ${kn} peserta` : (kt0>=kn ? `Semua sudah melempar (${kn}/${kn})` : `Giliran ${kt0} / ${kn}`);
+  $("#kTurn").textContent=ktxt; const kj=$("#kTurnJ"); if(kj) kj.textContent=ktxt;
   renderReveal(tS,tI); renderJudge();
 }
 let lastReveal=null;
@@ -589,7 +593,7 @@ $("#curSel").onchange=e=>act("set_state",{p_current:e.target.value||null,p_revea
 $("#curAuto").onclick=()=>act("set_state",{p_current:null,p_reveal:null},"Mengikuti jam");
 $("#revOn").onclick=()=>{ act("set_state",{p_current:state.current,p_reveal:true},"Pemenang dibuka!"); location.hash="juara"; };
 $("#revOff").onclick=()=>act("set_state",{p_current:state.current,p_reveal:false},"Tirai ditutup");
-$("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; act("void_all",{},"Semua skor direset").then(()=>act("set_state",{p_current:null,p_reveal:false})).then(()=>act("set_q",{p_q:1})).then(()=>act("set_timer",{p_game:null,p_end:null,p_left:null})); };
+$("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; act("void_all",{},"Semua skor direset").then(()=>act("set_state",{p_current:null,p_reveal:false})).then(()=>act("set_q",{p_q:1})).then(()=>act("set_timer",{p_game:null,p_end:null,p_left:null})).then(()=>act("set_kado",{p_turn:0,p_total:null})); };
 $("#jGames").innerHTML=GAMES.map(g=>{
   if(g.nq){ const ppl=side=>[1,2,3,4,5,6,7].map(n=>`<button class="${side==="suami"?"bs":"bi"}" data-add="${g.id}|${side}|${n}">${n} orang</button>`).join("");
     return `<div class="card"><h3>${g.title}</h3><p class="muted" style="margin:0">${g.scoring}</p>
@@ -607,18 +611,26 @@ $("#jGames").innerHTML=GAMES.map(g=>{
     ${g.place?`<div class="jrow"><button class="bg big" data-kid="${g.id}|10">Juara 1 (+10)</button><button class="big" data-kid="${g.id}|8">Juara 2 (+8)</button><button class="big" data-kid="${g.id}|6">Juara 3 (+6)</button></div>`
       :`<div class="jrow"><button class="bg big" data-kid="${g.id}|1">+1 cup benar</button><button data-kid="${g.id}|-1">−1</button></div>`}
     <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}<div class="muted" id="jgs-${g.id}"></div></div>`;
-}).join("")+`<datalist id="kidlist"></datalist>`;
+}).join("")+`<div class="card"><h3>Tukar Kado</h3><p class="muted" style="margin:0">Tekan "Giliran berikutnya" setiap ada yang selesai melempar dadu.</p>
+  <div class="jrow"><input id="kTot" type="number" min="1" max="200" inputmode="numeric" aria-label="Jumlah peserta" style="max-width:110px"><button data-kset="1">Simpan jumlah peserta</button></div>
+  <div class="jrow"><button data-kstep="-1">◀ Sebelumnya</button><button class="bg big" data-kstep="1">Giliran berikutnya ▶</button></div>
+  <div class="jrow"><button data-kreset="1">Ulang giliran dari 0</button></div>
+  <div id="kTurnJ" style="font:600 20px Outfit"></div><div class="timerbig sm" data-tm="kado"></div>${tctrl("kado")}</div><datalist id="kidlist"></datalist>`;
+$("#kTctrl").innerHTML=tctrl("kado");
 let lastTap={k:"",t:0};
 $("#jGames").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
-  const key=b.dataset.add||b.dataset.kid||""; if(key&&lastTap.k===key&&Date.now()-lastTap.t<600){ toast("Tombol ditekan dua kali, diabaikan"); return; } lastTap={k:key,t:Date.now()};
+  const key=b.dataset.add||b.dataset.kid||""; if(key&&lastTap.k===key&&Date.now()-lastTap.t<400){ toast("Tombol ditekan dua kali, diabaikan"); return; } lastTap={k:key,t:Date.now()};
   if(b.dataset.q){ act("set_q",{p_q:+b.dataset.q},"Soal "+b.dataset.q); return; }
+  if(b.dataset.kset){ const n=parseInt($("#kTot").value,10); if(!(n>0)){ toast("Isi jumlah peserta"); return; } act("set_kado",{p_turn:null,p_total:n},"Jumlah peserta: "+n); return; }
+  if(b.dataset.kstep){ const t=(state.k_turn||0)+(+b.dataset.kstep); act("set_kado",{p_turn:t,p_total:null},null); return; }
+  if(b.dataset.kreset){ act("set_kado",{p_turn:0,p_total:null},"Giliran diulang"); return; }
   if(b.dataset.add){ const [g,side,p]=b.dataset.add.split("|"); act("add_score",{p_game:g,p_side:side,p_kid:GBY[g].nq?`Soal ${state.q||1}`:null,p_points:+p},`${+p>0?"+":""}${p} Tim ${side==="suami"?"Suami":"Istri"}`); }
   if(b.dataset.kid){ const [g,p]=b.dataset.kid.split("|"); const nm=$("#kid-"+g).value.trim(); if(!nm){ toast("Isi nama anak dulu"); $("#kid-"+g).focus(); return; } act("add_score",{p_game:g,p_side:"anak",p_kid:nm.slice(0,40),p_points:+p},`${+p>0?"+":""}${p} untuk ${nm}`); }
 };
 $("#log").onclick=e=>{ const b=e.target.closest("[data-del]"); if(b) act("void_score",{p_id:+b.dataset.del},"Skor dibatalkan"); };
 function renderJudge(){
   const on=!!pin; $("#pinGate").classList.toggle("hidden",on); $("#judge").classList.toggle("hidden",!on); if(!on) return;
-  $("#curSel").value=state.current||"";
+  $("#curSel").value=state.current||""; const kti=$("#kTot"); if(kti&&document.activeElement!==kti) kti.value=state.k_total||20;
   document.querySelectorAll("#qrow [data-q]").forEach(b=>b.classList.toggle("bg",+b.dataset.q===(state.q||1)));
   GAMES.forEach(g=>{ const el=$("#jgs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.textContent=`Skor game ini: Suami ${x.s} · Istri ${x.i}`; } else { const k=kids(g.id); el.textContent=k.length?"Skor: "+k.map(([n,p])=>`${n} ${p}`).join(", "):"Belum ada skor."; } });
   $("#kidlist").innerHTML=kids().map(([n])=>`<option value="${esc(n)}">`).join("");
