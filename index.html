@@ -560,7 +560,9 @@ function tickTimers(){ document.querySelectorAll("[data-tm]").forEach(el=>{ cons
   const cd=GX(id).countdown; const txt = cd ? (run ? (l>0 ? String(dur(id)+1-l) : "Peragakan!") : "1 · 2 · 3") : ((run&&l===0) ? "Waktu habis!" : mmss(l)); if(el.textContent!==txt) el.textContent=txt; el.classList.toggle("txt",txt.length>5); el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
   document.querySelectorAll(".tctrl").forEach(c=>c.classList.toggle("hidden",!pin)); }
 const lastL={};
-setInterval(()=>{ tickTimers(); [...GAMES,{id:"kado"}].forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); } lastL[id]=run?l:undefined; }); },250);
+const CNT=["Satu","Dua","Tiga","Empat","Lima"];
+function sayCount(t){ if(!AU.snd||!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="id-ID"; u.rate=1.1; u.pitch=1.05; if(idVoice) u.voice=idVoice; speechSynthesis.speak(u); }catch(e){} }
+setInterval(()=>{ tickTimers(); [...GAMES,{id:"kado"}].forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(g.countdown&&run&&l!==lastL[id]&&(lastL[id]!==undefined||l>0)){ sayCount(l>0?(CNT[dur(id)-l]||""):"Peragakan!"); } if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); } lastL[id]=run?l:undefined; }); },250);
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; const [cmd,id]=b.dataset.t.split("|"); const l=tLeft(id);
   if(cmd==="start"){ const left=(l>0&&!GX(id).countdown)?l:dur(id); act("set_timer",{p_game:id,p_end:new Date(Date.now()+left*1000).toISOString(),p_left:null},"Timer mulai"); }
   if(cmd==="pause") act("set_timer",{p_game:id,p_end:null,p_left:l},"Timer dijeda");
