@@ -400,6 +400,7 @@ const GAMES = [
   {id:"cupplate", kind:"dewasa", title:"Cup & Plate Building", time:"20.30–20.45", pic:"Aurel & Chintya", step:2, timer:90,
    scoring:"Dua tim main bersamaan, estafet. Menara roboh = ulang dari nol. Saat waktu 1,5 menit habis, gelas yang masih berdiri dihitung: 2 poin per gelas.",
    steps:["Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu setengah menit.","Maju satu per satu, taruh satu gelas lalu satu piring di atasnya, lalu kembali ke barisan.","Menara roboh? Ulang dari awal, hitungan kembali nol.","Waktu habis! Gelas yang masih berdiri dihitung, dua poin per gelas. Menara tertinggi menang."],
+   voice:[[["n","Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu setengah menit."]],[["n","Maju satu per satu, taruh satu gelas lalu satu piring di atasnya, lalu kembali ke barisan."]],[["n","Menara roboh? Ulang dari awal, hitungan kembali nol."]],[["n","Waktu habis! Gelas yang masih berdiri dihitung, dua poin per gelas. Menara tertinggi menang."]]],
    svg:()=>{
      const plate=(x,y)=>`<rect x="${x-35}" y="${y-10}" width="70" height="10" rx="5" fill="#fff" stroke="#cdb48e" stroke-width="2"/>`;
      const tower=(x,from,to,c,cls,d0=0)=>{ let t=""; for(let i=from;i<to;i++){ const y=330-i*50; t+=`<g class="${cls} cupin" style="animation-delay:${d0+(i-from)*.4}s">${cupShape(x,y,c,44,40)}</g><g class="${cls} cupin" style="animation-delay:${d0+(i-from)*.4+.2}s">${plate(x,y-40)}</g>`; } return t; };
@@ -528,8 +529,7 @@ $("#fs").onclick=fullscreen;
 $("#folBtn").onclick=()=>{ AU.fol=!AU.fol; syncAU(); toast(AU.fol?"Layar ini otomatis mengikuti acara yang dipilih juri":"Ikuti juri mati"); if(AU.fol){ lastCur=undefined; follow(); } };
 $("#sndBtn").onclick=()=>{ AU.snd=!AU.snd; syncAU(); if(AU.snd){ ac(); SFX.score(); toast("Efek suara nyala"); } else toast("Efek suara mati"); };
 $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast("Narasi mati"); return; }
-  if(!hasTTS){ toast("Browser ini tidak mendukung narasi"); AU.nar=false; syncAU(); return; }
-  pickVoice(); toast(idVoice?"Narasi nyala":"Narasi nyala (suara Bahasa Indonesia terbaik di Chrome)");
+  preloadClips(); if(hasTTS) pickVoice(); toast("Narasi nyala");
   if(GBY[curV]) startScene(curV); if(curV==="kado"){ kadoPaused=false; $("#autoKado").textContent="⏸ Jeda animasi"; kadoAuto(true); } };
 
 // ====== SUARA & NARASI ======
@@ -545,13 +545,31 @@ let mVoice=null, fVoice=null;
 function pickVoice(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang)); idVoice=vs.find(v=>/google/i.test(v.name))||vs[0]||null;
   mVoice=vs.find(v=>/andika|ardi|male|pria|laki/i.test(v.name)&&!/female/i.test(v.name))||null; fVoice=vs.find(v=>/gadis|damayanti|female|wanita/i.test(v.name))||vs.find(v=>v!==mVoice)||null; }catch(e){} }
 if(hasTTS){ pickVoice(); try{ speechSynthesis.addEventListener("voiceschanged",pickVoice); }catch(e){} }
-function say(text,done,who,rk=1){ if(!AU.nar||!hasTTS){ done&&done(); return; } let fin=false; const f=()=>{ if(fin) return; fin=true; done&&done(); };
+// Rekaman ElevenLabs (game dewasa + hitungan); fallback ke suara browser kalau gagal
+const AUD_BASE="https://fxrnyrhpycvhsjhibsvz.supabase.co/storage/v1/object/public/audio/";
+const CLIP={"Suami sebut huruf depan, istri sebut huruf belakang. Waktunya dua menit!":"kata1","En!":"kata2a","El!":"kata2b","Natal!":"kata2c","Satu poin, Tim Istri!":"kata2d","Ganti pasangan, maju!":"kata3a","A!":"kata3b","Ka!":"kata3c","Anak!":"kata3d","Satu poin, Tim Suami!":"kata3e","Terus bergantian, sampai waktu habis!":"kata4",
+ "Tim berdiskusi, lalu memilih satu kategori di papan. Misalnya, Hewan!":"tele1","Juri menekan acak. Mesin slot memilih katanya...":"tele2a","Gajah!":"tele2b","Satu. Dua. Tiga. Peragakan!":"tele3","Hitung yang gayanya sama. Tiga orang sama, tiga poin! Lima putaran per tim.":"tele4",
+ "Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu setengah menit.":"cp1","Maju satu per satu, taruh satu gelas lalu satu piring di atasnya, lalu kembali ke barisan.":"cp2","Menara roboh? Ulang dari awal, hitungan kembali nol.":"cp3","Waktu habis! Gelas yang masih berdiri dihitung, dua poin per gelas. Menara tertinggi menang.":"cp4",
+ "Satu":"cnt1","Dua":"cnt2","Tiga":"cnt3","Peragakan!":"cnt4"};
+const AUC={}, AUBAD={}; let curA=null;
+function clipEl(n){ if(!AUC[n]){ const a=new Audio(AUD_BASE+n+".mp3"); a.preload="auto"; AUC[n]=a; } return AUC[n]; }
+function preloadClips(){ Object.values(CLIP).forEach(clipEl); }
+setTimeout(()=>{ if(AU.nar||isProj()) preloadClips(); },2000);
+let clipKill=null;
+function stopClip(){ if(clipKill){ const k=clipKill; clipKill=null; k(); } if(curA){ try{ curA.onended=curA.onerror=null; curA.pause(); curA.currentTime=0; }catch(e){} curA=null; } }
+// true = rekaman diputar; onFail dipanggil kalau rekaman gagal sebelum selesai
+function playClip(text,done,onFail){ const n=CLIP[text]; if(!n||AUBAD[n]) return false; stopClip(); try{ hasTTS&&speechSynthesis.cancel(); }catch(e){}
+  const a=clipEl(n); curA=a; let fin=false; const end=(ok,bad=1)=>{ if(fin) return; fin=true; clipKill=null; clearTimeout(wd); if(curA===a) curA=null; if(ok) done&&done(); else { if(bad) AUBAD[n]=1; onFail&&onFail(); } };
+  const wd=setTimeout(()=>end(a.currentTime>0),15000); clipKill=()=>{ fin=true; clearTimeout(wd); }; a.onended=()=>end(true); a.onerror=()=>end(false);
+  try{ a.currentTime=0; const pr=a.play(); if(pr&&pr.catch) pr.catch(er=>end(false,!(er&&er.name==="NotAllowedError"))); }catch(e){ end(false); } return true; }
+function say(text,done,who,rk=1){ if(!AU.nar){ done&&done(); return; } if(playClip(text,done,()=>sayTTS(text,done,who,rk))) return; sayTTS(text,done,who,rk); }
+function sayTTS(text,done,who,rk=1){ if(!AU.nar||!hasTTS){ done&&done(); return; } let fin=false; const f=()=>{ if(fin) return; fin=true; done&&done(); };
   try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.replace(/"/g,"")); u.lang="id-ID"; u.rate=.95;
     if(who==="m"){ u.voice=mVoice||idVoice; u.pitch=mVoice?1:.55; u.rate=1.05; } else if(who==="f"){ u.voice=fVoice||idVoice; u.pitch=fVoice&&fVoice!==idVoice?1.1:1.35; u.rate=1.05; } else if(idVoice) u.voice=idVoice;
     u.rate*=rk; if(!u.voice) delete u.voice; u.onend=f; u.onerror=f; speechSynthesis.speak(u); }catch(e){ f(); return; }
   setTimeout(f,3000+text.length*90); }
 let narTok=0;
-function hush(){ narTok++; try{ hasTTS&&speechSynthesis.cancel(); }catch(e){} }
+function hush(){ narTok++; stopClip(); try{ hasTTS&&speechSynthesis.cancel(); }catch(e){} }
 function sayLines(lines,done,rk=1){ const tok=narTok; let i=0; const nx=()=>{ if(tok!==narTok) return; if(i>=lines.length){ done&&done(); return; } const [w,t]=lines[i++]; say(t,()=>setTimeout(nx,(w==="n"?200:120)/rk),w,rk); }; nx(); }
 function syncAU(){ try{ localStorage.setItem("icare_fol",AU.fol?"1":"0"); }catch(e){} [["#sndBtn",AU.snd],["#narBtn",AU.nar],["#folBtn",AU.fol]].forEach(([q,v])=>{ const b=$(q); b.classList.toggle("on",v); b.setAttribute("aria-pressed",String(v)); }); try{ localStorage.setItem("icare_snd",AU.snd?"1":"0"); localStorage.setItem("icare_nar",AU.nar?"1":"0"); }catch(e){} }
 ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ if(AU.snd) ac(); },{capture:true,passive:true}));
@@ -561,7 +579,7 @@ const curView = c => GBY[c]||c==="kado"||c==="juara" ? c : "rundown";
 let lastRp, lastNar, fInit=false;
 function follow(){ const r=state.remote||{}; const target=r.view||(state.reveal?"juara":null)||(state.current?curView(state.current):null); const key=[state.current,r.view||"",r.vt||"",state.reveal?1:0].join("|");
   if(!AU.fol){ lastCur=key; lastRp=r.replay; lastNar=r.nar; return; }
-  if(r.nar!==undefined&&r.nar!==lastNar){ lastNar=r.nar; if(!!r.nar!==AU.nar){ AU.nar=!!r.nar&&hasTTS; syncAU(); if(!AU.nar) hush(); else pickVoice(); } }
+  if(r.nar!==undefined&&r.nar!==lastNar){ lastNar=r.nar; if(!!r.nar!==AU.nar){ AU.nar=!!r.nar; syncAU(); if(!AU.nar) hush(); else { preloadClips(); if(hasTTS) pickVoice(); } } }
   if(key!==lastCur){ lastCur=key; if(target&&curV!=="juri"&&location.hash.slice(1)!==target){ location.hash=target; lastRp=r.replay; return; } }
   if(!fInit){ fInit=true; lastRp=r.replay; } if(r.replay&&r.replay!==lastRp){ const first=false; lastRp=r.replay; if(!first&&curV!=="juri"){ hush(); if(GBY[curV]) startScene(curV); if(curV==="kado"){ kadoPaused=false; const ak=$("#autoKado"); if(ak) ak.textContent="⏸ Jeda animasi"; kadoAuto(true); } } } }
 // ====== VIEW GAME ======
@@ -614,7 +632,8 @@ function runSlot(final){ const el=$("#wordBig"); if(!el) return; slotOn=true; co
   setTimeout(()=>{ slotOn=false; el.classList.remove("roll"); el.textContent=final; el.classList.add("landed"); if(isProj()){ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); } render(); },SLOT_MS); }
 const CNT=["Satu","Dua","Tiga","Empat","Lima"];
 const isProj=()=>AU.fol||matchMedia("(min-width:1024px)").matches;
-function sayCount(t){ if(!AU.snd||!hasTTS||!isProj()) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="id-ID"; u.rate=1.1; u.pitch=1.05; if(idVoice) u.voice=idVoice; speechSynthesis.speak(u); }catch(e){} }
+function sayCount(t){ if(!AU.snd||!isProj()) return; if(CLIP[t]&&playClip(t,null,()=>sayCountTTS(t))) return; sayCountTTS(t); }
+function sayCountTTS(t){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="id-ID"; u.rate=1.1; u.pitch=1.05; if(idVoice) u.voice=idVoice; speechSynthesis.speak(u); }catch(e){} }
 setInterval(()=>{ tickTimers(); [...GAMES,{id:"kado"}].forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(g.countdown&&run&&l!==lastL[id]&&(lastL[id]!==undefined||l>0)){ sayCount(l>0?(CNT[dur(id)-l]||""):"Peragakan!"); } if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); } lastL[id]=run?l:undefined; }); },250);
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; const [cmd,id]=b.dataset.t.split("|"); const l=tLeft(id);
   if(cmd==="start"){ const left=(l>0&&!GX(id).countdown)?l:dur(id); act("set_timer",{p_game:id,p_end:new Date(Date.now()+left*1000).toISOString(),p_left:null},"Timer mulai"); }
