@@ -355,7 +355,7 @@ const GAMES = [
      <g class="k a2 mv"><g transform="translate(200 250)">${pair(I)}${cot(0,-30)}</g></g>
      <g class="k pop a4" transform="translate(400 40)"><rect x="-150" y="0" width="300" height="56" rx="16" fill="${G}"/><text y="38" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">Juara 1: 10 · 2: 8 · 3: 6</text></g>`}},
   {id:"telepathy", kind:"dewasa", title:"Telepathy Runningman", time:"20.00–20.15", pic:"Daniel", step:1, timer:3, countdown:true, nq:5,
-   scoring:"5 putaran per tim. Poin = jumlah orang yang gayanya sama (1–7 orang).",
+   scoring:"5 putaran per tim. Poin = jumlah orang yang gayanya sama (0–7 orang).",
    steps:["Tim berdiskusi, lalu memilih 1 kategori di papan 3x3.","Juri menekan Acak: mesin slot memilih kata, misalnya GAJAH.","Satu, dua, tiga, peragakan! Semua bergaya bersamaan, tanpa bicara.","Juri menghitung yang gayanya sama: 3 sama = 3 poin. 5 putaran per tim."],
    voice:[[["n","Tim berdiskusi, lalu memilih satu kategori di papan. Misalnya, Hewan!"]],
           [["n","Juri menekan acak. Mesin slot memilih katanya..."],["n","Gajah!"]],
@@ -389,7 +389,7 @@ const GAMES = [
    scoring:"1 poin untuk setiap gelas yang posisi dan warnanya benar (3 gelas). Bisa beberapa ronde, poin dijumlahkan per anak.",
    steps:["Lihat dan hafalkan susunan 3 gelas warna-warni selama 20 detik.","Contoh susunan ditutup.","Susun ulang ketiga gelas persis seperti yang diingat.","Setiap gelas yang benar = 1 poin."],
    svg:()=>{ const cols=["#7a2e32","#2f4a3a","#d9a441"]; const pos=[[-28,0],[28,0],[0,-52]];
-     const stack=(ox,oy,cls,wrong)=>pos.map(([x,y],i)=>`<g class="k ${cls} ${cls.includes('a3')?'cupin':''}" style="animation-delay:${i*.3}s">${cupShape(ox+x,oy+y,(wrong&&i==2)?cols[1]:cols[i],50,50)}</g>`).join("");
+     const stack=(ox,oy,cls,wrong)=>pos.map(([x,y],i)=>`<g class="k ${cls}"><g class="${cls.includes('a3')?'cupin':''}" style="animation-delay:${i*.3}s">${cupShape(ox+x,oy+y,(wrong&&i==2)?cols[1]:cols[i],50,50)}</g></g>`).join("");
      const mark=(x,y,ok)=>`<g class="k pop a4" transform="translate(${x} ${y})"><circle r="15" fill="${ok?S:I}"/><text y="6" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="18" fill="#fff">${ok?"✓":"✕"}</text></g>`;
      return `${floor}<g class="k a1">${stack(220,330,"a1",false)}</g>
      <g class="k a2"><rect x="140" y="190" width="160" height="150" rx="18" fill="${I}"/><text x="220" y="272" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="28" fill="#fffaf2">Ditutup</text></g>
