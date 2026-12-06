@@ -548,7 +548,7 @@ drawCircle();
 
 // ====== RENDER ======
 function gameScore(id){ return {s:sum(r=>r.game===id&&r.side==="suami"), i:sum(r=>r.game===id&&r.side==="istri")}; }
-function kids(game){ const m={}; scores.filter(r=>!r.voided&&r.side==="anak"&&(!game||r.game===game)).forEach(r=>{ const k=(r.kid||"Tanpa nama").trim(); m[k]=(m[k]||0)+(r.points|0); }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+function kids(game){ const m={}, nm={}; scores.filter(r=>!r.voided&&r.side==="anak"&&(!game||r.game===game)).forEach(r=>{ const raw=(r.kid||"Tanpa nama").trim().replace(/\s+/g," "); const k=raw.toLowerCase(); nm[k]=nm[k]||raw; m[k]=(m[k]||0)+(r.points|0); }); return Object.entries(m).map(([k,v])=>[nm[k],v]).sort((a,b)=>b[1]-a[1]); }
 let lastSig=null, loaded=false;
 function render(before=[0,0]){
   const tS=teamTotal("suami"), tI=teamTotal("istri");
@@ -589,7 +589,7 @@ $("#curSel").onchange=e=>act("set_state",{p_current:e.target.value||null,p_revea
 $("#curAuto").onclick=()=>act("set_state",{p_current:null,p_reveal:null},"Mengikuti jam");
 $("#revOn").onclick=()=>{ act("set_state",{p_current:state.current,p_reveal:true},"Pemenang dibuka!"); location.hash="juara"; };
 $("#revOff").onclick=()=>act("set_state",{p_current:state.current,p_reveal:false},"Tirai ditutup");
-$("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; act("void_all",{},"Semua skor direset"); };
+$("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; act("void_all",{},"Semua skor direset").then(()=>act("set_state",{p_current:null,p_reveal:false})).then(()=>act("set_q",{p_q:1})).then(()=>act("set_timer",{p_game:null,p_end:null,p_left:null})); };
 $("#jGames").innerHTML=GAMES.map(g=>{
   if(g.nq){ const ppl=side=>[1,2,3,4,5,6,7].map(n=>`<button class="${side==="suami"?"bs":"bi"}" data-add="${g.id}|${side}|${n}">${n} orang</button>`).join("");
     return `<div class="card"><h3>${g.title}</h3><p class="muted" style="margin:0">${g.scoring}</p>
@@ -608,7 +608,9 @@ $("#jGames").innerHTML=GAMES.map(g=>{
       :`<div class="jrow"><button class="bg big" data-kid="${g.id}|1">+1 cup benar</button><button data-kid="${g.id}|-1">−1</button></div>`}
     <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}<div class="muted" id="jgs-${g.id}"></div></div>`;
 }).join("")+`<datalist id="kidlist"></datalist>`;
+let lastTap={k:"",t:0};
 $("#jGames").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
+  const key=b.dataset.add||b.dataset.kid||""; if(key&&lastTap.k===key&&Date.now()-lastTap.t<600){ toast("Tombol ditekan dua kali, diabaikan"); return; } lastTap={k:key,t:Date.now()};
   if(b.dataset.q){ act("set_q",{p_q:+b.dataset.q},"Soal "+b.dataset.q); return; }
   if(b.dataset.add){ const [g,side,p]=b.dataset.add.split("|"); act("add_score",{p_game:g,p_side:side,p_kid:GBY[g].nq?`Soal ${state.q||1}`:null,p_points:+p},`${+p>0?"+":""}${p} Tim ${side==="suami"?"Suami":"Istri"}`); }
   if(b.dataset.kid){ const [g,p]=b.dataset.kid.split("|"); const nm=$("#kid-"+g).value.trim(); if(!nm){ toast("Isi nama anak dulu"); $("#kid-"+g).focus(); return; } act("add_score",{p_game:g,p_side:"anak",p_kid:nm.slice(0,40),p_points:+p},`${+p>0?"+":""}${p} untuk ${nm}`); }
