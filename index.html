@@ -285,14 +285,18 @@ const cupShape = (x,y,c,w=40,h=44) => `<path d="M${x-w/2} ${y-h} h${w} l-${w*.15
 const GAMES = [
   {id:"kata", kind:"dewasa", title:"Game Kata", time:"19.30–19.45", pic:"Henry", step:1, timer:120,
    scoring:"1 poin untuk tim yang paling cepat menjawab benar. Waktu 2 menit.",
-   steps:["Timer 2 menit dimulai. Tim Suami lawan Tim Istri.","Tim Suami menyebut huruf DEPAN, Tim Istri menyebut huruf BELAKANG. Misalnya A dan G.","Siapa saja yang paling cepat menyebut kata berawalan A dan berakhiran G: ANJING!","Jawaban tercepat = 1 poin untuk timnya. Ulangi sampai waktu habis."],
+   steps:["Timer 2 menit dimulai. Tim Suami lawan Tim Istri.","Tim Suami menyebut huruf DEPAN, Tim Istri menyebut huruf BELAKANG. Misalnya N dan L.","Siapa saja yang paling cepat menyebut kata berawalan N dan berakhiran L: NATAL!","Jawaban tercepat = 1 poin untuk timnya. Ulangi sampai waktu habis."],
+   voice:[[["n","Timer dua menit dimulai. Tim Suami, lawan Tim Istri!"]],
+          [["n","Tim Suami, sebutkan huruf depan!"],["m","En!"],["n","Tim Istri, sebutkan huruf belakang!"],["f","El!"]],
+          [["n","Siapa paling cepat? Kata yang diawali N, dan diakhiri L."],["f","Natal!"]],
+          [["n","Benar! Tim Istri paling cepat. Satu poin untuk Tim Istri! Lanjut terus sampai waktu habis."]]],
    svg:()=>`${floor}${person(110,250,S,1.15)}${person(690,250,I,1.15)}
      <text x="110" y="385" text-anchor="middle" font-family="Outfit" font-size="22" fill="#2f4a3a">Tim Suami</text><text x="690" y="385" text-anchor="middle" font-family="Outfit" font-size="22" fill="#7a2e32">Tim Istri</text>
      <g class="k a1"><rect x="320" y="18" width="160" height="56" rx="12" fill="#22372b" stroke="#e9c47a" stroke-width="2"/><text x="400" y="58" text-anchor="middle" font-family="Orbitron,monospace" font-weight="700" font-size="30" fill="#e9c47a">02:00</text></g>
-     <g class="k pop a2">${tile(110,120,"A",true)}<text x="110" y="80" text-anchor="middle" font-family="Outfit" font-size="18" fill="${G}">huruf depan</text></g>
-     <g class="k pop a2">${tile(690,120,"G",true)}<text x="690" y="80" text-anchor="middle" font-family="Outfit" font-size="18" fill="${G}">huruf belakang</text></g>
-     <g class="k a3">${"ANJING".split("").map((c,i)=>`<g class="cupin" style="animation-delay:${i*.18}s">${tile(250+i*60,200,c,i===0||i===5)}</g>`).join("")}</g>
-     <g class="k pop a3" transform="translate(400 270)"><text text-anchor="middle" font-family="Outfit" font-weight="700" font-size="26" fill="#2b2119">"ANJING!" (Tim Istri paling cepat)</text></g>
+     <g class="k pop a2">${tile(110,120,"N",true)}<text x="110" y="80" text-anchor="middle" font-family="Outfit" font-size="18" fill="${G}">huruf depan</text></g>
+     <g class="k pop a2">${tile(690,120,"L",true)}<text x="690" y="80" text-anchor="middle" font-family="Outfit" font-size="18" fill="${G}">huruf belakang</text></g>
+     <g class="k a3">${"NATAL".split("").map((c,i)=>`<g class="cupin" style="animation-delay:${i*.18}s">${tile(280+i*60,200,c,i===0||i===4)}</g>`).join("")}</g>
+     <g class="k pop a3" transform="translate(400 270)"><text text-anchor="middle" font-family="Outfit" font-weight="700" font-size="26" fill="#2b2119">"NATAL!" (Tim Istri paling cepat)</text></g>
      <g class="k pop a4" transform="translate(400 120)"><rect x="-150" y="-28" width="300" height="52" rx="14" fill="${G}"/><text y="10" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">+1 untuk Tim Istri</text></g>`},
   {id:"reindeer", kind:"anak", title:"Reindeer's Cup", time:"19.45–20.00", pic:"Aurel", place:true,
    scoring:"Juara 1 = 10 poin, juara 2 = 8 poin, juara 3 = 6 poin.",
@@ -449,12 +453,18 @@ function bell(f,t0=0,vol=.1,len=1.6){ if(!AU.snd) return; const c=ac(); if(!c) r
 const SFX={ step:()=>bell(1318.5,0,.04,1.1), score:()=>{ bell(784,0,.09); bell(1174.7,.13,.09); }, tick:()=>bell(1568,0,.035,.3),
   end:()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2)), reveal:()=>[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>bell(f,i*.17,.1,2.6)) };
 let idVoice=null; const hasTTS="speechSynthesis" in window;
-function pickVoice(){ try{ const vs=speechSynthesis.getVoices(); idVoice=vs.find(v=>/^id/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^id/i.test(v.lang))||null; }catch(e){} }
+let mVoice=null, fVoice=null;
+function pickVoice(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang)); idVoice=vs.find(v=>/google/i.test(v.name))||vs[0]||null;
+  mVoice=vs.find(v=>/andika|ardi|male|pria|laki/i.test(v.name)&&!/female/i.test(v.name))||null; fVoice=vs.find(v=>/gadis|damayanti|female|wanita/i.test(v.name))||vs.find(v=>v!==mVoice)||null; }catch(e){} }
 if(hasTTS){ pickVoice(); try{ speechSynthesis.addEventListener("voiceschanged",pickVoice); }catch(e){} }
-function say(text,done){ if(!AU.nar||!hasTTS){ done&&done(); return; } let fin=false; const f=()=>{ if(fin) return; fin=true; done&&done(); };
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.replace(/"/g,"")); u.lang="id-ID"; if(idVoice) u.voice=idVoice; u.rate=.95; u.onend=f; u.onerror=f; speechSynthesis.speak(u); }catch(e){ f(); return; }
+function say(text,done,who){ if(!AU.nar||!hasTTS){ done&&done(); return; } let fin=false; const f=()=>{ if(fin) return; fin=true; done&&done(); };
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.replace(/"/g,"")); u.lang="id-ID"; u.rate=.95;
+    if(who==="m"){ u.voice=mVoice||idVoice; u.pitch=mVoice?1:.55; u.rate=1.05; } else if(who==="f"){ u.voice=fVoice||idVoice; u.pitch=fVoice&&fVoice!==idVoice?1.1:1.35; u.rate=1.05; } else if(idVoice) u.voice=idVoice;
+    if(!u.voice) delete u.voice; u.onend=f; u.onerror=f; speechSynthesis.speak(u); }catch(e){ f(); return; }
   setTimeout(f,3000+text.length*90); }
-function hush(){ try{ hasTTS&&speechSynthesis.cancel(); }catch(e){} }
+let narTok=0;
+function hush(){ narTok++; try{ hasTTS&&speechSynthesis.cancel(); }catch(e){} }
+function sayLines(lines,done){ const tok=narTok; let i=0; const nx=()=>{ if(tok!==narTok) return; if(i>=lines.length){ done&&done(); return; } const [w,t]=lines[i++]; say(t,()=>setTimeout(nx,w==="n"?250:450),w); }; nx(); }
 function syncAU(){ [["#sndBtn",AU.snd],["#narBtn",AU.nar]].forEach(([q,v])=>{ const b=$(q); b.classList.toggle("on",v); b.setAttribute("aria-pressed",String(v)); }); try{ localStorage.setItem("icare_snd",AU.snd?"1":"0"); localStorage.setItem("icare_nar",AU.nar?"1":"0"); }catch(e){} }
 ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ if(AU.snd) ac(); },{capture:true,passive:true}));
 // ====== VIEW GAME ======
@@ -482,13 +492,13 @@ function setStep(id,n){ const g=GBY[id], s=$("#sc-"+id); let c="scene on"+n; for
 function startScene(id){ stopScene(id); scn[id]={n:0,paused:false,tok:0}; advance(id); const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="⏸ Jeda animasi"; }
 function advance(id){ const S=scn[id]; if(!S||S.paused) return; const n=S.n%GBY[id].steps.length+1; setStep(id,n); SFX.step(); const tok=++S.tok;
   const go=()=>{ if(scn[id]===S&&S.tok===tok&&!S.paused&&curV===id) advance(id); };
-  if(AU.nar) say(GBY[id].steps[n-1],()=>{ S.h=setTimeout(go,1200); }); else S.h=setTimeout(go,4600); }
+  if(AU.nar){ const g=GBY[id]; if(g.voice) sayLines(g.voice[n-1],()=>{ S.h=setTimeout(go,1200); }); else say(g.steps[n-1],()=>{ S.h=setTimeout(go,1200); }); } else S.h=setTimeout(go,4600); }
 function stopScene(id){ const S=scn[id]; if(S){ clearTimeout(S.h); S.tok++; S.paused=true; } }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-pause],[data-replay],.steps li"); if(!t) return;
   if(t.dataset.pause){ const id=t.dataset.pause, S=scn[id]; if(!S) return; S.paused=!S.paused; t.textContent=S.paused?"▶ Lanjut":"⏸ Jeda animasi"; if(S.paused){ clearTimeout(S.h); S.tok++; hush(); } else advance(id); }
   if(t.dataset.replay){ hush(); startScene(t.dataset.replay); }
-  if(t.matches(".steps li")){ const id=t.parentElement.id.slice(3), S=scn[id]; if(S){ S.paused=true; S.tok++; clearTimeout(S.h); } const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="▶ Lanjut"; setStep(id,+t.dataset.i); SFX.step(); say(GBY[id].steps[+t.dataset.i-1]); }
+  if(t.matches(".steps li")){ const id=t.parentElement.id.slice(3), S=scn[id]; if(S){ S.paused=true; S.tok++; clearTimeout(S.h); } const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="▶ Lanjut"; setStep(id,+t.dataset.i); SFX.step(); hush(); const vi=+t.dataset.i-1; if(GBY[id].voice) sayLines(GBY[id].voice[vi]); else say(GBY[id].steps[vi]); }
 });
 // timer tersinkron: dikontrol juri, tampil di semua layar
 const dur = id => GX(id).timer || 60;
