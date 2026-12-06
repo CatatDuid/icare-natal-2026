@@ -111,6 +111,9 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 .st2 .mv{animation:scoop 3s ease-in-out infinite}
 @keyframes scoop{0%{transform:translate(0,0)}35%{transform:translate(120px,-90px)}70%{transform:translate(300px,0)}100%{transform:translate(0,0)}}
 .st2 .cupin,.st3 .cupin{animation:cupin .6s ease both}
+.on3 .pop.x3,.on4 .pop.x4{animation:pop .7s cubic-bezier(.2,.8,.3,1)}
+.on3 .drop{animation:drop .6s cubic-bezier(.5,0,.9,.5) both}
+@keyframes drop{from{transform:translateY(-140px);opacity:0}to{transform:none;opacity:1}}
 @keyframes cupin{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
 .tbox{padding:14px;border-radius:18px;background:#22372b;border:1px solid rgba(233,196,122,.45);color:var(--cream)}
 .tbox button{background:rgba(255,255,255,.08);color:var(--cream);border-color:rgba(233,196,122,.35)}
@@ -122,6 +125,8 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 .digi.i b{background:#5d2125}
 .digi span{font:500 15px Outfit;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 14px}
 .timerbig.txt{font-size:clamp(26px,3.2vw,54px)!important;padding:.4em 0}
+.wordlbl{font:500 14px Outfit;color:var(--honey);text-align:center;letter-spacing:.08em}.wordbig{font:600 clamp(40px,5.6vw,92px)/1.05 "Cormorant Garamond",serif;color:#fffaf2;text-align:center;margin:2px 0 8px;overflow-wrap:anywhere}.wordbig.empty{font:italic 500 clamp(18px,1.8vw,26px) "Cormorant Garamond",serif;color:#cfd8cc}
+.wgrid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.wgrid button{min-height:44px;padding:8px 12px}.wgrid button.used{opacity:.45}.wgrid button.ed{border-style:dashed}.chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
 .timerbig.end{color:#e58a6f;animation:bump .8s ease 3}
 /* dice */
 .faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -155,6 +160,8 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 .log button{min-height:36px;padding:4px 10px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--cream);font:500 16px Outfit;padding:11px 20px;border-radius:14px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
 .toast.on{opacity:1}
+.undo.on~.toast{bottom:96px}
+.undo{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:21;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--cream);padding:10px 10px 10px 18px;border-radius:16px;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);font:500 16px Outfit;transition:transform .35s;max-width:calc(100vw - 24px)}.undo.on{transform:translate(-50%,0)}.undo button{background:var(--honey);color:var(--ink);border:0;font-weight:600;min-height:48px;padding:8px 18px;white-space:nowrap}
 .banner{background:#f1e2c6;border:1px solid #e3cc9e;border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:15px}
 .hidden{display:none!important}
 @media (max-width:800px){.stagewrap{grid-template-columns:minmax(0,1fr)}}
@@ -169,7 +176,7 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
   <div class="top">
     <div class="brand">Christmas Icare <i>the Chosen</i></div>
     <div class="now" id="nowline"><span class="live" id="live"></span>Memuat…</div>
-    <button id="sndBtn" class="tg" aria-pressed="false" title="Efek suara lembut"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="tl">Suara</span></button><button id="narBtn" class="tg" aria-pressed="false" title="Narasi aturan dalam Bahasa Indonesia"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tl">Narasi</span></button><button id="fs" title="Layar penuh (tombol F)">⛶<span class="fsl"> Layar penuh</span></button>
+    <button id="folBtn" class="tg" aria-pressed="false" title="Proyektor otomatis pindah ke acara yang dipilih juri"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Ikuti juri</span></button><button id="sndBtn" class="tg" aria-pressed="false" title="Efek suara lembut"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="tl">Suara</span></button><button id="narBtn" class="tg" aria-pressed="false" title="Narasi aturan dalam Bahasa Indonesia"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tl">Narasi</span></button><button id="fs" title="Layar penuh (tombol F)">⛶<span class="fsl"> Layar penuh</span></button>
   </div>
   <nav id="nav"></nav>
 </header>
@@ -249,6 +256,7 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
     </div>
   </section>
 </main>
+<div class="undo" id="undo" role="status"><span id="undoTxt"></span><button id="undoBtn">Batalkan</button></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -270,7 +278,7 @@ const RUNDOWN = [
   {id:"reindeer", s:"19.45", e:"20.00", t:"Game Anak 1: Reindeer's Cup", d:"Menyendok kapas memakai cup.", p:"Aurel", g:1},
   {id:"telepathy", s:"20.00", e:"20.15", t:"Game Dewasa 2: Telepathy Runningman", d:"Peragakan kata, hitung yang sama.", p:"Daniel", g:1},
   {id:"cup", s:"20.15", e:"20.30", t:"Game Anak 2: Cup Building", d:"Hafalkan susunan cup lalu susun ulang.", p:"Chintya", g:1},
-  {id:"cupplate", s:"20.30", e:"20.45", t:"Game Dewasa 3: Cup & Plate Building", d:"Susun gelas dan piring bergantian.", p:"Aurel & Chintya", g:1},
+  {id:"cupplate", s:"20.30", e:"20.45", t:"Game Dewasa 3: Cup & Plate Building", d:"Estafet dua tim menyusun gelas dan piring.", p:"Aurel & Chintya", g:1},
   {id:"kado", s:"20.45", e:"21.00", t:"Tukar Kado", d:"Pakai dadu bantal.", p:"Henry & Daniel"},
   {id:"juara", s:"21.00", e:"21.15", t:"Foto & bagi hadiah", d:"Pengumuman pemenang dan foto bersama.", p:"Henry & Daniel"}
 ];
@@ -338,12 +346,27 @@ const GAMES = [
      ${pos.map(([x,y],i)=>mark(560+x,330+y-64,i!==2)).join("")}
      <g class="k pop a4" transform="translate(560 120)"><rect x="-130" y="-28" width="260" height="54" rx="14" fill="${G}"/><text y="10" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">2 benar = 2 poin</text></g>`}},
   {id:"cupplate", kind:"dewasa", title:"Cup & Plate Building", time:"20.30–20.45", pic:"Aurel & Chintya", step:2, timer:90,
-   scoring:"2 poin untuk setiap cup yang berhasil tersusun. Waktu 1,5 menit.",
-   steps:["Timer 1,5 menit. Pemain tiap tim maju bergiliran.","Susun bergantian: gelas, piring, gelas, piring… ke atas.","Menara harus tetap berdiri.","Setiap cup yang tersusun = 2 poin."],
-   svg:()=>{ let t=""; for(let i=0;i<4;i++){ const y=330-i*58; t+=`<g class="k a2 cupin" style="animation-delay:${i*.45}s">${cupShape(400,y,i%2?I:S,48,44)}</g><g class="k a2 cupin" style="animation-delay:${i*.45+.22}s"><rect x="355" y="${y-58}" width="90" height="12" rx="6" fill="#fff" stroke="#cdb48e"/></g>`; }
-     return `${floor}<g class="k a1">${cupShape(170,330,S,48,44)}${cupShape(230,330,I,48,44)}<rect x="125" y="300" width="0" height="0"/><rect x="560" y="318" width="90" height="12" rx="6" fill="#fff" stroke="#cdb48e"/><rect x="560" y="304" width="90" height="12" rx="6" fill="#fff" stroke="#cdb48e"/><rect x="560" y="290" width="90" height="12" rx="6" fill="#fff" stroke="#cdb48e"/></g>${t}
-     <g class="k pop a3" transform="translate(400 50)"><text text-anchor="middle" font-family="Outfit" font-weight="700" font-size="34" fill="${G}">Jangan sampai roboh!</text></g>
-     <g class="k pop a4" transform="translate(620 140)"><rect x="-130" y="-30" width="260" height="56" rx="14" fill="${G}"/><text y="10" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">4 cup = 8 poin</text></g>`}}
+   scoring:"Dua tim main bersamaan, estafet. Menara roboh = ulang dari nol. Saat waktu 1,5 menit habis, gelas yang masih berdiri dihitung: 2 poin per gelas.",
+   steps:["Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu setengah menit.","Maju satu per satu, taruh gelas atau piring bergantian, lalu kembali ke barisan.","Menara roboh? Ulang dari awal, hitungan kembali nol.","Waktu habis! Gelas yang masih berdiri dihitung, dua poin per gelas. Menara tertinggi menang."],
+   svg:()=>{
+     const plate=(x,y)=>`<rect x="${x-35}" y="${y-10}" width="70" height="10" rx="5" fill="#fff" stroke="#cdb48e" stroke-width="2"/>`;
+     const tower=(x,from,to,c,cls,d0=0)=>{ let t=""; for(let i=from;i<to;i++){ const y=330-i*50; t+=`<g class="${cls} cupin" style="animation-delay:${d0+(i-from)*.4}s">${cupShape(x,y,c,44,40)}</g><g class="${cls} cupin" style="animation-delay:${d0+(i-from)*.4+.2}s">${plate(x,y-40)}</g>`; } return t; };
+     const line=(xs,c)=>xs.map(x=>person(x,274,c,.8)).join("");
+     const pile=[[300,322,-80,S],[372,324,95,S],[338,326,0,"p"],[410,326,-100,S],[270,327,0,"p"]].map(([x,y,r,c],i)=>`<g class="drop" style="animation-delay:${i*.08}s"><g transform="translate(${x} ${y}) rotate(${r})">${c==="p"?plate(0,5):cupShape(0,20,c,44,40)}</g></g>`).join("");
+     const badge=(x,y,txt,c,w=210)=>`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-26" width="${w}" height="48" rx="14" fill="${c}"/><text y="7" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="22" fill="#fffaf2">${txt}</text></g>`;
+     return `${floor}
+     <g class="k a1">${line([85,140,195,250],S)}${line([550,605,660,715],I)}
+       <text x="168" y="378" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="22" fill="${S}">Tim Suami</text>
+       <text x="632" y="378" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="22" fill="${I}">Tim Istri</text></g>
+     <g class="k x1 x2 x3"><rect x="340" y="22" width="120" height="50" rx="12" fill="#22372b"/><text x="400" y="58" text-anchor="middle" font-family="Orbitron,Outfit" font-weight="700" font-size="28" fill="#e9c47a">1:30</text></g>
+     <g class="k a2"><path d="M272 250 q30 -40 52 -8" stroke="${G}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M318 236 l8 8 l-11 3z" fill="${G}"/><path d="M528 250 q-30 -40 -52 -8" stroke="${G}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M482 236 l-8 8 l11 3z" fill="${G}"/></g>
+     <g class="k a2">${tower(460,0,3,I,"",0)}</g><g class="k a3">${tower(460,3,4,I,"",.3)}</g>
+     <g class="k x2">${tower(340,0,3,S,"",.2)}</g>
+     <g class="k x3">${pile}</g>
+     <g class="k pop x3" transform="translate(255 150)"><rect x="-150" y="-32" width="300" height="60" rx="16" fill="${I}"/><text y="9" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="27" fill="#fffaf2">Roboh! Ulang dari 0</text></g>
+     <g class="k x4">${tower(340,0,2,S,"",0)}</g>
+     <g class="k pop a4" transform="translate(400 46)"><text text-anchor="middle" y="10" font-family="Outfit" font-weight="700" font-size="34" fill="${G}">Waktu habis!</text></g>
+     <g class="k pop a4">${badge(320,190,"2 gelas = 4 poin",S,190)}${badge(600,100,"4 gelas = 8 poin",I)}<text x="600" y="150" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="22" fill="${G}">Tertinggi menang!</text></g>`}}
 ];
 const GBY = Object.fromEntries(GAMES.map(g=>[g.id,g]));
 const DICE = [
@@ -356,7 +379,10 @@ const DICE = [
 ];
 
 // ====== STATE ======
-let scores = [], state = {current:null, reveal:false}, mode = "demo", pin = null;
+let scores = [], words = [], state = {current:null, reveal:false}, mode = "demo", pin = null;
+const SEED={Hewan:["Gajah","Kucing","Monyet","Kelinci","Burung","Ular","Kanguru","Pinguin","Ayam","Kepiting"],Natal:["Sinterklas","Pohon Natal","Rusa","Malaikat","Bintang","Bayi Yesus","Kado","Lonceng","Manusia Salju","Paduan Suara"],Profesi:["Dokter","Polisi","Koki","Guru","Pilot","Pemadam Kebakaran","Fotografer","Petani","Tukang Cukur","Dirigen"],Kegiatan:["Sikat Gigi","Mandi","Menyetir","Memasak","Tidur","Selfie","Menyapu","Berdoa","Menyanyi","Berenang"],Olahraga:["Bulu Tangkis","Sepak Bola","Basket","Tinju","Panahan","Golf","Lari","Angkat Besi","Bowling","Bersepeda"],Makanan:["Mi Goreng","Es Krim","Sate","Pizza","Kerupuk","Pisang","Semangka","Bakso","Jagung Bakar","Kue Natal"]};
+const seedWords=()=>{ let i=1000; return Object.entries(SEED).flatMap(([c,ws])=>ws.map(w=>({id:i++,cat:c,word:w,active:true}))); };
+
 const sum = f => scores.filter(r=>!r.voided).filter(f).reduce((a,r)=>a+(r.points|0),0);
 const teamTotal = side => sum(r=>r.side===side);
 
@@ -367,25 +393,29 @@ const demo = {
   write(d){ try{ localStorage.setItem(LSK,JSON.stringify(d)); }catch(e){} try{ bc&&bc.postMessage(1); }catch(e){} },
 };
 let bc=null; try{ bc=new BroadcastChannel("icare26"); bc.onmessage=()=>refresh(); }catch(e){}
+addEventListener("storage",e=>{ if(e.key===LSK) refresh(); });
 let sb=null;
 if(SUPABASE_URL && window.supabase){ try{ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); mode="live"; }catch(e){ sb=null; } }
 
 const api = {
   async load(){
-    if(mode==="demo"){ const d=demo.read(); return {scores:d.scores,state:d.state}; }
-    const [a,b] = await Promise.all([ sb.from("scores").select("*").order("id"), sb.from("app_state").select("*").eq("id",1).maybeSingle() ]);
+    if(mode==="demo"){ const d=demo.read(); if(!d.words){ d.words=seedWords(); demo.write(d); } return {scores:d.scores,state:d.state,words:d.words.filter(w=>w.active)}; }
+    const [a,b,c] = await Promise.all([ sb.from("scores").select("*").order("id"), sb.from("app_state").select("*").eq("id",1).maybeSingle(), sb.from("words").select("*").eq("active",true).order("id") ]);
     if(a.error) throw a.error;
-    return {scores:a.data, state:b.data||{current:null,reveal:false}};
+    return {scores:a.data, state:b.data||{current:null,reveal:false}, words:c.data||[]};
   },
   async rpc(fn,args){
     if(mode==="demo"){
       if(args.p_pin!=="1234") throw new Error("PIN salah");
       const d=demo.read();
-      if(fn==="add_score") d.scores.push({id:d.n++,game:args.p_game,side:args.p_side,kid:args.p_kid,points:args.p_points,created_at:new Date().toISOString()});
+      if(fn==="add_score"||fn==="add_score2"){ const id=d.n++; d.scores.push({id,game:args.p_game,side:args.p_side,kid:args.p_kid,points:args.p_points,created_at:new Date().toISOString()}); demo.write(d); return id; }
       if(fn==="void_score") d.scores.forEach(r=>{ if(r.id===args.p_id) r.voided=true; });
       if(fn==="set_state"){ if(args.p_current!==undefined) d.state.current=args.p_current; if(args.p_reveal!==null&&args.p_reveal!==undefined) d.state.reveal=args.p_reveal; }
       if(fn==="void_all") d.scores.forEach(r=>r.voided=true);
       if(fn==="set_q") d.state.q=args.p_q;
+      if(fn==="add_word"){ d.words=d.words||seedWords(); d.words.push({id:Date.now(),cat:args.p_cat.trim(),word:args.p_word.trim(),active:true}); }
+      if(fn==="edit_word"){ (d.words||[]).forEach(w=>{ if(w.id===args.p_id){ if(args.p_cat) w.cat=args.p_cat.trim(); if(args.p_word) w.word=args.p_word.trim(); if(args.p_active!==null&&args.p_active!==undefined) w.active=args.p_active; } }); }
+      if(fn==="show_word"){ d.state.word=args.p_word; if(args.p_end){ d.state.t_game="telepathy"; d.state.t_end=args.p_end; d.state.t_left=null; } }
       if(fn==="set_kado"){ const tot=Math.max(1,Math.min(args.p_total??d.state.k_total??20,200)); d.state.k_total=tot; d.state.k_turn=Math.max(0,Math.min(args.p_turn??d.state.k_turn??0,tot)); }
       if(fn==="set_timer"){ d.state.t_game=args.p_game; d.state.t_end=args.p_end; d.state.t_left=args.p_left; }
       demo.write(d); return true;
@@ -394,13 +424,14 @@ const api = {
   }
 };
 async function refresh(){
-  try{ const d=await api.load(); const before=[teamTotal("suami"),teamTotal("istri")]; scores=d.scores; state=d.state; render(before); loaded=true; setLive(true); }
+  try{ const d=await api.load(); const before=[teamTotal("suami"),teamTotal("istri")]; scores=d.scores; state=d.state; words=d.words||[]; render(before); loaded=true; setLive(true); }
   catch(e){ setLive(false); }
 }
 function setLive(ok){ const l=$("#live"); l.className="live "+(mode==="demo"?"demo":ok?"ok":""); l.title=mode==="demo"?"Mode pratinjau":ok?"Tersambung realtime":"Koneksi terputus, mencoba lagi…"; }
 if(sb){
   sb.channel("icare").on("postgres_changes",{event:"*",schema:"public",table:"scores"},()=>refresh())
     .on("postgres_changes",{event:"*",schema:"public",table:"app_state"},()=>refresh())
+    .on("postgres_changes",{event:"*",schema:"public",table:"words"},()=>refresh())
     .subscribe(s=>{ if(s==="SUBSCRIBED") refresh(); });
   setInterval(refresh,12000);
 }
@@ -438,6 +469,7 @@ addEventListener("keydown",e=>{
 });
 function fullscreen(){ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} }
 $("#fs").onclick=fullscreen;
+$("#folBtn").onclick=()=>{ AU.fol=!AU.fol; syncAU(); toast(AU.fol?"Layar ini otomatis mengikuti acara yang dipilih juri":"Ikuti juri mati"); if(AU.fol){ lastCur=undefined; follow(); } };
 $("#sndBtn").onclick=()=>{ AU.snd=!AU.snd; syncAU(); if(AU.snd){ ac(); SFX.score(); toast("Efek suara nyala"); } else toast("Efek suara mati"); };
 $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast("Narasi mati"); return; }
   if(!hasTTS){ toast("Browser ini tidak mendukung narasi"); AU.nar=false; syncAU(); return; }
@@ -446,7 +478,7 @@ $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast(
 
 // ====== SUARA & NARASI ======
 const AU={snd:false,nar:false,ctx:null};
-try{ AU.snd=localStorage.getItem("icare_snd")!=="0"; AU.nar=localStorage.getItem("icare_nar")==="1"; }catch(e){}
+try{ AU.snd=localStorage.getItem("icare_snd")!=="0"; AU.nar=localStorage.getItem("icare_nar")==="1"; AU.fol=localStorage.getItem("icare_fol")==="1"; }catch(e){}
 function ac(){ if(!AU.ctx){ try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(AU.ctx.state==="suspended") AU.ctx.resume().catch(()=>{}); return AU.ctx; }
 function bell(f,t0=0,vol=.1,len=1.6){ if(!AU.snd) return; const c=ac(); if(!c) return; const t=c.currentTime+t0+.02;
   [[1,1],[2.01,.32],[3.03,.1]].forEach(([m,v])=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+len/m); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+len+.05); }); }
@@ -465,8 +497,12 @@ function say(text,done,who){ if(!AU.nar||!hasTTS){ done&&done(); return; } let f
 let narTok=0;
 function hush(){ narTok++; try{ hasTTS&&speechSynthesis.cancel(); }catch(e){} }
 function sayLines(lines,done){ const tok=narTok; let i=0; const nx=()=>{ if(tok!==narTok) return; if(i>=lines.length){ done&&done(); return; } const [w,t]=lines[i++]; say(t,()=>setTimeout(nx,w==="n"?250:450),w); }; nx(); }
-function syncAU(){ [["#sndBtn",AU.snd],["#narBtn",AU.nar]].forEach(([q,v])=>{ const b=$(q); b.classList.toggle("on",v); b.setAttribute("aria-pressed",String(v)); }); try{ localStorage.setItem("icare_snd",AU.snd?"1":"0"); localStorage.setItem("icare_nar",AU.nar?"1":"0"); }catch(e){} }
+function syncAU(){ try{ localStorage.setItem("icare_fol",AU.fol?"1":"0"); }catch(e){} [["#sndBtn",AU.snd],["#narBtn",AU.nar],["#folBtn",AU.fol]].forEach(([q,v])=>{ const b=$(q); b.classList.toggle("on",v); b.setAttribute("aria-pressed",String(v)); }); try{ localStorage.setItem("icare_snd",AU.snd?"1":"0"); localStorage.setItem("icare_nar",AU.nar?"1":"0"); }catch(e){} }
 ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ if(AU.snd) ac(); },{capture:true,passive:true}));
+// ====== IKUTI JURI ======
+let lastCur;
+const curView = c => GBY[c]||c==="kado"||c==="juara" ? c : "rundown";
+function follow(){ if(!AU.fol){ lastCur=state.current; return; } if(state.current===lastCur) return; lastCur=state.current; if(!state.current||curV==="juri") return; const v=curView(state.current); if(location.hash.slice(1)!==v) location.hash=v; }
 // ====== VIEW GAME ======
 const scn={};
 const EXTRA={kado:{timer:300}}; const GX=id=>GBY[id]||EXTRA[id]||{};
@@ -479,7 +515,7 @@ $("#gameViews").innerHTML=GAMES.map(g=>`
   <div class="stagewrap">
     <div class="stage"><svg viewBox="0 0 800 400" id="sc-${g.id}" class="scene">${g.svg()}</svg><div class="cap" id="cap-${g.id}"></div></div>
     <div>
-      <div class="tbox"><div class="timerbig" data-tm="${g.id}"></div>${tctrl(g.id)}</div>
+      <div class="tbox">${g.nq?`<div class="wordlbl">Kata</div><div class="wordbig" id="wordBig"></div>`:""}<div class="timerbig" data-tm="${g.id}"></div>${tctrl(g.id)}</div>
       <ol class="steps" style="margin-top:12px" id="st-${g.id}">${g.steps.map((s,i)=>`<li data-i="${i+1}">${s}</li>`).join("")}</ol>
       <div class="pointbox">${g.scoring}</div>
       <div class="ctrl"><button data-pause="${g.id}">⏸ Jeda animasi</button><button data-replay="${g.id}">↻ Ulang dari awal</button></div>
@@ -576,6 +612,8 @@ function render(before=[0,0]){
   GAMES.forEach(g=>{ const el=$("#gs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.innerHTML=(g.nq?`<span class="digi"><b>${state.q||1}/${g.nq}</b><span>Soal</span></span>`:"")+`<span class="digi"><b>${String(x.s).padStart(2,"0")}</b><span>Tim Suami</span></span><span class="digi i"><b>${String(x.i).padStart(2,"0")}</b><span>Tim Istri</span></span>`; } else { const k=kids(g.id).slice(0,3); el.innerHTML=k.length?k.map(([n,p],i)=>`<span class="rk">${i+1}</span>${esc(n)} ${p}`).join(" &nbsp; "):`<span class="muted" style="font-size:15px">Dinilai terpisah · hadiah khusus anak</span>`; } });
   const kt0=state.k_turn||0, kn=state.k_total||20, ktxt = kt0===0 ? `Siap · ${kn} peserta` : (kt0>=kn ? `Semua sudah melempar (${kn}/${kn})` : `Giliran ${kt0} / ${kn}`);
   $("#kTurn").textContent=ktxt; const kj=$("#kTurnJ"); if(kj) kj.textContent=ktxt;
+  const wbg=$("#wordBig"); if(wbg){ wbg.textContent=state.word||"Menunggu kata dari juri…"; wbg.classList.toggle("empty",!state.word); }
+  follow();
   renderReveal(tS,tI); renderJudge();
 }
 let lastReveal=null;
@@ -603,11 +641,20 @@ $("#curSel").onchange=e=>act("set_state",{p_current:e.target.value||null,p_revea
 $("#curAuto").onclick=()=>act("set_state",{p_current:null,p_reveal:null},"Mengikuti jam");
 $("#revOn").onclick=()=>{ act("set_state",{p_current:state.current,p_reveal:true},"Pemenang dibuka!"); location.hash="juara"; };
 $("#revOff").onclick=()=>act("set_state",{p_current:state.current,p_reveal:false},"Tirai ditutup");
-$("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; act("void_all",{},"Semua skor direset").then(()=>act("set_state",{p_current:null,p_reveal:false})).then(()=>act("set_q",{p_q:1})).then(()=>act("set_timer",{p_game:null,p_end:null,p_left:null})).then(()=>act("set_kado",{p_turn:0,p_total:null})); };
+$("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; act("void_all",{},"Semua skor direset").then(()=>act("set_state",{p_current:null,p_reveal:false})).then(()=>act("set_q",{p_q:1})).then(()=>act("set_timer",{p_game:null,p_end:null,p_left:null})).then(()=>act("set_kado",{p_turn:0,p_total:null})).then(()=>act("show_word",{p_word:null,p_end:null})); };
 $("#jGames").innerHTML=GAMES.map(g=>{
   if(g.nq){ const ppl=side=>[1,2,3,4,5,6,7].map(n=>`<button class="${side==="suami"?"bs":"bi"}" data-add="${g.id}|${side}|${n}">${n} orang</button>`).join("");
     return `<div class="card"><h3>${g.title}</h3><p class="muted" style="margin:0">${g.scoring}</p>
     <div class="jrow" id="qrow">${Array.from({length:g.nq},(_,i)=>`<button data-q="${i+1}">Soal ${i+1}</button>`).join("")}</div>
+    <p style="margin:10px 0 0;font-weight:700">Pilih kata → langsung tampil di proyektor dan hitungan 1-2-3 berjalan</p>
+    <div class="jrow" id="catRow"></div><div class="wgrid" id="wordGrid"></div>
+    <div class="jrow"><button data-wedit="1" id="wEditBtn">Edit / tambah kata</button><button data-whide="1">Sembunyikan kata</button></div>
+    <div id="wForm" class="hidden" style="border:1px dashed var(--line);border-radius:14px;padding:10px;margin:6px 0">
+      <p class="muted" style="margin:0 0 6px;font-size:14px" id="wFormHint">Tulis kategori (baru atau yang sudah ada) dan kata, lalu Simpan. Ketuk kata di atas untuk mengeditnya.</p>
+      <div class="jrow"><input id="wCat" list="catlist" placeholder="Kategori" aria-label="Kategori"><input id="wWord" placeholder="Kata" aria-label="Kata"></div>
+      <div class="jrow"><button class="bg" data-wsave="1" id="wSaveBtn">Simpan kata baru</button><button data-wcancel="1" id="wCancel" class="hidden">Batal</button><button data-wdel="1" id="wDel" class="hidden">Hapus kata ini</button></div>
+      <datalist id="catlist"></datalist></div>
+    <div style="font:600 18px Outfit;margin-top:4px">Tampil sekarang: <span id="wNow"></span></div>
     <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}
     <p style="margin:10px 0 0;font-weight:700">Tim Suami: berapa orang yang sama?</p><div class="jrow">${ppl("suami")}</div>
     <p style="margin:6px 0 0;font-weight:700">Tim Istri: berapa orang yang sama?</p><div class="jrow">${ppl("istri")}</div>
@@ -615,7 +662,12 @@ $("#jGames").innerHTML=GAMES.map(g=>{
   if(g.kind==="dewasa"){ const st=g.step; return `<div class="card"><h3>${g.title}</h3><p class="muted" style="margin:0">${g.scoring}</p>
     <div class="jrow"><button class="bs big" data-add="${g.id}|suami|${st}">+${st} Suami</button><button class="bi big" data-add="${g.id}|istri|${st}">+${st} Istri</button></div>
     <div class="jrow"><button data-add="${g.id}|suami|-${st}">−${st} Suami</button><button data-add="${g.id}|istri|-${st}">−${st} Istri</button></div>
-    <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}<div class="muted" id="jgs-${g.id}"></div></div>`; }
+    <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}
+    ${g.id==="cupplate"?`<p style="margin:12px 0 0;font-weight:700">Waktu habis: berapa gelas yang masih berdiri?</p>
+    <div class="jrow"><input id="cp-suami" type="number" min="0" max="30" inputmode="numeric" placeholder="Gelas" aria-label="Gelas Tim Suami" style="max-width:110px"><button class="bs big" data-cp="suami">Catat Tim Suami</button></div>
+    <div class="jrow"><input id="cp-istri" type="number" min="0" max="30" inputmode="numeric" placeholder="Gelas" aria-label="Gelas Tim Istri" style="max-width:110px"><button class="bi big" data-cp="istri">Catat Tim Istri</button></div>
+    <p class="muted" style="margin:4px 0 0;font-size:14px">Poin otomatis 2 × jumlah gelas. Tombol +2/−2 di atas untuk koreksi.</p>`:""}
+    <div class="muted" id="jgs-${g.id}"></div></div>`; }
   return `<div class="card"><h3>${g.title}</h3><p class="muted" style="margin:0">${g.scoring}</p>
     <div class="jrow"><input list="kidlist" id="kid-${g.id}" placeholder="Nama anak" aria-label="Nama anak"></div>
     ${g.place?`<div class="jrow"><button class="bg big" data-kid="${g.id}|10">Juara 1 (+10)</button><button class="big" data-kid="${g.id}|8">Juara 2 (+8)</button><button class="big" data-kid="${g.id}|6">Juara 3 (+6)</button></div>`
@@ -627,20 +679,46 @@ $("#jGames").innerHTML=GAMES.map(g=>{
   <div class="jrow"><button data-kreset="1">Ulang giliran dari 0</button></div>
   <div id="kTurnJ" style="font:600 20px Outfit"></div><div class="timerbig sm" data-tm="kado"></div>${tctrl("kado")}</div><datalist id="kidlist"></datalist>`;
 $("#kTctrl").innerHTML=tctrl("kado");
-let lastTap={k:"",t:0};
+let lastTap={k:"",t:0}, undoId=null, undoH=null;
+async function scoreAdd(args,msg){ try{ const id=await api.rpc("add_score2",{p_pin:pin,...args}); refresh(); undoId=id; $("#undoTxt").textContent=msg; $("#undo").classList.add("on"); clearTimeout(undoH); undoH=setTimeout(()=>$("#undo").classList.remove("on"),7000); }
+  catch(e){ toast(e.message==="PIN salah"?"PIN salah, silakan masuk lagi":"Gagal: "+e.message); if(e.message==="PIN salah"){ pin=null; renderJudge(); } } }
+$("#undoBtn").onclick=()=>{ if(undoId==null) return; const id=undoId; undoId=null; $("#undo").classList.remove("on"); act("void_score",{p_id:id},"Skor terakhir dibatalkan"); };
 $("#jGames").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
   const key=b.dataset.add||b.dataset.kid||""; if(key&&lastTap.k===key&&Date.now()-lastTap.t<400){ toast("Tombol ditekan dua kali, diabaikan"); return; } lastTap={k:key,t:Date.now()};
   if(b.dataset.q){ act("set_q",{p_q:+b.dataset.q},"Soal "+b.dataset.q); return; }
+  if(b.dataset.cat){ wb.cat=b.dataset.cat; renderWords(); return; }
+  if(b.dataset.wid){ const w=words.find(x=>String(x.id)===b.dataset.wid); if(!w) return;
+    if(wb.edit){ wb.id=w.id; $("#wCat").value=w.cat; $("#wWord").value=w.word; renderWords(); return; }
+    wb.used.add(w.word); act("show_word",{p_word:w.word,p_end:new Date(Date.now()+3000).toISOString()},"Tampil: "+w.word); return; }
+  if(b.dataset.wedit){ wb.edit=!wb.edit; wb.id=null; $("#wCat").value=wb.cat||""; $("#wWord").value=""; renderWords(); return; }
+  if(b.dataset.whide){ act("show_word",{p_word:null,p_end:null},"Kata disembunyikan"); return; }
+  if(b.dataset.wcancel){ wb.id=null; $("#wWord").value=""; renderWords(); return; }
+  if(b.dataset.wdel){ if(!wb.id) return; const id=wb.id; wb.id=null; $("#wWord").value=""; act("edit_word",{p_id:id,p_cat:null,p_word:null,p_active:false},"Kata dihapus"); renderWords(); return; }
+  if(b.dataset.wsave){ const c=$("#wCat").value.trim(), w=$("#wWord").value.trim(); if(!c||!w){ toast("Isi kategori dan kata"); return; }
+    if(wb.id){ act("edit_word",{p_id:wb.id,p_cat:c,p_word:w,p_active:null},"Kata diperbarui"); wb.id=null; } else act("add_word",{p_cat:c,p_word:w},"Kata ditambahkan");
+    wb.cat=c; $("#wWord").value=""; renderWords(); return; }
   if(b.dataset.kset){ const n=parseInt($("#kTot").value,10); if(!(n>0)){ toast("Isi jumlah peserta"); return; } act("set_kado",{p_turn:null,p_total:n},"Jumlah peserta: "+n); return; }
   if(b.dataset.kstep){ const t=(state.k_turn||0)+(+b.dataset.kstep); act("set_kado",{p_turn:t,p_total:null},null); return; }
   if(b.dataset.kreset){ act("set_kado",{p_turn:0,p_total:null},"Giliran diulang"); return; }
-  if(b.dataset.add){ const [g,side,p]=b.dataset.add.split("|"); act("add_score",{p_game:g,p_side:side,p_kid:GBY[g].nq?`Soal ${state.q||1}`:null,p_points:+p},`${+p>0?"+":""}${p} Tim ${side==="suami"?"Suami":"Istri"}`); }
-  if(b.dataset.kid){ const [g,p]=b.dataset.kid.split("|"); const nm=$("#kid-"+g).value.trim(); if(!nm){ toast("Isi nama anak dulu"); $("#kid-"+g).focus(); return; } act("add_score",{p_game:g,p_side:"anak",p_kid:nm.slice(0,40),p_points:+p},`${+p>0?"+":""}${p} untuk ${nm}`); }
+  if(b.dataset.cp){ const side=b.dataset.cp, el=$("#cp-"+side), n=parseInt(el.value,10), T=side==="suami"?"Suami":"Istri"; if(!(n>=0&&n<=30)){ toast("Isi jumlah gelas (0–30)"); el.focus(); return; } if(n===0){ toast(`Tim ${T}: 0 gelas, tidak ada poin`); el.value=""; return; } el.value=""; scoreAdd({p_game:"cupplate",p_side:side,p_kid:n+" gelas",p_points:2*n},`Tim ${T} ${n} gelas = +${2*n} · Cup & Plate`); return; }
+  if(b.dataset.add){ const [g,side,p]=b.dataset.add.split("|"); const lbl=GBY[g].nq?`Soal ${state.q||1}`:null; scoreAdd({p_game:g,p_side:side,p_kid:lbl,p_points:+p},`Tim ${side==="suami"?"Suami":"Istri"} ${+p>0?"+":""}${p} · ${GBY[g].title}${lbl?" "+lbl.toLowerCase():""}`); }
+  if(b.dataset.kid){ const [g,p]=b.dataset.kid.split("|"); const nm=$("#kid-"+g).value.trim(); if(!nm){ toast("Isi nama anak dulu"); $("#kid-"+g).focus(); return; } scoreAdd({p_game:g,p_side:"anak",p_kid:nm.slice(0,40),p_points:+p},`${+p>0?"+":""}${p} untuk ${nm}`); }
 };
 $("#log").onclick=e=>{ const b=e.target.closest("[data-del]"); if(b) act("void_score",{p_id:+b.dataset.del},"Skor dibatalkan"); };
+const wb={cat:null,edit:false,id:null,used:new Set()};
+function renderWords(){ const grid=$("#wordGrid"); if(!grid) return;
+  const cats=[...new Set(words.map(w=>w.cat))]; if(!wb.cat) wb.cat=cats[0]||null; if(wb.cat&&!cats.includes(wb.cat)) cats.push(wb.cat);
+  $("#catRow").innerHTML=cats.map(c=>`<button class="chip ${c===wb.cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  const list=words.filter(w=>w.cat===wb.cat);
+  grid.innerHTML=list.length?list.map(w=>`<button data-wid="${w.id}" class="${wb.edit?"ed":""} ${wb.used.has(w.word)&&!wb.edit?"used":""} ${wb.id===w.id?"bg":""}">${esc(w.word)}</button>`).join(""):`<span class="muted">Belum ada kata.</span>`;
+  $("#catlist").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
+  $("#wForm").classList.toggle("hidden",!wb.edit); $("#wEditBtn").textContent=wb.edit?"Selesai edit":"Edit / tambah kata";
+  $("#wSaveBtn").textContent=wb.id?"Simpan perubahan":"Simpan kata baru"; $("#wCancel").classList.toggle("hidden",!wb.id); $("#wDel").classList.toggle("hidden",!wb.id);
+  $("#wNow").textContent=state.word||"—"; }
 function renderJudge(){
   const on=!!pin; $("#pinGate").classList.toggle("hidden",on); $("#judge").classList.toggle("hidden",!on); if(!on) return;
   $("#curSel").value=state.current||""; const kti=$("#kTot"); if(kti&&document.activeElement!==kti) kti.value=state.k_total||20;
+  renderWords();
   document.querySelectorAll("#qrow [data-q]").forEach(b=>b.classList.toggle("bg",+b.dataset.q===(state.q||1)));
   GAMES.forEach(g=>{ const el=$("#jgs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.textContent=`Skor game ini: Suami ${x.s} · Istri ${x.i}`; } else { const k=kids(g.id); el.textContent=k.length?"Skor: "+k.map(([n,p])=>`${n} ${p}`).join(", "):"Belum ada skor."; } });
   $("#kidlist").innerHTML=kids().map(([n])=>`<option value="${esc(n)}">`).join("");
