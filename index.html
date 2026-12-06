@@ -317,10 +317,10 @@ const cupShape = (x,y,c,w=40,h=44) => `<path d="M${x-w/2} ${y-h} h${w} l-${w*.15
 const GAMES = [
   {id:"kata", kind:"dewasa", title:"Game Kata", time:"19.30–19.45", pic:"Henry", step:1, timer:120, fast:1.2,
    scoring:"Estafet berpasangan, waktu 2 menit. Yang paling cepat menyebut kata yang benar dapat 1 poin untuk timnya.",
-   steps:["Suami sebut huruf depan, istri sebut huruf belakang. Berbaris estafet, waktu 2 menit.","Contoh: suami N, istri L, langsung jawab: NATAL! Tercepat dapat 1 poin.","Pasangan pertama kembali ke belakang. Pasangan berikutnya langsung maju: A dan N, ANAK!","Terus bergantian dengan cepat sampai waktu habis."],
+   steps:["Suami sebut huruf depan, istri sebut huruf belakang. Berbaris estafet, waktu 2 menit.","Contoh: suami N, istri L, langsung jawab: NATAL! Tercepat dapat 1 poin.","Pasangan pertama kembali ke belakang. Pasangan berikutnya langsung maju: A dan K, ANAK!","Terus bergantian dengan cepat sampai waktu habis."],
    voice:[[["n","Suami sebut huruf depan, istri sebut huruf belakang. Waktunya dua menit!"]],
           [["m","En!"],["f","El!"],["f","Natal!"],["n","Satu poin, Tim Istri!"]],
-          [["n","Kembali ke belakang, pasangan berikutnya maju!"],["m","A!"],["f","En!"],["m","Anak!"],["n","Satu poin, Tim Suami!"]],
+          [["n","Ganti pasangan, maju!"],["m","A!"],["f","Ka!"],["m","Anak!"],["n","Satu poin, Tim Suami!"]],
           [["n","Terus bergantian, sampai waktu habis!"]]],
    svg:()=>{
      const num=(n)=>`<circle cy="40" r="13" fill="#e9c47a"/><text y="46" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="17" fill="#2b2119">${n}</text>`;
@@ -337,7 +337,7 @@ const GAMES = [
      <g class="k x1"><text x="318" y="150" text-anchor="end" font-family="Outfit" font-weight="700" font-size="24" fill="${S}">huruf DEPAN</text><text x="482" y="150" text-anchor="start" font-family="Outfit" font-weight="700" font-size="24" fill="${I}">huruf BELAKANG</text>
        <path d="M300 162 v26" stroke="${S}" stroke-width="3"/><path d="M500 162 v26" stroke="${I}" stroke-width="3"/></g>
      <g class="k x2"><g class="q2">${tile(300,60,"N",true)}</g><g class="q2" style="animation-delay:.4s">${tile(500,60,"L",true)}</g>${streak("q2",.8)}${word("NATAL","q2",.8)}${plus("+1 Tim Istri",I,"q2",1.6)}</g>
-     <g class="k x3"><g class="q3" style="animation-delay:1.6s">${tile(300,60,"A",true)}</g><g class="q3" style="animation-delay:2s">${tile(500,60,"N",true)}</g>${streak("q3",2.4)}${word("ANAK","q3",2.4)}${plus("+1 Tim Suami",S,"q3",3.1)}</g>
+     <g class="k x3"><g class="q3" style="animation-delay:1.1s">${tile(300,60,"A",true)}</g><g class="q3" style="animation-delay:1.4s">${tile(500,60,"K",true)}</g>${streak("q3",1.8)}${word("ANAK","q3",1.8)}${plus("+1 Tim Suami",S,"q3",2.5)}</g>
      <g class="k x4"><rect x="230" y="110" width="340" height="56" rx="14" fill="${G}"/><text x="400" y="146" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="24" fill="#fffaf2">Terus bergantian, cepat!</text>
        <text x="400" y="200" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="20" fill="#2b2119">Tercepat & benar = +1 poin</text></g>`}},
   {id:"reindeer", kind:"anak", title:"Reindeer's Cup", time:"19.45–20.00", pic:"Aurel", place:true,
@@ -589,7 +589,8 @@ function setStep(id,n){ const g=GBY[id], s=$("#sc-"+id); let c="scene on"+n; for
 function startScene(id){ stopScene(id); scn[id]={n:0,paused:false,tok:0}; advance(id); const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="⏸ Jeda animasi"; }
 function advance(id){ const S=scn[id]; if(!S||S.paused) return; const n=S.n%GBY[id].steps.length+1; setStep(id,n); SFX.step(); const tok=++S.tok;
   const go=()=>{ if(scn[id]===S&&S.tok===tok&&!S.paused&&curV===id) advance(id); };
-  if(AU.nar){ const g=GBY[id]; if(g.voice) sayLines(g.voice[n-1],()=>{ S.h=setTimeout(go,g.fast?500:1200); },g.fast||1); else say(g.steps[n-1],()=>{ S.h=setTimeout(go,1200); }); } else S.h=setTimeout(go,GBY[id].fast?4000:4600); }
+  const t0=Date.now(), MIN=GBY[id].fast?4300:4600, after=gap=>{ S.h=setTimeout(go,Math.max(gap,MIN-(Date.now()-t0))); };
+  if(AU.nar){ const g=GBY[id]; if(g.voice) sayLines(g.voice[n-1],()=>after(g.fast?500:1200),g.fast||1); else say(g.steps[n-1],()=>after(1200)); } else S.h=setTimeout(go,GBY[id].fast?4000:4600); }
 function stopScene(id){ const S=scn[id]; if(S){ clearTimeout(S.h); S.tok++; S.paused=true; } }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-pause],[data-replay],.steps li"); if(!t) return;
