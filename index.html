@@ -51,9 +51,24 @@ main{position:relative;z-index:1;padding:clamp(16px,2.6vw,40px) max(3vw,14px) 64
 .clh{font:500 clamp(64px,10vw,160px)/1 'Cormorant Garamond',serif;margin:.15em 0 0;color:#fffaf2;text-shadow:0 0 40px rgba(233,196,122,.35)}.cls{font:italic 500 clamp(34px,4.6vw,72px)/1.1 'Cormorant Garamond',serif;color:#e9c47a}
 .cll{width:min(380px,50vw);height:2px;margin:28px auto;background:linear-gradient(90deg,transparent,#e9c47a,transparent)}.clv{font:italic 400 clamp(20px,2.1vw,32px)/1.45 'Cormorant Garamond',serif;color:#f3e6cf;margin:0 auto;max-width:860px}.clr{font:600 clamp(12px,1.1vw,16px) Outfit;letter-spacing:.25em;color:#e9c47a;margin-top:12px}
 .clrec{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:34px}.clrec .rc{border:1px solid rgba(233,196,122,.35);background:rgba(255,250,242,.05);border-radius:16px;padding:12px 18px;min-width:200px;text-align:left}.clrec .rc b{display:block;font:600 13px Outfit;letter-spacing:.18em;text-transform:uppercase;color:#e9c47a;margin-bottom:6px}.clrec .rc div{font:500 18px Outfit;color:#fffaf2}.clrec .rc .big{font:600 30px 'Cormorant Garamond',serif}
+.jeda{position:relative;overflow:hidden;min-height:calc(100vh - 150px);max-height:none;border-radius:24px;background:radial-gradient(ellipse at 30% 30%,#3b2a1b 0%,#1b130d 70%);color:#fffaf2;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:center;padding:clamp(20px,3vw,48px)}
+.jlights{position:absolute;inset:0;pointer-events:none}.jlights span{position:absolute;border-radius:50%;filter:blur(2px);opacity:0;animation:glow var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+.jph{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);border:6px solid #fffaf2;background:#2a1d13}
+.jph figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.6s ease}.jph figure.on{opacity:1}.jph img{width:100%;height:100%;object-fit:cover;animation:kb 12s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-1%)}}
+.jph figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 14px;background:linear-gradient(transparent,rgba(20,14,10,.8));font:600 clamp(18px,2vw,30px) 'Cormorant Garamond',serif}.jph figcaption b{color:#e9c47a;margin-right:10px}
+.jph .noph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:italic 500 clamp(26px,3vw,46px) 'Cormorant Garamond',serif;color:#e9c47a;padding:20px}
+.jinfo{position:relative}.jnowk{font:600 clamp(12px,1.1vw,16px) Outfit;letter-spacing:.28em;text-transform:uppercase;color:#e9c47a;margin-top:18px}.jnow{font:600 clamp(34px,4vw,64px)/1.05 'Cormorant Garamond',serif;margin-top:4px}.jnowd{font:400 clamp(15px,1.3vw,20px) Outfit;color:#f3e6cf;margin-top:6px}.jnext{font:600 clamp(22px,2.4vw,38px)/1.15 'Cormorant Garamond',serif;margin-top:4px}
+.jsc{display:flex;align-items:center;gap:16px;margin-top:28px}.jsc div{background:#2f4a3a;border-radius:14px;padding:10px 18px;text-align:center;min-width:110px}.jsc div.i{background:#7a2e32}.jsc b{display:block;font:700 clamp(40px,4.4vw,70px)/1 'Cormorant Garamond',serif;color:#e9c47a}.jsc span{font:500 13px Outfit}.jsc i{font:italic 600 24px 'Cormorant Garamond',serif;color:#e9c47a}
+@media (max-width:800px){.jeda{grid-template-columns:1fr}}
+.fwrap{position:relative;max-width:900px;margin:14px 0;background:#fffaf2;border:1px solid var(--line);border-radius:18px;padding:12px}.fwrap canvas{display:block;width:100%;height:auto;border-radius:10px}.fhint{position:absolute;inset:0;display:grid;place-items:center;color:#9a876e;font:500 18px Outfit;pointer-events:none}.fpick{display:inline-flex;align-items:center;cursor:pointer}
+.ceklist{display:grid;gap:12px;max-width:860px}.cki{display:flex;align-items:center;gap:14px;background:#fffaf2;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.cki .dot{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 16px Outfit;color:#fff;background:#b9a68a}.cki.ok .dot{background:#2f6b45}.cki.bad .dot{background:#7a2e32}.cki .tx{flex:1}.cki .tx b{display:block;font:600 19px Outfit}.cki .tx span{font-size:15px;color:#7d6c58}.cki button,.cki input{min-height:44px}.cki input{max-width:130px;text-align:center;font-size:18px}
+.cekok{margin-top:18px;max-width:860px;text-align:center;font:600 34px 'Cormorant Garamond',serif;color:#2f6b45;background:#e6f0e3;border-radius:16px;padding:14px}
+body.pres header{position:fixed;left:0;right:0;transform:translateY(-102%);transition:transform .35s ease}body.pres.peek header{transform:none}body.pres #demoBanner,body.pres .view .ctrl:not(.tctrl),body.pres [data-replay],body.pres [data-pause]{display:none!important}body.pres main{padding-top:clamp(14px,2vw,28px)}
+body.pres .jeda{min-height:calc(100vh - 60px)}
 #tcard{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#3a2a1c 0%,#1a120c 70%);animation:fade .6s ease}#tcard.out{opacity:0;transition:opacity .7s}
 #tcard .tcin{text-align:center;color:#fffaf2;animation:tcpop 1s cubic-bezier(.2,.9,.3,1.2)}#tcard .tck{font:600 clamp(18px,2.2vw,34px) Outfit;letter-spacing:.3em;text-transform:uppercase;color:#e9c47a}#tcard .tct{font:600 clamp(56px,9vw,150px)/1.05 'Cormorant Garamond',serif;margin:.15em 0}#tcard .tcl{width:min(420px,40vw);height:2px;margin:0 auto;background:linear-gradient(90deg,transparent,#e9c47a,transparent)}#tcard .tcs{font:500 clamp(18px,2vw,30px) Outfit;margin-top:.8em;color:#f3dfb8}
 @keyframes tcpop{from{transform:scale(.85);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+.pendbar{position:sticky;top:8px;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#7a2e32;color:#fffaf2;border-radius:14px;padding:10px 14px;margin:0 0 12px;font:600 16px Outfit}.pendbar button{background:#fffaf2;color:#7a2e32;border:0;border-radius:10px;padding:8px 12px;font:600 15px Outfit;min-height:40px}
 .vidlock{max-width:520px;margin:40px auto;text-align:center;background:#fffaf2;border:1px solid var(--line);border-radius:20px;padding:24px}.vidlock h2{margin:0 0 6px}.vidlock input{flex:1;min-height:48px;font-size:20px;text-align:center}
 nav a.vhide{display:none}
 .vidplay{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:2px solid rgba(233,196,122,.8);background:rgba(20,14,10,.55);color:#e9c47a;font-size:42px;cursor:pointer}.vidplay.hide{display:none}
@@ -251,6 +266,34 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
 
   <div id="gameViews"></div>
 
+  <section class="view" id="v-jeda"><div class="jeda">
+    <div class="jlights" aria-hidden="true"></div>
+    <div class="jph" id="jPh"></div>
+    <div class="jinfo">
+      <div class="clk">Christmas Icare the Chosen</div>
+      <div class="jnowk">Sekarang</div><div class="jnow" id="jNow">Selamat datang</div><div class="jnowd" id="jNowD"></div>
+      <div class="cll" style="margin:22px 0"></div>
+      <div class="jnowk">Berikutnya</div><div class="jnext" id="jNext"></div>
+      <div class="jsc"><div><b id="jS">0</b><span>Tim Suami</span></div><i>vs</i><div class="i"><b id="jI">0</b><span>Tim Istri</span></div></div>
+    </div></div>
+  </section>
+
+  <section class="view" id="v-foto">
+    <h1>Bingkai foto</h1>
+    <p class="sub">Ambil atau pilih foto, bingkai Natal langsung terpasang. Foto hanya diproses di HP ini, tidak diunggah ke mana pun.</p>
+    <div class="jrow"><label class="btn bg big fpick">Ambil / pilih foto<input type="file" id="fIn" accept="image/*" hidden></label>
+      <button id="fStyle" class="big">Gaya: Krem hangat</button></div>
+    <div class="fwrap"><canvas id="fCv" width="1200" height="900"></canvas><div class="fhint" id="fHint">Belum ada foto</div></div>
+    <div class="jrow"><button class="bg big" id="fDl" disabled>Unduh foto</button><button class="big" id="fSh" disabled>Bagikan</button></div>
+  </section>
+
+  <section class="view" id="v-cek">
+    <h1>Cek proyektor</h1>
+    <p class="sub">Lakukan sekali di laptop proyektor sebelum acara. Semua harus hijau.</p>
+    <div class="ceklist" id="cekList"></div>
+    <div class="cekok hidden" id="cekOk">Siap tayang ✓</div>
+  </section>
+
   <section class="view" id="v-penutup"><div class="closing" id="closing">
     <div class="lights" aria-hidden="true"></div>
     <div class="clin">
@@ -284,6 +327,7 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
 
   <section class="view" id="v-juri">
     <h1>Panel juri</h1>
+    <div class="pendbar hidden" id="pendBar" role="status"><span id="pendTxt"></span><button id="pendBtn">Kirim sekarang</button></div>
     <div id="pinGate" class="card" style="max-width:420px">
       <h3>Masukkan PIN juri</h3>
       <p class="muted">Hanya juri yang bisa mengubah skor. Tamu cukup menonton.</p>
@@ -295,9 +339,9 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
         <h3>Sedang berlangsung</h3>
         <p class="muted" style="margin:0 0 6px">Ditampilkan di semua layar dan HP.</p>
         <div class="jrow"><select id="curSel" aria-label="Acara sekarang"></select><button id="curAuto">Otomatis sesuai jam</button></div>
-        <label class="cdph"><input type="checkbox" id="transOn"> Putar video transisi + judul sebelum game dewasa</label>
+        <label class="cdph"><input type="checkbox" id="transOn"> Putar video transisi + judul sebelum tiap game</label>
         <div class="wsec" id="remoteBox"><div class="wh"><div>Kontrol proyektor<small>Berlaku untuk laptop yang tombol "Ikuti juri"-nya menyala.</small></div></div>
-          <div class="jrow"><button data-rv="beranda">Tampilkan skor</button><button data-rv="rundown">Tampilkan rundown</button><button data-rv="">Acara sekarang</button><button data-rv="penutup">Tampilkan penutup</button></div>
+          <div class="jrow"><button data-rv="beranda">Tampilkan skor</button><button data-rv="rundown">Tampilkan rundown</button><button data-rv="">Acara sekarang</button><button data-rv="penutup">Tampilkan penutup</button><button data-rv="cek">Cek proyektor</button></div>
           <p style="margin:10px 0 0;font-weight:700">Video</p>
           <div class="jrow" id="rVidBtns"></div>
           <div class="jrow"><button class="bg" data-rreplay="1">Putar ulang animasi aturan</button><button data-rnar="1" id="rNarBtn">Narasi proyektor: mati</button></div>
@@ -499,9 +543,11 @@ const api = {
   },
   async rpc(fn,args){
     if(mode==="demo"){
+      if(window.__icareOffline) throw new Error("Failed to fetch"); // simulasi sinyal putus (uji)
       if(args.p_pin!=="1234") throw new Error("PIN salah");
       const d=demo.read();
-      if(fn==="add_score"||fn==="add_score2"){ const id=d.n++; d.scores.push({id,game:args.p_game,side:args.p_side,kid:args.p_kid,points:args.p_points,created_at:new Date().toISOString()}); demo.write(d); return id; }
+      if(fn==="add_score3"&&args.p_cid){ const ex=d.scores.find(r=>r.cid===args.p_cid); if(ex) return ex.id; }
+      if(fn==="add_score"||fn==="add_score2"||fn==="add_score3"){ const id=d.n++; if(args.p_cid) args.p_cid=String(args.p_cid); d.scores.push({id,game:args.p_game,side:args.p_side,kid:args.p_kid,points:args.p_points,cid:args.p_cid||null,created_at:new Date().toISOString()}); demo.write(d); return id; }
       if(fn==="void_score") d.scores.forEach(r=>{ if(r.id===args.p_id) r.voided=true; });
       if(fn==="set_state"){ if(args.p_current!==undefined) d.state.current=args.p_current; if(args.p_reveal!==null&&args.p_reveal!==undefined) d.state.reveal=args.p_reveal; }
       if(fn==="void_all") d.scores.forEach(r=>r.voided=true);
@@ -524,7 +570,8 @@ async function refresh(){
   try{ const d=await api.load(); const before=[teamTotal("suami"),teamTotal("istri")]; scores=d.scores; state=d.state; words=d.words||[]; render(before); loaded=true; setLive(true); }
   catch(e){ setLive(false); console.warn("refresh gagal",e); }
 }
-function setLive(ok){ const l=$("#live"); l.className="live "+(mode==="demo"?"demo":ok?"ok":""); l.title=mode==="demo"?"Mode pratinjau":ok?"Tersambung realtime":"Koneksi terputus, mencoba lagi…"; }
+let liveOk=false, liveT=0;
+function setLive(ok){ liveOk=!!ok; if(ok) liveT=Date.now(); const l=$("#live"); l.className="live "+(mode==="demo"?"demo":ok?"ok":""); l.title=mode==="demo"?"Mode pratinjau":ok?"Tersambung realtime":"Koneksi terputus, mencoba lagi…"; }
 if(sb){
   sb.channel("icare").on("postgres_changes",{event:"*",schema:"public",table:"scores"},()=>refresh())
     .on("postgres_changes",{event:"*",schema:"public",table:"app_state"},()=>refresh())
@@ -544,7 +591,7 @@ function clockItem(){
 const currentId = () => state.current || clockItem();
 
 // ====== NAV ======
-const VIEWS=[["beranda","Skor"],["rundown","Rundown"],["opening","Video"],...GAMES.map(g=>[g.id,g.title]),["kado","Tukar Kado"],["juara","Juara"],["penutup","Penutup"],["juri","Juri"]];
+const VIEWS=[["beranda","Skor"],["rundown","Rundown"],["opening","Video"],["jeda","Jeda"],...GAMES.map(g=>[g.id,g.title]),["kado","Tukar Kado"],["juara","Juara"],["penutup","Penutup"],["foto","Bingkai foto"],["cek","Cek"],["juri","Juri"]];
 $("#nav").innerHTML=VIEWS.map(([id,l])=>`<a href="#${id}" data-v="${id}" class="${id==="juri"?"jr":""}">${l}</a>`).join("");
 let curV=null;
 function show(){
@@ -558,20 +605,43 @@ function show(){
 }
 addEventListener("hashchange",show);
 // ====== VIDEO ======
-const VIDS={opening:{t:"Opening"},transisi:{t:"Transisi Games"}};
+const VIDS={opening:{t:"Opening"},transisi:{t:"Transisi Games"},transisi_anak:{t:"Transisi Anak",soon:true}};
 const vidEl=$("#vid"); let vidCur=null, vidUrls=null, vidExp=0, vidPend=null;
 let vpin=null; try{ vpin=localStorage.getItem("icare_vpin"); }catch(e){}
 // Video disimpan privat di Supabase; link sementara hanya diberikan setelah PIN juri cocok
-async function vidLoad(p){ if(mode==="demo"){ if(p!=="1234") throw new Error("PIN salah"); vidUrls={opening:"video/opening.mp4",transisi:"video/transisi.mp4"}; vidExp=Date.now()+864e5; return; }
+async function vidLoad(p){ if(mode==="demo"){ if(p!=="1234") throw new Error("PIN salah"); vidUrls={opening:"video/opening.mp4",transisi:"video/transisi.mp4",foto2023:"foto/2023.jpg",foto2024:"foto/2024.jpg",foto2025:"foto/2025.jpg"}; vidExp=Date.now()+864e5; return; }
   const r=await fetch(SUPABASE_URL+"/functions/v1/video",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},body:JSON.stringify({pin:p})});
   const j=await r.json().catch(()=>({})); if(!r.ok||!j.urls) throw new Error(j.error||("Gagal "+r.status)); vidUrls=j.urls; vidExp=Date.now()+(j.ttl||43200)*1000-6e5; }
 async function vidReady(){ if(vidUrls&&Date.now()<vidExp) return true; const p=vpin||pin; if(!p) return false; try{ await vidLoad(p); return true; }catch(e){ if(/PIN/.test(e.message)&&p===vpin){ vpin=null; try{ localStorage.removeItem("icare_vpin"); }catch(er){} } return false; } }
 function vidLockUI(){ const lock=!(vidUrls&&Date.now()<vidExp)&&!(vpin||pin); $("#vidLock").classList.toggle("hidden",!lock); $("#vidWrap").classList.toggle("hidden",lock); $("#vidBtns").classList.toggle("hidden",lock); }
-function vidNav(){ ["opening","penutup"].forEach(v=>{ const a=document.querySelector(`nav a[data-v="${v}"]`); if(a) a.classList.toggle("vhide",!(pin||vpin||AU.fol)); }); }
+function vidNav(){ ["opening","jeda","penutup","cek"].forEach(v=>{ const a=document.querySelector(`nav a[data-v="${v}"]`); if(a) a.classList.toggle("vhide",!(pin||vpin||AU.fol)); }); }
 $("#vidForm").onsubmit=async e=>{ e.preventDefault(); const p=$("#vidPin").value.trim(); if(!p) return; $("#vidMsg").textContent="Memeriksa…";
   try{ await vidLoad(p); vpin=p; try{ localStorage.setItem("icare_vpin",p); }catch(er){} $("#vidPin").value=""; $("#vidMsg").textContent=""; vidLockUI(); vidNav(); if(vidPend){ const k=vidPend; vidPend=null; vidPlay(k); } }
   catch(er){ $("#vidMsg").textContent=/PIN/.test(er.message)?"PIN salah. Coba lagi.":"Gagal membuka video: "+er.message; } };
-setInterval(vidNav,1500); setTimeout(()=>{ vidNav(); vidLockUI(); },300);
+setInterval(vidNav,1500);
+// Mode presentasi: proyektor yang "Ikuti juri" menyembunyikan menu & tombol. Gerakkan mouse ke atas layar untuk memunculkan menu.
+let peekH=null; function presSync(){ document.body.classList.toggle("pres",AU.fol&&isProj()&&curV!=="juri"&&curV!=="cek"); }
+addEventListener("mousemove",e=>{ if(!document.body.classList.contains("pres")||e.clientY>80) return; document.body.classList.add("peek"); clearTimeout(peekH); peekH=setTimeout(()=>document.body.classList.remove("peek"),3000); });
+setInterval(presSync,700);
+// Cek proyektor
+function cekRender(){ if(curV!=="cek") return; const items=[
+  ["fol",AU.fol,"Ikuti juri menyala","Laptop ini pindah layar sesuai HP juri.",AU.fol?"":`<button data-ck="fol" class="bg">Nyalakan</button>`],
+  ["net",mode==="demo"||(liveOk&&Date.now()-liveT<30000),"Internet tersambung",mode==="demo"?"Mode pratinjau (tanpa server).":liveOk?"Data skor tersambung ke server.":"Belum tersambung. Cek hotspot.",""],
+  ["snd",AU.snd&&!!AU.ctx&&AU.ctx.state==="running"&&auUnl,"Suara siap","Klik Tes suara: harus terdengar lonceng dan \"Satu!\" dari speaker.",`<button data-ck="snd">Tes suara</button>`],
+  ["vid",!!(vidUrls&&Date.now()<vidExp),"Video terbuka","PIN juri sudah dimasukkan di laptop ini.",(vidUrls&&Date.now()<vidExp)?"":`<input id="ckPin" type="password" inputmode="numeric" placeholder="PIN juri" aria-label="PIN juri"><button data-ck="vid" class="bg">Buka</button>`],
+  ["fs",!!document.fullscreenElement,"Layar penuh","Tekan tombol ini sebagai langkah terakhir.",document.fullscreenElement?"":`<button data-ck="fs">Layar penuh</button>`]];
+  const html=items.map(([k,ok,t,d,btn])=>`<div class="cki ${ok?"ok":"bad"}"><div class="dot">${ok?"✓":"!"}</div><div class="tx"><b>${t}</b><span>${d}</span></div>${btn}</div>`).join("");
+  const L=$("#cekList"); if(L.dataset.h!==html&&!(document.activeElement&&document.activeElement.id==="ckPin")){ L.innerHTML=html; L.dataset.h=html; }
+  $("#cekOk").classList.toggle("hidden",!items.every(x=>x[1])); }
+setInterval(cekRender,800);
+document.addEventListener("click",async e=>{ const b=e.target.closest("[data-ck]"); if(!b) return; const k=b.dataset.ck;
+  if(k==="fol"){ AU.fol=true; syncAU(); lastCur=undefined; toast("Ikuti juri menyala"); }
+  if(k==="snd"){ AU.snd=true; syncAU(); ac(); auUnl=true; unlockClips(Object.values(CLIP)); SFX.score(); setTimeout(()=>playClip("Satu",null,()=>sayCountTTS("Satu")),700); }
+  if(k==="vid"){ const p=($("#ckPin")||{}).value||""; try{ await vidLoad(p.trim()); vpin=p.trim(); try{ localStorage.setItem("icare_vpin",vpin); }catch(er){} toast("Video terbuka"); vidNav(); }catch(er){ toast(/PIN/.test(er.message)?"PIN salah":"Gagal: "+er.message); } }
+  if(k==="fs"){ fullscreen(); }
+  try{ document.activeElement&&document.activeElement.blur(); }catch(er){}
+  const L=$("#cekList"); if(L) L.dataset.h=""; setTimeout(cekRender,300); });
+if(vpin) setTimeout(()=>vidReady(),2500); setTimeout(()=>{ vidNav(); vidLockUI(); },300);
 $("#vidBtns").innerHTML=Object.entries(VIDS).map(([k,v])=>`<button ${v.soon?"disabled":""} data-vplay="${k}">${v.soon?v.t+" (segera)":"Putar "+v.t}</button>`).join("")+`<button data-vstop="1">Hentikan</button>`;
 $("#rVidBtns").innerHTML=Object.entries(VIDS).map(([k,v])=>`<button ${v.soon?"disabled":""} class="${v.soon?"":"bg"}" data-rvid="${k}">${v.soon?v.t+" (segera)":"Putar "+v.t}</button>`).join("")+`<button data-rvid="stop">Hentikan video</button>`;
 async function vidPlay(k){ const v=VIDS[k]; if(!v) return; hush(); if(!(await vidReady())){ vidPend=k; vidLockUI(); return; } vidLockUI(); if(vidCur!==k||vidEl.dataset.u!==vidUrls[k]){ vidCur=k; vidEl.src=vidUrls[k]; vidEl.dataset.u=vidUrls[k]; } $("#vidBig").dataset.vplay=k; vidEl.muted=false; try{ vidEl.currentTime=0; }catch(e){}
@@ -580,9 +650,9 @@ function vidHint(){ if($("#vidHint")) return; const d=document.createElement("bu
 function vidStop(){ try{ vidEl.pause(); }catch(e){} }
 // Transisi game dewasa: video transisi -> kartu judul -> halaman aturan game
 let introG=null, introT=null;
-async function runIntro(g){ introEnd(false); introG=g; hush(); if(location.hash!=="#opening") location.hash="opening"; const tok=introG+Date.now(); introT=tok;
+async function runIntro(g,vid="transisi"){ introEnd(false); introG=g; hush(); const tok=introG+Date.now(); introT=tok; const hasV=(await vidReady())&&vidUrls&&vidUrls[vid]; if(introT!==tok) return; if(!hasV){ titleCard(g,tok); return; } if(location.hash!=="#opening") location.hash="opening";
   const next=()=>{ if(introT===tok) titleCard(g,tok); };
-  if(await vidReady()){ if(introT!==tok) return; vidPlay("transisi"); const on=()=>{ vidEl.removeEventListener("ended",on); next(); }; vidEl.addEventListener("ended",on); setTimeout(()=>{ if(introT===tok&&!vidEl.ended&&(vidEl.paused&&vidEl.currentTime===0)) next(); },4000); setTimeout(next,45000); }
+  if(true){ vidPlay(vid); const on=()=>{ vidEl.removeEventListener("ended",on); next(); }; vidEl.addEventListener("ended",on); setTimeout(()=>{ if(introT===tok&&!vidEl.ended&&(vidEl.paused&&vidEl.currentTime===0)) next(); },4000); setTimeout(next,45000); }
   else next(); }
 function titleCard(g,tok){ if(introT!==tok||$("#tcard")) return; const rd=RUNDOWN.find(r=>r.id===g)||{}; const parts=(rd.t||GBY[g].title).split(": "); const d=document.createElement("div"); d.id="tcard";
   d.innerHTML=`<div class="tcin"><div class="tck">${esc(parts.length>1?parts[0]:"Game")}</div><div class="tct">${esc(GBY[g].title)}</div><div class="tcl"></div><div class="tcs">Siap-siap!</div></div>`;
@@ -591,7 +661,7 @@ function introEnd(go){ const g=introG; introG=null; introT=null; const d=$("#tca
 vidEl.addEventListener("play",()=>$("#vidBig").classList.add("hide")); vidEl.addEventListener("pause",()=>$("#vidBig").classList.remove("hide"));
 vidEl.addEventListener("ended",()=>$("#vidBig").classList.remove("hide"));
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-vplay],[data-vstop]"); if(!b||curV==="juri") return; if(b.dataset.vstop) vidStop(); else vidPlay(b.dataset.vplay); });
-addEventListener("hashchange",()=>{ if(location.hash!=="#opening") vidStop(); else vidPrep(); music(location.hash==="#penutup"); });
+addEventListener("hashchange",()=>{ if(location.hash==="#jeda"){ vidReady().then(()=>render()); } if(location.hash!=="#opening") vidStop(); else vidPrep(); music(location.hash==="#penutup"); });
 setTimeout(()=>music(location.hash==="#penutup"),800);
 function vidPrep(){ vidLockUI(); vidReady().then(ok=>{ if(ok&&!vidEl.dataset.u){ vidCur="opening"; vidEl.src=vidUrls.opening; vidEl.dataset.u=vidUrls.opening; } vidLockUI(); }); }
 if(location.hash==="#opening") setTimeout(vidPrep,500);
@@ -657,13 +727,13 @@ let auUnl=false;
 ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ if(AU.snd) ac(); if(!auUnl&&isProj()){ auUnl=true; unlockClips(Object.values(CLIP)); const h=$("#auHint"); if(h) h.remove(); } },{capture:true,passive:true}));
 // ====== IKUTI JURI ======
 let lastCur;
-const curView = c => GBY[c]||c==="kado"||c==="juara" ? c : "rundown";
+const curView = c => GBY[c]||c==="kado"||c==="juara" ? c : (RUNDOWN.some(r=>r.id===c) ? "jeda" : "rundown");
 let lastRp, lastNar, fInit=false, lastVn, vInit=false;
 function follow(){ const r=state.remote||{}; const target=r.view||(state.reveal?"juara":null)||(state.current?curView(state.current):null); const key=[state.current,r.view||"",r.vt||"",state.reveal?1:0].join("|");
   if(!AU.fol){ lastCur=key; lastRp=r.replay; lastNar=r.nar; lastVn=r.vn; return; }
-  if(!vInit){ vInit=true; lastVn=r.vn; } else if(r.vn&&r.vn!==lastVn){ lastVn=r.vn; if(r.vcmd==="intro"&&GBY[r.game]){ lastCur=key; runIntro(r.game); } else if(r.vcmd==="play"){ introEnd(false); if(location.hash!=="#opening") location.hash="opening"; setTimeout(()=>vidPlay(r.vid||"opening"),120); } else { introEnd(false); vidStop(); if(location.hash==="#opening"&&!(state.current||state.reveal)) location.hash="rundown"; } }
+  if(!vInit){ vInit=true; lastVn=r.vn; } else if(r.vn&&r.vn!==lastVn){ lastVn=r.vn; if(r.vcmd==="intro"&&GBY[r.game]){ lastCur=key; runIntro(r.game,r.vid||"transisi"); } else if(r.vcmd==="play"){ introEnd(false); if(location.hash!=="#opening") location.hash="opening"; setTimeout(()=>vidPlay(r.vid||"opening"),120); } else { introEnd(false); vidStop(); if(location.hash==="#opening"&&!(state.current||state.reveal)) location.hash="rundown"; } }
   if(r.nar!==undefined&&r.nar!==lastNar){ lastNar=r.nar; if(!!r.nar!==AU.nar){ AU.nar=!!r.nar; syncAU(); if(!AU.nar) hush(); else { preloadClips(); if(hasTTS) pickVoice(); } } }
-  if(introG){ lastCur=key; return; }
+  if(introG){ const pv=(lastCur||"").split("|"); if((r.view&&r.view!==pv[1])||(state.reveal&&pv[3]!=="1")) introEnd(false); else { lastCur=key; return; } }
   if(key!==lastCur){ lastCur=key; if(target&&curV!=="juri"&&location.hash.slice(1)!==target){ location.hash=target; lastRp=r.replay; return; } }
   if(!fInit){ fInit=true; lastRp=r.replay; } if(r.replay&&r.replay!==lastRp){ const first=false; lastRp=r.replay; if(!first&&curV!=="juri"){ hush(); if(GBY[curV]){ showRules(curV); startScene(curV); } if(curV==="kado"){ kadoPaused=false; const ak=$("#autoKado"); if(ak) ak.textContent="⏸ Jeda animasi"; kadoAuto(true); } } } }
 // ====== VIEW GAME ======
@@ -792,6 +862,7 @@ function gameScore(id){ return {s:sum(r=>r.game===id&&r.side==="suami"), i:sum(r
 function kids(game){ const m={}, nm={}; scores.filter(r=>!r.voided&&r.side==="anak"&&(!game||r.game===game)).forEach(r=>{ const raw=(r.kid||"Tanpa nama").trim().replace(/\s+/g," "); const k=raw.toLowerCase(); nm[k]=nm[k]||raw.replace(/(^|\s)\S/g,c=>c.toUpperCase()); m[k]=(m[k]||0)+(r.points|0); }); return Object.entries(m).map(([k,v])=>[nm[k],v]).sort((a,b)=>b[1]-a[1]); }
 let lastSig=null, loaded=false;
 function render(before=[0,0]){
+  try{ renderClosing(); renderJeda(); }catch(e){ console.warn('jeda/penutup',e); }
   const tS=teamTotal("suami"), tI=teamTotal("istri");
   const sig=scores.filter(r=>!r.voided).map(r=>r.id).join(","); if(loaded&&lastSig!==null&&sig!==lastSig&&sig.length>=lastSig.length) SFX.score(); lastSig=sig;
   [["#tS",tS,before[0]],["#tI",tI,before[1]]].forEach(([s,v,b])=>{ const e=$(s); e.textContent=v; if(v!==b){ e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); } });
@@ -836,7 +907,7 @@ $("#curSel").innerHTML=`<option value="">— pilih —</option>`+RUNDOWN.map(r=>
 let transOn=true; try{ transOn=localStorage.getItem("icare_trans")!=="0"; }catch(e){} $("#transOn").checked=transOn;
 $("#transOn").onchange=e=>{ transOn=e.target.checked; try{ localStorage.setItem("icare_trans",transOn?"1":"0"); }catch(er){} };
 $("#curSel").onchange=async e=>{ const id=e.target.value||null; const adult=id&&GBY[id]&&GBY[id].kind==="dewasa";
-  if(adult&&transOn){ await act("set_remote",{p_patch:{vcmd:"intro",vid:"transisi",game:id,vn:Date.now(),view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Proyektor: transisi lalu "+GBY[id].title); return; }
+  if(GBY[id]&&transOn){ await act("set_remote",{p_patch:{vcmd:"intro",vid:adult?"transisi":"transisi_anak",game:id,vn:Date.now(),view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Proyektor: transisi lalu "+GBY[id].title); return; }
   act("set_state",{p_current:id,p_reveal:null},"Acara sekarang diperbarui"); if(state.remote&&state.remote.view) act("set_remote",{p_patch:{view:null,vt:Date.now()}},null); };
 $("#curAuto").onclick=()=>act("set_state",{p_current:null,p_reveal:null},"Mengikuti jam");
 $("#revOn").onclick=e=>{ if(!state.reveal&&!sure(e.currentTarget,"rev","Yakin buka pemenang? Tekan lagi")) return; act("set_state",{p_current:state.current,p_reveal:true},"Pemenang dibuka!"); location.hash="juara"; };
@@ -904,13 +975,29 @@ function sure(b,key,ask){ const now=Date.now(); if(conf.k===key&&now-conf.t<4000
   if(conf.b&&conf.b!==b&&conf.b.dataset.ot){ conf.b.textContent=conf.b.dataset.ot; conf.b.classList.remove("warn"); }
   conf.k=key; conf.t=now; conf.b=b; if(!b.classList.contains("warn")) b.dataset.ot=b.textContent; b.textContent=ask; b.classList.add("warn");
   setTimeout(()=>{ if(conf.b===b&&conf.k===key){ b.textContent=b.dataset.ot; b.classList.remove("warn"); conf.k=null; } },4000); return false; }
-async function scoreAdd(args,msg){ try{ const id=await api.rpc("add_score2",{p_pin:pin,...args}); await refresh(); if(args.p_game==="telepathy"&&args.p_kid){ const q=state.q||1; if(["suami","istri"].every(sd=>scores.some(r=>!r.voided&&r.game==="telepathy"&&r.side===sd&&r.kid==="Soal "+q))&&q<5) msg+=` · Soal ${q} lengkap, lanjut Soal ${q+1}`; } undoId=id; $("#undoTxt").textContent=msg; $("#undo").classList.add("on"); clearTimeout(undoH); undoH=setTimeout(()=>$("#undo").classList.remove("on"),7000); }
-  catch(e){ toast(e.message==="PIN salah"?"PIN salah, silakan masuk lagi":"Gagal: "+e.message); if(e.message==="PIN salah"){ pin=null; renderJudge(); } } }
-$("#undoBtn").onclick=()=>{ if(undoId==null) return; const id=undoId; undoId=null; $("#undo").classList.remove("on"); act("void_score",{p_id:id},"Skor terakhir dibatalkan"); };
+// Skor aman saat sinyal putus: tiap skor punya kode unik (cid), disimpan dulu di HP, dikirim ulang otomatis tanpa dobel
+const QK="icare_q"; let sq=[]; try{ sq=JSON.parse(localStorage.getItem(QK))||[]; }catch(e){ sq=[]; } let qBusy=false;
+const qSave=()=>{ try{ localStorage.setItem(QK,JSON.stringify(sq)); }catch(e){} qUI(); };
+function qUI(){ const b=$("#pendBar"); if(!b) return; b.classList.toggle("hidden",!sq.length); $("#pendTxt").textContent=sq.length?`${sq.length} skor belum terkirim (sinyal). Tersimpan di HP ini, dikirim otomatis.`:""; }
+const newCid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const permErr=m=>/PIN salah|poin tidak valid/i.test(m||"");
+function withTimeout(pr,ms){ return Promise.race([pr,new Promise((_,rj)=>setTimeout(()=>rj(new Error("timeout")),ms))]); }
+async function sendQ(item){ return await withTimeout(api.rpc("add_score3",{p_pin:pin,...item.args,p_cid:item.cid}),9000); }
+async function flushQ(){ if(qBusy||!sq.length||!pin) return; qBusy=true; let sent=0;
+  try{ for(const it of [...sq]){ try{ await sendQ(it); sq=sq.filter(x=>x.cid!==it.cid); sent++; qSave(); } catch(e){ if(permErr(e.message)){ sq=sq.filter(x=>x.cid!==it.cid); qSave(); toast("Skor ditolak: "+e.message); if(/PIN/.test(e.message)){ pin=null; renderJudge(); break; } } else break; } } }
+  finally{ qBusy=false; } if(sent){ toast(`${sent} skor tertunda berhasil terkirim`); refresh(); } }
+setInterval(flushQ,5000); addEventListener("online",()=>setTimeout(flushQ,500)); setTimeout(()=>{ qUI(); flushQ(); },1500);
+async function scoreAdd(args,msg){ const item={args,msg,cid:newCid(),t:Date.now()}; sq.push(item); qSave();
+  try{ const id=await sendQ(item); sq=sq.filter(x=>x.cid!==item.cid); qSave(); await refresh(); if(args.p_game==="telepathy"&&args.p_kid){ const q=state.q||1; if(["suami","istri"].every(sd=>scores.some(r=>!r.voided&&r.game==="telepathy"&&r.side===sd&&r.kid==="Soal "+q))&&q<5) msg+=` · Soal ${q} lengkap, lanjut Soal ${q+1}`; } undoId=id; undoCid=null; $("#undoTxt").textContent=msg; $("#undo").classList.add("on"); clearTimeout(undoH); undoH=setTimeout(()=>$("#undo").classList.remove("on"),7000); }
+  catch(e){ if(permErr(e.message)){ sq=sq.filter(x=>x.cid!==item.cid); qSave(); toast(e.message==="PIN salah"?"PIN salah, silakan masuk lagi":"Gagal: "+e.message); if(e.message==="PIN salah"){ pin=null; renderJudge(); } return; }
+    undoId=null; undoCid=item.cid; $("#undoTxt").textContent="Sinyal putus: "+msg+" disimpan di HP, dikirim otomatis"; $("#undo").classList.add("on"); clearTimeout(undoH); undoH=setTimeout(()=>$("#undo").classList.remove("on"),7000); } }
+let undoCid=null;
+$("#pendBtn").onclick=()=>flushQ();
+$("#undoBtn").onclick=()=>{ if(undoCid&&sq.some(x=>x.cid===undoCid)){ sq=sq.filter(x=>x.cid!==undoCid); undoCid=null; qSave(); $("#undo").classList.remove("on"); toast("Skor tertunda dibatalkan"); return; } if(undoId==null) return; const id=undoId; undoId=null; $("#undo").classList.remove("on"); act("void_score",{p_id:id},"Skor terakhir dibatalkan"); };
 $("#jGames").onclick=$("#remoteBox").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
   const key=b.dataset.add||b.dataset.kid||""; if(key&&lastTap.k===key&&Date.now()-lastTap.t<400){ toast("Tombol ditekan dua kali, diabaikan"); return; } lastTap={k:key,t:Date.now()};
   if(b.dataset.q){ act("set_q",{p_q:+b.dataset.q},"Soal "+b.dataset.q); return; }
-  if(b.dataset.rv!==undefined){ act("set_remote",{p_patch:{view:b.dataset.rv||null,vt:Date.now()}},b.dataset.rv==="beranda"?"Proyektor: skor":b.dataset.rv==="penutup"?"Proyektor: penutup":b.dataset.rv==="rundown"?"Proyektor: rundown":"Proyektor: acara sekarang"); return; }
+  if(b.dataset.rv!==undefined){ act("set_remote",{p_patch:{view:b.dataset.rv||null,vt:Date.now()}},b.dataset.rv==="beranda"?"Proyektor: skor":b.dataset.rv==="penutup"?"Proyektor: penutup":b.dataset.rv==="cek"?"Proyektor: cek proyektor":b.dataset.rv==="rundown"?"Proyektor: rundown":"Proyektor: acara sekarang"); return; }
   if(b.dataset.rvid){ const k=b.dataset.rvid; if(k==="stop") act("set_remote",{p_patch:{vcmd:"stop",vn:Date.now(),view:null,vt:Date.now()}},"Video dihentikan"); else act("set_remote",{p_patch:{vcmd:"play",vid:k,vn:Date.now(),view:"opening",vt:Date.now()}},"Proyektor: putar "+VIDS[k].t); return; }
   if(b.dataset.rreplay){ act("set_remote",{p_patch:{replay:Date.now()}},"Animasi aturan diputar ulang"); return; }
   if(b.dataset.rnar){ const on=!(state.remote&&state.remote.nar); act("set_remote",{p_patch:{nar:on,replay:Date.now()}},on?"Narasi proyektor nyala":"Narasi proyektor mati"); return; }
@@ -963,6 +1050,36 @@ function renderWords(){ const grid=$("#wordGrid"); if(!grid) return;
   $("#wNow").textContent=(state.cat?"Kategori "+state.cat+" · ":"")+(state.word?"Kata "+state.word:"kata belum tampil"); const cp=$("#cdPhone"); if(cp) cp.checked=cdPhone; const ch=$("#cdHold"); if(ch) ch.checked=cdHold; }
 document.addEventListener("change",e=>{ if(e.target.id==="cdHold"){ cdHold=e.target.checked; try{ localStorage.setItem("icare_cdhold",cdHold?"1":"0"); }catch(er){} toast(cdHold?"Hitungan ditahan sampai Anda tekan Mulai hitung":"Hitungan otomatis 3 detik setelah kata tampil"); return; } if(e.target.id!=="cdPhone") return; cdPhone=e.target.checked; try{ localStorage.setItem("icare_cdphone",cdPhone?"1":"0"); }catch(er){} if(cdPhone){ ac(); preloadClips(); unlockClips(["cnt1","cnt2","cnt3","cnt4"]); toast("Hitungan akan berbunyi di HP ini"); } else toast("Hitungan tidak berbunyi di HP ini"); });
 let kidsDirty=false;
+const PHOTOS=[["foto2023","2023","Kenangan Natal kita"],["foto2024","2024","Keluarga yang terus bertumbuh"],["foto2025","2025","Makin banyak tawa, makin ramai"]]; let jIdx=0, jPhKey="";
+function renderJeda(){ const cid=currentId(), ci=RUNDOWN.findIndex(r=>r.id===cid), cur=RUNDOWN[ci], nx=RUNDOWN.slice(ci+1).find(Boolean);
+  const set=(q,t)=>{ const e=$(q); if(e&&e.textContent!==t) e.textContent=t; };
+  set("#jNow",cur?cur.t:"Selamat datang"); set("#jNowD",cur?`${cur.s}–${cur.e} · ${cur.d}`:"Kamis, 17 Desember 2026"); set("#jNext",nx?`${nx.t} · ${nx.s}`:"Foto bersama"); set("#jS",String(teamTotal("suami"))); set("#jI",String(teamTotal("istri")));
+  const ok=vidUrls&&Date.now()<vidExp&&vidUrls.foto2023; const key=ok?"y":"n"; if(key!==jPhKey){ jPhKey=key; const ph=$("#jPh");
+    ph.innerHTML=ok?PHOTOS.map(([k,y,c],i)=>`<figure class="${i===0?"on":""}"><img src="${esc(vidUrls[k])}" alt="Natal ${y}"><figcaption><b>${y}</b>${esc(c)}</figcaption></figure>`).join(""):`<div class="noph">Selamat datang di<br>Christmas Icare the Chosen</div>`; } }
+setInterval(()=>{ if(curV!=="jeda") return; const fs=document.querySelectorAll("#jPh figure"); if(fs.length<2) return; fs[jIdx%fs.length].classList.remove("on"); jIdx++; fs[jIdx%fs.length].classList.add("on"); },8000);
+(function(){ const L=document.querySelector(".jlights"); if(!L) return; const cs=["#e9c47a","#f3c27a","#ffdca8","#c98a3a"]; let h=""; for(let i=0;i<30;i++){ const sz=6+Math.random()*22; h+=`<span style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${cs[i%4]};box-shadow:0 0 ${sz*1.6}px ${cs[i%4]};--d:${5+Math.random()*7}s;--dl:${-Math.random()*8}s;--o:${.2+Math.random()*.45}"></span>`; } L.innerHTML=h; })();
+// Bingkai foto digital (diproses lokal)
+const FST=[{n:"Krem hangat",bg:"#fbf5ea",line:"#b98222",band:"#2b2119",ink:"#fffaf2",acc:"#e9c47a"},{n:"Hijau cemara",bg:"#22372b",line:"#e9c47a",band:"#16241c",ink:"#fffaf2",acc:"#e9c47a"},{n:"Merah anggur",bg:"#5e2226",line:"#e9c47a",band:"#3a1417",ink:"#fffaf2",acc:"#e9c47a"}];
+let fImg=null, fSt=0;
+function holly(c,x,y,r,flip){ c.save(); c.translate(x,y); c.scale(flip?-1:1,1); c.fillStyle="#2f6b45"; [[-1.1,-.2,-.6],[.2,-1.1,.5]].forEach(([dx,dy,rot])=>{ c.save(); c.translate(dx*r,dy*r); c.rotate(rot); c.beginPath(); c.ellipse(0,0,r*1.1,r*.45,0,0,Math.PI*2); c.fill(); c.restore(); }); c.fillStyle="#a3262c"; [[0,0],[.55,.25],[.2,.6]].forEach(([a,b])=>{ c.beginPath(); c.arc(a*r,b*r,r*.32,0,Math.PI*2); c.fill(); }); c.restore(); }
+async function fDraw(){ const cv=$("#fCv"), c=cv.getContext("2d"); const st=FST[fSt]; try{ await Promise.all([document.fonts.load("600 40px 'Cormorant Garamond'"),document.fonts.load("500 20px Outfit")]); }catch(e){}
+  const iw=fImg?fImg.naturalWidth:1200, ih=fImg?fImg.naturalHeight:900, sc=Math.min(1,1800/Math.max(iw,ih)), w=Math.round(iw*sc), h=Math.round(ih*sc);
+  const pad=Math.round(Math.max(w,h)*.04), band=Math.round(Math.max(w,h)*.13); cv.width=w+pad*2; cv.height=h+pad*2+band;
+  c.fillStyle=st.bg; c.fillRect(0,0,cv.width,cv.height);
+  if(fImg) c.drawImage(fImg,pad,pad,w,h); else { c.fillStyle="#e9dcc4"; c.fillRect(pad,pad,w,h); }
+  c.strokeStyle=st.line; c.lineWidth=Math.max(2,pad*.12); c.strokeRect(pad*.45,pad*.45,cv.width-pad*.9,cv.height-pad*.9);
+  c.fillStyle=st.band; c.fillRect(pad,pad+h,w,band-pad*.4);
+  const cx=cv.width/2, by=pad+h; c.textAlign="center"; c.fillStyle=st.acc; c.font=`600 ${Math.round(band*.13)}px Outfit`; c.fillText("C H R I S T M A S   I C A R E",cx,by+band*.27);
+  c.fillStyle=st.ink; c.font=`600 ${Math.round(band*.36)}px 'Cormorant Garamond'`; c.fillText("Icare the Chosen",cx,by+band*.6);
+  c.fillStyle=st.acc; c.font=`500 ${Math.round(band*.12)}px Outfit`; c.fillText("Kamis, 17 Desember 2026  ·  Selamat Natal",cx,by+band*.82);
+  const r=pad*.9; holly(c,pad*1.6,pad*1.6,r,false); holly(c,cv.width-pad*1.6,pad*1.6,r,true);
+  $("#fHint").classList.toggle("hidden",!!fImg); $("#fDl").disabled=$("#fSh").disabled=!fImg; $("#fStyle").textContent="Gaya: "+st.n; }
+$("#fIn").onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const u=URL.createObjectURL(f); const im=new Image(); im.onload=()=>{ fImg=im; fDraw(); }; im.onerror=()=>toast("Foto tidak bisa dibuka"); im.src=u; };
+$("#fStyle").onclick=()=>{ fSt=(fSt+1)%FST.length; fDraw(); };
+const fBlob=()=>new Promise(r=>$("#fCv").toBlob(r,"image/jpeg",.92));
+$("#fDl").onclick=async()=>{ const b=await fBlob(); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="christmas-icare-2026.jpg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
+$("#fSh").onclick=async()=>{ const b=await fBlob(); const file=new File([b],"christmas-icare-2026.jpg",{type:"image/jpeg"}); if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:"Christmas Icare the Chosen"}); }catch(e){} } else $("#fDl").onclick(); };
+setTimeout(fDraw,600);
 function renderClosing(){ const el=$("#clRec"); if(!el) return; const tS=teamTotal("suami"), tI=teamTotal("istri");
   const win=tS===tI?"Seri, semua menang":(tS>tI?"Tim Suami menang":"Tim Istri menang");
   const kg=GAMES.filter(g=>g.kind!=="dewasa").map(g=>{ const k=kids(g.id).slice(0,3); return `<div class="rc"><b>${esc(g.title)}</b>${k.length?k.map(([n],i)=>`<div>${i+1}. ${esc(n)}</div>`).join(""):"<div>-</div>"}</div>`; }).join("");
@@ -989,7 +1106,7 @@ function renderJudge(){
   [...$("#jGames").children].forEach(c=>{ if(c.classList.contains("card")) c.classList.toggle("cur",!!state.current&&c.dataset.g===state.current); });
   GAMES.forEach(g=>{ const el=$("#jgs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.textContent=`Skor game ini: Suami ${x.s} · Istri ${x.i}`;
       if(g.nq){ const per=(sd,q)=>{ const r=scores.filter(z=>!z.voided&&z.game===g.id&&z.side===sd&&z.kid==="Soal "+q); return r.length?r.reduce((a,z)=>a+z.points,0):"–"; }; el.innerHTML=esc(el.textContent)+`<div class="qsum">${Array.from({length:g.nq},(_,i)=>`<span class="${state.q===i+1||(!state.q&&i===0)?"on":""}">Soal ${i+1}<b>S ${per("suami",i+1)} · I ${per("istri",i+1)}</b></span>`).join("")}</div>`; } } else { const k=kids(g.id); el.textContent=k.length?"Skor: "+k.map(([n,p])=>`${n} ${p}`).join(", "):"Belum ada skor."; } });
-  renderKids(); renderClosing();
+  renderKids();
   $("#kidlist").innerHTML=kids().map(([n])=>`<option value="${esc(n)}">`).join("");
   const last=scores.filter(r=>!r.voided).slice(-15).reverse();
   $("#log").innerHTML=last.length?last.map(r=>{ const t=new Date(r.created_at); const hh=isNaN(t)?"":`${String(t.getHours()).padStart(2,"0")}.${String(t.getMinutes()).padStart(2,"0")}`; const who=r.side==="anak"?esc(r.kid):(r.side==="suami"?"Tim Suami":"Tim Istri")+(r.kid?` (${esc(r.kid)})`:"");
