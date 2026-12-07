@@ -605,11 +605,11 @@ function show(){
 }
 addEventListener("hashchange",show);
 // ====== VIDEO ======
-const VIDS={opening:{t:"Opening"},transisi:{t:"Transisi Games"},transisi_anak:{t:"Transisi Anak",soon:true}};
+const VIDS={opening:{t:"Opening"},transisi:{t:"Transisi Games"},transisi_anak:{t:"Transisi Anak"}};
 const vidEl=$("#vid"); let vidCur=null, vidUrls=null, vidExp=0, vidPend=null;
 let vpin=null; try{ vpin=localStorage.getItem("icare_vpin"); }catch(e){}
 // Video disimpan privat di Supabase; link sementara hanya diberikan setelah PIN juri cocok
-async function vidLoad(p){ if(mode==="demo"){ if(p!=="1234") throw new Error("PIN salah"); vidUrls={opening:"video/opening.mp4",transisi:"video/transisi.mp4",foto2023:"foto/2023.jpg",foto2024:"foto/2024.jpg",foto2025:"foto/2025.jpg"}; vidExp=Date.now()+864e5; return; }
+async function vidLoad(p){ if(mode==="demo"){ if(p!=="1234") throw new Error("PIN salah"); vidUrls={opening:"video/opening.mp4",transisi:"video/transisi.mp4",transisi_anak:"video/transisi_anak.mp4",foto2023:"foto/2023.jpg",foto2024:"foto/2024.jpg",foto2025:"foto/2025.jpg"}; vidExp=Date.now()+864e5; return; }
   const r=await fetch(SUPABASE_URL+"/functions/v1/video",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},body:JSON.stringify({pin:p})});
   const j=await r.json().catch(()=>({})); if(!r.ok||!j.urls) throw new Error(j.error||("Gagal "+r.status)); vidUrls=j.urls; vidExp=Date.now()+(j.ttl||43200)*1000-6e5; }
 async function vidReady(){ if(vidUrls&&Date.now()<vidExp) return true; const p=vpin||pin; if(!p) return false; try{ await vidLoad(p); return true; }catch(e){ if(/PIN/.test(e.message)&&p===vpin){ vpin=null; try{ localStorage.removeItem("icare_vpin"); }catch(er){} } return false; } }
