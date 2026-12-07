@@ -174,6 +174,7 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 .log button{min-height:36px;padding:4px 10px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--cream);font:500 16px Outfit;padding:11px 20px;border-radius:14px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
 .toast.on{opacity:1}
+.cdph{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font:500 15px Outfit;min-height:44px}.cdph input{width:22px;height:22px;accent-color:var(--gold)}.cdph small{color:var(--muted,#8a7a66)}
 .wmore{margin-top:14px;border-top:2px solid var(--line);padding-top:10px}.wmore summary{cursor:pointer;font:600 16px Outfit;color:var(--gold);min-height:44px;display:flex;align-items:center}
 #jGames>.card.cur{order:-1;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(233,196,122,.35)}#jGames>.card.cur h3::after{content:"  · sedang berlangsung";color:var(--green,#2f4a3a);font-weight:500}
 #qrow button.next{animation:pulse 1.1s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(233,196,122,.6)}}
@@ -552,16 +553,19 @@ const CLIP={"Suami sebut huruf depan, istri sebut huruf belakang. Waktunya dua m
  "Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu setengah menit.":"cp1","Maju satu per satu, taruh satu gelas lalu satu piring di atasnya, lalu kembali ke barisan.":"cp2","Menara roboh? Ulang dari awal, hitungan kembali nol.":"cp3","Waktu habis! Gelas yang masih berdiri dihitung, dua poin per gelas. Menara tertinggi menang.":"cp4",
  "Satu":"cnt1","Dua":"cnt2","Tiga":"cnt3","Peragakan!":"cnt4"};
 const AUC={}, AUBAD={}; let curA=null;
-function clipEl(n){ if(!AUC[n]){ const a=new Audio(AUD_BASE+n+".mp3"); a.preload="auto"; AUC[n]=a; } return AUC[n]; }
+const AUD_LOCAL=/^https?:/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)?"audio/":null;
+function clipEl(n){ if(!AUC[n]){ const a=new Audio((AUD_LOCAL||AUD_BASE)+n+".mp3"); a.preload="auto"; a.onerror=()=>{ if(AUD_LOCAL&&!a.__alt){ a.__alt=1; a.src=AUD_BASE+n+".mp3"; } }; AUC[n]=a; } return AUC[n]; }
 function preloadClips(){ Object.values(CLIP).forEach(clipEl); }
+function unlockClips(ns){ ns.forEach(n=>{ const a=clipEl(n); if(a===curA) return; a.muted=true; try{ const pr=a.play(); if(pr&&pr.then) pr.then(()=>{ if(a!==curA){ a.pause(); a.currentTime=0; } a.muted=false; }).catch(()=>{ a.muted=false; }); else a.muted=false; }catch(e){ a.muted=false; } }); }
+function audioBlocked(){ if(!isProj()||$("#auHint")) return; const d=document.createElement("button"); d.id="auHint"; d.textContent="Suara diblokir browser. Klik di sini sekali untuk menyalakan suara."; d.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;background:#7a2e32;color:#fffaf2;border:0;border-radius:14px;padding:14px 22px;font:600 18px Outfit;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer"; d.onclick=()=>{ ac(); unlockClips(Object.values(CLIP)); d.remove(); }; document.body.appendChild(d); }
 setTimeout(()=>{ if(AU.nar||isProj()) preloadClips(); },2000);
 let clipKill=null;
 function stopClip(){ if(clipKill){ const k=clipKill; clipKill=null; k(); } if(curA){ try{ curA.onended=curA.onerror=null; curA.pause(); curA.currentTime=0; }catch(e){} curA=null; } }
 // true = rekaman diputar; onFail dipanggil kalau rekaman gagal sebelum selesai
 function playClip(text,done,onFail){ const n=CLIP[text]; if(!n||AUBAD[n]) return false; stopClip(); try{ hasTTS&&speechSynthesis.cancel(); }catch(e){}
   const a=clipEl(n); curA=a; let fin=false; const end=(ok,bad=1)=>{ if(fin) return; fin=true; clipKill=null; clearTimeout(wd); if(curA===a) curA=null; if(ok) done&&done(); else { if(bad) AUBAD[n]=1; onFail&&onFail(); } };
-  const wd=setTimeout(()=>end(a.currentTime>0),15000); clipKill=()=>{ fin=true; clearTimeout(wd); }; a.onended=()=>end(true); a.onerror=()=>end(false);
-  try{ a.currentTime=0; const pr=a.play(); if(pr&&pr.catch) pr.catch(er=>end(false,!(er&&er.name==="NotAllowedError"))); }catch(e){ end(false); } return true; }
+  const wd=setTimeout(()=>end(a.currentTime>0),15000); clipKill=()=>{ fin=true; clearTimeout(wd); }; a.onended=()=>end(true); a.onerror=()=>{ if(AUD_LOCAL&&!a.__alt){ a.__alt=1; a.src=AUD_BASE+n+".mp3"; try{ const p2=a.play(); if(p2&&p2.catch) p2.catch(()=>end(false)); }catch(e){ end(false); } return; } end(false); };
+  try{ a.currentTime=0; const pr=a.play(); if(pr&&pr.catch) pr.catch(er=>{ const na=er&&er.name==="NotAllowedError"; if(na) audioBlocked(); end(false,!na); }); }catch(e){ end(false); } return true; }
 function say(text,done,who,rk=1){ if(!AU.nar){ done&&done(); return; } if(playClip(text,done,()=>sayTTS(text,done,who,rk))) return; sayTTS(text,done,who,rk); }
 function sayTTS(text,done,who,rk=1){ if(!AU.nar||!hasTTS){ done&&done(); return; } let fin=false; const f=()=>{ if(fin) return; fin=true; done&&done(); };
   try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.replace(/"/g,"")); u.lang="id-ID"; u.rate=.95;
@@ -572,7 +576,8 @@ let narTok=0;
 function hush(){ narTok++; stopClip(); try{ hasTTS&&speechSynthesis.cancel(); }catch(e){} }
 function sayLines(lines,done,rk=1){ const tok=narTok; let i=0; const nx=()=>{ if(tok!==narTok) return; if(i>=lines.length){ done&&done(); return; } const [w,t]=lines[i++]; say(t,()=>setTimeout(nx,(w==="n"?200:120)/rk),w,rk); }; nx(); }
 function syncAU(){ try{ localStorage.setItem("icare_fol",AU.fol?"1":"0"); }catch(e){} [["#sndBtn",AU.snd],["#narBtn",AU.nar],["#folBtn",AU.fol]].forEach(([q,v])=>{ const b=$(q); b.classList.toggle("on",v); b.setAttribute("aria-pressed",String(v)); }); try{ localStorage.setItem("icare_snd",AU.snd?"1":"0"); localStorage.setItem("icare_nar",AU.nar?"1":"0"); }catch(e){} }
-["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ if(AU.snd) ac(); },{capture:true,passive:true}));
+let auUnl=false;
+["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ if(AU.snd) ac(); if(!auUnl&&isProj()){ auUnl=true; unlockClips(Object.values(CLIP)); const h=$("#auHint"); if(h) h.remove(); } },{capture:true,passive:true}));
 // ====== IKUTI JURI ======
 let lastCur;
 const curView = c => GBY[c]||c==="kado"||c==="juara" ? c : "rundown";
@@ -618,7 +623,11 @@ document.addEventListener("click",e=>{
 });
 // timer tersinkron: dikontrol juri, tampil di semua layar
 const dur = id => GX(id).timer || 60;
-function tLeft(id){ if(state.t_game!==id) return dur(id); if(state.t_end) return Math.max(0,Math.ceil((Date.parse(state.t_end)-Date.now())/1000)); return state.t_left ?? dur(id); }
+// Hitungan 1-2-3 dihitung dari saat perangkat ini MENERIMA perintah, jadi jam HP/laptop yang selisih tidak merusak hitungan
+let cdLoc={key:null,t0:0}, cdInit=false;
+function cdTrack(){ const id=state.t_game; if(!id||!GX(id)||!GX(id).countdown||!state.t_end){ cdInit=true; return; }
+  if(state.t_end!==cdLoc.key){ const old=!cdInit||Date.parse(state.t_end)<Date.now()-20000; cdLoc={key:state.t_end,t0:old?0:Date.now()}; } cdInit=true; }
+function tLeft(id){ if(state.t_game!==id) return dur(id); if(state.t_end&&GX(id).countdown&&cdLoc.key===state.t_end) return Math.max(0,Math.ceil(dur(id)-(Date.now()-cdLoc.t0)/1000)); if(state.t_end) return Math.max(0,Math.ceil((Date.parse(state.t_end)-Date.now())/1000)); return state.t_left ?? dur(id); }
 const mmss = n => `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`;
 function tickTimers(){ document.querySelectorAll("[data-tm]").forEach(el=>{ const id=el.dataset.tm, l=tLeft(id), run=state.t_game===id&&!!state.t_end;
   const cd=GX(id).countdown; const txt = cd ? (run ? (l>0 ? String(dur(id)+1-l) : "Peragakan!") : "1 · 2 · 3") : ((run&&l===0) ? "Waktu habis!" : mmss(l)); if(el.textContent!==txt) el.textContent=txt; el.classList.toggle("txt",txt.length>5); el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
@@ -632,9 +641,10 @@ function runSlot(final){ const el=$("#wordBig"); if(!el) return; slotOn=true; co
   setTimeout(()=>{ slotOn=false; el.classList.remove("roll"); el.textContent=final; el.classList.add("landed"); if(isProj()){ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); } render(); },SLOT_MS); }
 const CNT=["Satu","Dua","Tiga","Empat","Lima"];
 const isProj=()=>AU.fol||matchMedia("(min-width:1024px)").matches;
-function sayCount(t){ if(!AU.snd||!isProj()) return; if(CLIP[t]&&playClip(t,null,()=>sayCountTTS(t))) return; sayCountTTS(t); }
+let cdPhone=false; try{ cdPhone=localStorage.getItem("icare_cdphone")==="1"; }catch(e){}
+function sayCount(t){ if(!AU.snd||!(isProj()||cdPhone)) return; if(CLIP[t]&&playClip(t,null,()=>sayCountTTS(t))) return; sayCountTTS(t); }
 function sayCountTTS(t){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="id-ID"; u.rate=1.1; u.pitch=1.05; if(idVoice) u.voice=idVoice; speechSynthesis.speak(u); }catch(e){} }
-setInterval(()=>{ tickTimers(); [...GAMES,{id:"kado"}].forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(g.countdown&&run&&l!==lastL[id]&&(lastL[id]!==undefined||l>0)){ sayCount(l>0?(CNT[dur(id)-l]||""):"Peragakan!"); } if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); } lastL[id]=run?l:undefined; }); },250);
+setInterval(()=>{ cdTrack(); tickTimers(); [...GAMES,{id:"kado"}].forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(g.countdown&&run&&l!==lastL[id]&&(lastL[id]!==undefined||l>0)){ sayCount(l>0?(CNT[dur(id)-l]||""):"Peragakan!"); } if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); } lastL[id]=run?l:undefined; }); },250);
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; const [cmd,id]=b.dataset.t.split("|"); const l=tLeft(id);
   if(cmd==="start"){ const left=(l>0&&!GX(id).countdown)?l:dur(id); act("set_timer",{p_game:id,p_end:new Date(Date.now()+left*1000).toISOString(),p_left:null},"Timer mulai"); }
   if(cmd==="pause") act("set_timer",{p_game:id,p_end:null,p_left:l},"Timer dijeda");
@@ -756,20 +766,25 @@ $("#jGames").innerHTML=GAMES.map(g=>{
     <div class="wsec"><div class="wh"><span class="wn">2</span><div>Acak kata<small>Mesin slot berputar di proyektor, lalu hitungan "Satu, dua, tiga, peragakan!" otomatis.</small></div></div>
       <div class="jrow"><button class="bg big" data-wrand="1" style="flex:1 1 100%">Acak kata (mesin slot)</button></div>
       <div style="font:600 17px Outfit;margin-top:6px">Tampil sekarang: <span id="wNow"></span></div>
+      <label class="cdph"><input type="checkbox" id="cdPhone"> Bunyikan hitungan juga di HP ini <small>(hanya kalau tidak ada laptop proyektor)</small></label>
       <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}</div>
     <div class="wsec"><div class="wh"><span class="wn">3</span><div>Beri poin<small>Berapa orang yang gayanya sama? Lalu pindah ke soal berikutnya.</small></div></div>
       <p style="margin:8px 0 0;font-weight:700">Tim Suami</p><div class="jrow">${ppl("suami")}</div>
       <p style="margin:6px 0 0;font-weight:700">Tim Istri</p><div class="jrow">${ppl("istri")}</div></div>
-    <details class="wmore"><summary>Pilih kata manual, sembunyikan, edit kata</summary>
+    <details class="wmore"><summary>Pilih kata manual atau sembunyikan kata</summary>
       <p class="muted" style="margin:8px 0 0;font-size:14px">Cadangan kalau tidak mau diacak. Kata yang sudah keluar dicoret dan tidak ikut diacak lagi.</p>
       <div class="wgrid" id="wordGrid"></div>
       <div class="jrow"><button data-whide="1">Sembunyikan kata</button><button data-bres="1">Reset papan & kata terpakai</button></div>
-      <div class="jrow"><button data-wedit="1" id="wEditBtn">Edit / tambah kata</button></div>
+      </details>
+    <div class="wsec"><div class="wh"><span class="wn">4</span><div>Kelola kata<small>Tambah, ubah, atau hapus kata per kategori. Tidak tampil di proyektor.</small></div></div>
+      <div class="jrow"><button class="big" data-wedit="1" id="wEditBtn" style="flex:1 1 100%">Edit kata per kategori</button></div>
       <div id="wForm" class="hidden" style="border:1px dashed var(--line);border-radius:14px;padding:10px;margin:6px 0">
-        <p class="muted" style="margin:0 0 6px;font-size:14px" id="wFormHint">Tulis kategori (baru atau yang sudah ada) dan kata, lalu Simpan. Ketuk kata di atas untuk mengeditnya.</p>
+        <p class="muted" style="margin:0 0 6px;font-size:14px">1. Pilih kategori. 2. Ketuk kata untuk mengubah atau menghapusnya, atau tulis kata baru lalu Simpan.</p>
+        <div class="cats" id="catRow2"></div>
+        <div class="wgrid" id="editGrid"></div>
         <div class="jrow"><input id="wCat" list="catlist" placeholder="Kategori" aria-label="Kategori"><input id="wWord" placeholder="Kata" aria-label="Kata"></div>
         <div class="jrow"><button class="bg" data-wsave="1" id="wSaveBtn">Simpan kata baru</button><button data-wcancel="1" id="wCancel" class="hidden">Batal</button><button data-wdel="1" id="wDel" class="hidden">Hapus kata ini</button></div>
-        <datalist id="catlist"></datalist></div></details>
+        <datalist id="catlist"></datalist></div></div>
     <div class="muted" id="jgs-${g.id}"></div></div>`; }
   if(g.kind==="dewasa"){ const st=g.step; return `<div class="card"><h3>${g.title}</h3><p class="muted" style="margin:0">${g.scoring}</p>
     <div class="jrow"><button class="bs big" data-add="${g.id}|suami|${st}">+${st} Suami</button><button class="bi big" data-add="${g.id}|istri|${st}">+${st} Istri</button></div>
@@ -810,20 +825,22 @@ $("#jGames").onclick=$("#remoteBox").onclick=e=>{ const b=e.target.closest("butt
   if(b.dataset.board){ act("set_board",{p_on:!state.board},state.board?"Proyektor: animasi aturan":"Proyektor: papan kategori"); return; }
   if(b.dataset.bres&&!sure(b,"bres","Yakin reset? Tekan lagi")) return;
   if(b.dataset.bres){ wb.used.clear(); saveUsed(); act("show_cat",{p_cat:null},"Papan & kata terpakai direset"); renderWords(); return; }
-  if(b.dataset.cat){ wb.cat=b.dataset.cat; renderWords(); if(!wb.edit) act("show_cat",{p_cat:wb.cat},"Kategori tampil: "+wb.cat); return; }
+  if(b.dataset.cat){ wb.cat=b.dataset.cat; renderWords(); act("show_cat",{p_cat:wb.cat},"Kategori tampil: "+wb.cat); return; }
   if(b.dataset.wrand){ const list=words.filter(w=>w.cat===wb.cat); if(!list.length){ toast("Kategori ini belum ada kata"); return; } let pool=list.filter(w=>!wb.used.has(w.word)); if(!pool.length){ toast("Semua kata di kategori ini sudah keluar. Pilih kategori lain."); return; }
     if(Date.now()-(wb.rt||0)<4000) return; wb.rt=Date.now(); const w=pool[Math.floor(Math.random()*pool.length)]; wb.used.add(w.word); saveUsed();
     act("show_word",{p_word:w.word,p_end:null},"Diacak: "+w.word).then(()=>setTimeout(()=>{ if(state.word===w.word&&!(state.t_game==="telepathy"&&state.t_end&&new Date(state.t_end)>Date.now())) act("set_timer",{p_game:"telepathy",p_end:new Date(Date.now()+3000).toISOString(),p_left:null},null); },SLOT_MS+300)); renderWords(); return; }
+  if(b.dataset.ecat){ wb.ecat=b.dataset.ecat; wb.id=null; $("#wCat").value=wb.ecat; $("#wWord").value=""; renderWords(); return; }
+  if(b.dataset.ewid){ const w=words.find(x=>String(x.id)===b.dataset.ewid); if(!w) return; wb.id=w.id; $("#wCat").value=w.cat; $("#wWord").value=w.word; renderWords(); $("#wWord").focus(); return; }
   if(b.dataset.wid){ const w=words.find(x=>String(x.id)===b.dataset.wid); if(!w) return;
-    if(wb.edit){ wb.id=w.id; $("#wCat").value=w.cat; $("#wWord").value=w.word; renderWords(); return; }
     wb.used.add(w.word); saveUsed(); act("show_word",{p_word:w.word,p_end:new Date(Date.now()+3000).toISOString()},"Tampil: "+w.word); return; }
-  if(b.dataset.wedit){ wb.edit=!wb.edit; wb.id=null; $("#wCat").value=wb.cat||""; $("#wWord").value=""; renderWords(); return; }
+  if(b.dataset.wedit){ wb.edit=!wb.edit; wb.id=null; wb.ecat=wb.ecat||wb.cat; $("#wCat").value=wb.ecat||""; $("#wWord").value=""; renderWords(); return; }
   if(b.dataset.whide){ act("show_word",{p_word:null,p_end:null},"Kata disembunyikan"); return; }
   if(b.dataset.wcancel){ wb.id=null; $("#wWord").value=""; renderWords(); return; }
+  if(b.dataset.wdel&&wb.id&&!sure(b,"wdel"+wb.id,"Yakin hapus? Tekan lagi")) return;
   if(b.dataset.wdel){ if(!wb.id) return; const id=wb.id; wb.id=null; $("#wWord").value=""; act("edit_word",{p_id:id,p_cat:null,p_word:null,p_active:false},"Kata dihapus"); renderWords(); return; }
   if(b.dataset.wsave){ const c=$("#wCat").value.trim(), w=$("#wWord").value.trim(); if(!c||!w){ toast("Isi kategori dan kata"); return; }
     if(wb.id){ act("edit_word",{p_id:wb.id,p_cat:c,p_word:w,p_active:null},"Kata diperbarui"); wb.id=null; } else act("add_word",{p_cat:c,p_word:w},"Kata ditambahkan");
-    wb.cat=c; $("#wWord").value=""; renderWords(); return; }
+    wb.ecat=c; $("#wCat").value=c; $("#wWord").value=""; renderWords(); return; }
   if(b.dataset.kset){ const n=parseInt($("#kTot").value,10); if(!(n>0)){ toast("Isi jumlah peserta"); return; } act("set_kado",{p_turn:null,p_total:n},"Jumlah peserta: "+n); return; }
   if(b.dataset.kstep){ const t=(state.k_turn||0)+(+b.dataset.kstep); act("set_kado",{p_turn:t,p_total:null},null); return; }
   if(b.dataset.kreset){ act("set_kado",{p_turn:0,p_total:null},"Giliran diulang"); return; }
@@ -839,11 +856,15 @@ function renderWords(){ const grid=$("#wordGrid"); if(!grid) return;
   const cats=[...new Set(words.map(w=>w.cat))]; if(!wb.cat) wb.cat=cats[0]||null; if(wb.cat&&!cats.includes(wb.cat)) cats.push(wb.cat);
   const used=state.cats_used||[]; $("#catRow").innerHTML=cats.map(c=>`<button class="chip ${c===wb.cat?"on":""} " data-cat="${esc(c)}">${esc(c)}</button>`).join(""); const bb=$("#boardBtn"); if(bb) bb.textContent=state.board?"Kembali ke animasi aturan":"Tampilkan papan kategori";
   const list=words.filter(w=>w.cat===wb.cat);
-  grid.innerHTML=list.length?list.map(w=>`<button data-wid="${w.id}" class="${wb.edit?"ed":""} ${wb.used.has(w.word)&&!wb.edit?"used":""} ${wb.id===w.id?"bg":""} ${!wb.edit&&state.word===w.word?"cur":""}">${esc(w.word)}</button>`).join(""):`<span class="muted">Belum ada kata.</span>`;
+  grid.innerHTML=list.length?list.map(w=>`<button data-wid="${w.id}" class="${wb.used.has(w.word)?"used":""} ${state.word===w.word?"cur":""}">${esc(w.word)}</button>`).join(""):`<span class="muted">Belum ada kata.</span>`;
+  if(!wb.ecat) wb.ecat=wb.cat; const ecats=!wb.ecat||cats.includes(wb.ecat)?cats:[...cats,wb.ecat];
+  $("#catRow2").innerHTML=ecats.map(c=>`<button class="chip ${c===wb.ecat?"on":""}" data-ecat="${esc(c)}">${esc(c)} <small>${words.filter(w=>w.cat===c).length}</small></button>`).join("");
+  const el=words.filter(w=>w.cat===wb.ecat); $("#editGrid").innerHTML=el.length?el.map(w=>`<button data-ewid="${w.id}" class="ed ${wb.id===w.id?"bg":""}">${esc(w.word)}</button>`).join(""):`<span class="muted">Belum ada kata di kategori ini.</span>`;
   $("#catlist").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
-  $("#wForm").classList.toggle("hidden",!wb.edit); $("#wEditBtn").textContent=wb.edit?"Selesai edit":"Edit / tambah kata";
+  $("#wForm").classList.toggle("hidden",!wb.edit); $("#wEditBtn").textContent=wb.edit?"Selesai edit":"Edit kata per kategori";
   $("#wSaveBtn").textContent=wb.id?"Simpan perubahan":"Simpan kata baru"; $("#wCancel").classList.toggle("hidden",!wb.id); $("#wDel").classList.toggle("hidden",!wb.id);
-  $("#wNow").textContent=(state.cat?"Kategori "+state.cat+" · ":"")+(state.word?"Kata "+state.word:"kata belum tampil"); }
+  $("#wNow").textContent=(state.cat?"Kategori "+state.cat+" · ":"")+(state.word?"Kata "+state.word:"kata belum tampil"); const cp=$("#cdPhone"); if(cp) cp.checked=cdPhone; }
+document.addEventListener("change",e=>{ if(e.target.id!=="cdPhone") return; cdPhone=e.target.checked; try{ localStorage.setItem("icare_cdphone",cdPhone?"1":"0"); }catch(er){} if(cdPhone){ ac(); preloadClips(); unlockClips(["cnt1","cnt2","cnt3","cnt4"]); toast("Hitungan akan berbunyi di HP ini"); } else toast("Hitungan tidak berbunyi di HP ini"); });
 function renderJudge(){
   const on=!!pin; $("#pinGate").classList.toggle("hidden",on); $("#judge").classList.toggle("hidden",!on); if(!on) return;
   { const r=state.remote||{}; const rb=$("#rNarBtn"); if(rb){ rb.textContent="Narasi proyektor: "+(r.nar?"nyala":"mati"); rb.classList.toggle("bg",!!r.nar); } const rs=$("#rStat"); if(rs) rs.textContent="Proyektor sekarang: "+(r.view==="beranda"?"Skor":r.view==="rundown"?"Rundown":"acara yang dipilih"); }
