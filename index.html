@@ -586,7 +586,7 @@ function follow(){ const r=state.remote||{}; const target=r.view||(state.reveal?
   if(!AU.fol){ lastCur=key; lastRp=r.replay; lastNar=r.nar; return; }
   if(r.nar!==undefined&&r.nar!==lastNar){ lastNar=r.nar; if(!!r.nar!==AU.nar){ AU.nar=!!r.nar; syncAU(); if(!AU.nar) hush(); else { preloadClips(); if(hasTTS) pickVoice(); } } }
   if(key!==lastCur){ lastCur=key; if(target&&curV!=="juri"&&location.hash.slice(1)!==target){ location.hash=target; lastRp=r.replay; return; } }
-  if(!fInit){ fInit=true; lastRp=r.replay; } if(r.replay&&r.replay!==lastRp){ const first=false; lastRp=r.replay; if(!first&&curV!=="juri"){ hush(); if(GBY[curV]) startScene(curV); if(curV==="kado"){ kadoPaused=false; const ak=$("#autoKado"); if(ak) ak.textContent="⏸ Jeda animasi"; kadoAuto(true); } } } }
+  if(!fInit){ fInit=true; lastRp=r.replay; } if(r.replay&&r.replay!==lastRp){ const first=false; lastRp=r.replay; if(!first&&curV!=="juri"){ hush(); if(GBY[curV]){ showRules(curV); startScene(curV); } if(curV==="kado"){ kadoPaused=false; const ak=$("#autoKado"); if(ak) ak.textContent="⏸ Jeda animasi"; kadoAuto(true); } } } }
 // ====== VIEW GAME ======
 const scn={};
 const EXTRA={kado:{timer:300}}; const GX=id=>GBY[id]||EXTRA[id]||{};
@@ -609,8 +609,11 @@ $("#gameViews").innerHTML=GAMES.map(g=>`
 
 function setStep(id,n){ const g=GBY[id], s=$("#sc-"+id); let c="scene on"+n; for(let k=1;k<=n;k++) c+=" st"+k; s.setAttribute("class",c);
   $("#cap-"+id).textContent=g.steps[n-1]; document.querySelectorAll(`#st-${id} li`).forEach(li=>li.classList.toggle("on",+li.dataset.i===n)); scn[id].n=n; }
+// Papan kategori menutupi animasi aturan. "Putar ulang"/klik langkah menampilkan animasi lagi sampai juri memilih kategori/kata berikutnya.
+let ruleOv=false, ruleKey=null; const boardOn=()=>!!state.board&&!ruleOv;
+function showRules(id){ if(GBY[id]&&GBY[id].nq&&state.board&&!ruleOv){ ruleOv=true; render(); } }
 function startScene(id){ stopScene(id); scn[id]={n:0,paused:false,tok:0}; advance(id); const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="⏸ Jeda animasi"; }
-function advance(id){ const S=scn[id]; if(!S||S.paused) return; const n=S.n%GBY[id].steps.length+1; setStep(id,n); SFX.step(); const tok=++S.tok;
+function advance(id){ const S=scn[id]; if(!S||S.paused) return; if(GBY[id].nq&&boardOn()){ hush(); const tk=++S.tok; S.h=setTimeout(()=>{ if(scn[id]===S&&S.tok===tk&&!S.paused&&curV===id) advance(id); },1500); return; } const n=S.n%GBY[id].steps.length+1; setStep(id,n); SFX.step(); const tok=++S.tok;
   const go=()=>{ if(scn[id]===S&&S.tok===tok&&!S.paused&&curV===id) advance(id); };
   const t0=Date.now(), MIN=GBY[id].fast?4300:4600, after=gap=>{ S.h=setTimeout(go,Math.max(gap,MIN-(Date.now()-t0))); };
   if(AU.nar){ const g=GBY[id]; if(g.voice) sayLines(g.voice[n-1],()=>after(g.fast?500:1200),g.fast||1); else say(g.steps[n-1],()=>after(1200)); } else S.h=setTimeout(go,GBY[id].fast?4000:4600); }
@@ -618,8 +621,8 @@ function stopScene(id){ const S=scn[id]; if(S){ clearTimeout(S.h); S.tok++; S.pa
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-pause],[data-replay],.steps li"); if(!t) return;
   if(t.dataset.pause){ const id=t.dataset.pause, S=scn[id]; if(!S) return; S.paused=!S.paused; t.textContent=S.paused?"▶ Lanjut":"⏸ Jeda animasi"; if(S.paused){ clearTimeout(S.h); S.tok++; hush(); } else advance(id); }
-  if(t.dataset.replay){ hush(); startScene(t.dataset.replay); }
-  if(t.matches(".steps li")){ const id=t.parentElement.id.slice(3), S=scn[id]; if(S){ S.paused=true; S.tok++; clearTimeout(S.h); } const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="▶ Lanjut"; setStep(id,+t.dataset.i); SFX.step(); hush(); const vi=+t.dataset.i-1; if(GBY[id].voice) sayLines(GBY[id].voice[vi],null,GBY[id].fast||1); else say(GBY[id].steps[vi]); }
+  if(t.dataset.replay){ hush(); showRules(t.dataset.replay); startScene(t.dataset.replay); }
+  if(t.matches(".steps li")){ const id=t.parentElement.id.slice(3), S=scn[id]; showRules(id); if(S){ S.paused=true; S.tok++; clearTimeout(S.h); } const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="▶ Lanjut"; setStep(id,+t.dataset.i); SFX.step(); hush(); const vi=+t.dataset.i-1; if(GBY[id].voice) sayLines(GBY[id].voice[vi],null,GBY[id].fast||1); else say(GBY[id].steps[vi]); }
 });
 // timer tersinkron: dikontrol juri, tampil di semua layar
 const dur = id => GX(id).timer || 60;
@@ -630,7 +633,7 @@ function cdTrack(){ const id=state.t_game; if(!id||!GX(id)||!GX(id).countdown||!
 function tLeft(id){ if(state.t_game!==id) return dur(id); if(state.t_end&&GX(id).countdown&&cdLoc.key===state.t_end) return Math.max(0,Math.ceil(dur(id)-(Date.now()-cdLoc.t0)/1000)); if(state.t_end) return Math.max(0,Math.ceil((Date.parse(state.t_end)-Date.now())/1000)); return state.t_left ?? dur(id); }
 const mmss = n => `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`;
 function tickTimers(){ document.querySelectorAll("[data-tm]").forEach(el=>{ const id=el.dataset.tm, l=tLeft(id), run=state.t_game===id&&!!state.t_end;
-  const cd=GX(id).countdown; const txt = cd ? (run ? (l>0 ? String(dur(id)+1-l) : "Peragakan!") : "1 · 2 · 3") : ((run&&l===0) ? "Waktu habis!" : mmss(l)); if(el.textContent!==txt) el.textContent=txt; el.classList.toggle("txt",txt.length>5); el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
+  const cd=GX(id).countdown; const txt = cd ? (run&&(state.word||l>0) ? (l>0 ? String(dur(id)+1-l) : "Peragakan!") : "1 · 2 · 3") : ((run&&l===0) ? "Waktu habis!" : mmss(l)); if(el.textContent!==txt) el.textContent=txt; el.classList.toggle("txt",txt.length>5); el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
   document.querySelectorAll(".tctrl").forEach(c=>c.classList.toggle("hidden",!pin)); }
 const lastL={};
 const SLOT_MS=2400; let prevWord, slotOn=false;
@@ -723,7 +726,7 @@ function render(before=[0,0]){
   GAMES.forEach(g=>{ const el=$("#gs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.innerHTML=(g.nq?`<span class="digi"><b>${state.q||1}/${g.nq}</b><span>Soal</span></span>`:"")+`<span class="digi"><b>${String(x.s).padStart(2,"0")}</b><span>Tim Suami</span></span><span class="digi i"><b>${String(x.i).padStart(2,"0")}</b><span>Tim Istri</span></span>`; } else { const k=kids(g.id).slice(0,3); el.innerHTML=k.length?k.map(([n,p],i)=>`<span class="rk">${i+1}</span>${esc(n)} ${p}`).join(" &nbsp; "):`<span class="muted" style="font-size:15px">Dinilai terpisah · hadiah khusus anak</span>`; } });
   const kt0=state.k_turn||0, kn=state.k_total||20, ktxt = kt0===0 ? `Siap · ${kn} peserta` : (kt0>=kn ? `Semua sudah melempar (${kn}/${kn})` : `Giliran ${kt0} / ${kn}`);
   $("#kTurn").textContent=ktxt; const kj=$("#kTurnJ"); if(kj) kj.textContent=ktxt;
-  const qb=$("#qBoard"); if(qb){ const cats=[...new Set(words.map(w=>w.cat))], used=state.cats_used||[], on=!!state.board; qb.classList.toggle("hidden",!on); qb.classList.toggle("many",cats.length>9); qb.nextElementSibling.classList.toggle("hidden",on);
+  const qb=$("#qBoard"); if(qb){ const bk=[state.board,state.cat,state.word].join("|"); if(bk!==ruleKey){ ruleKey=bk; ruleOv=false; } const cats=[...new Set(words.map(w=>w.cat))], used=state.cats_used||[], on=boardOn(); qb.classList.toggle("hidden",!on); qb.classList.toggle("many",cats.length>9); qb.nextElementSibling.classList.toggle("hidden",on);
     const html=cats.map((c,i)=>`<div class="qt ${c===state.cat?"sel":""}"><b>${i+1}</b><span>${esc(c)}</span></div>`).join(""); if(qb.dataset.h!==html){ qb.innerHTML=html; qb.dataset.h=html; } }
   const wbg=$("#wordBig"); if(wbg){ const w=state.word, c=state.cat; const tRun=state.t_game==="telepathy"&&state.t_end&&new Date(state.t_end)>Date.now();
     if(prevWord!==undefined&&w&&w!==prevWord&&!tRun) runSlot(w); prevWord=w; if(slotOn) return; $("#wLbl").textContent=w?(c?"Kategori "+c+" · Kata":"Kata"):(c?"Kategori":"Kata"); wbg.textContent=w||c||"Menunggu kata dari juri…"; wbg.classList.toggle("empty",!w&&!c); wbg.classList.toggle("catv",!w&&!!c); }
