@@ -781,7 +781,7 @@ function renderReveal(tS,tI){
   const w = tS===tI?null:(tS>tI?"s":"i");
   const kt=kids();
   box.innerHTML = (w ? `<p class="sub" style="margin:0">Pemenangnya adalah…</p><div class="win ${w}">${w==="s"?"Tim Suami":"Tim Istri"}</div><p style="font:600 clamp(28px,3.4vw,54px) 'Cormorant Garamond',serif;margin:.2em 0">${w==="s"?tS:tI} : ${w==="s"?tI:tS}</p><p class="sub">Selamat! ${w==="s"?"Para istri":"Para suami"} mengabulkan harapan yang ditulis di voucher.</p>`
-    : `<div class="win" style="color:var(--gold)">Seri</div><p style="font:600 clamp(28px,3.4vw,54px) 'Cormorant Garamond',serif">${tS} : ${tI}</p><p class="sub">Semua menang. Saling kabulkan satu harapan di voucher.</p>`)
+    : `<div class="win" style="color:var(--gold)">Seri</div><p style="font:600 clamp(28px,3.4vw,54px) 'Cormorant Garamond',serif">${tS} : ${tI}</p><p class="sub">Skor seri, semua menang! Suami dan istri saling mengabulkan harapan yang ditulis pasangannya di voucher.</p>`)
     + `<div class="grid2" style="text-align:left;max-width:900px;margin:24px auto 0"><div class="card"><h3>Juara anak</h3>${kt.length?kt.slice(0,3).map(([n,p],i)=>`<div class="kv"><span><span class="rk">${i+1}</span>${esc(n)}</span><b>${p} poin</b></div>`).join(""):`<p class="muted" style="margin:0">Belum ada skor anak.</p>`}<p class="muted" style="margin:.6em 0 0">Anak-anak mendapat hadiah tersendiri.</p></div><div class="card"><h3>Selanjutnya</h3><p style="margin:0">Foto bersama dan pembagian hadiah. Selamat Natal!</p></div></div>`;
   if(lastReveal===false && location.hash==="#juara"){ confetti(); SFX.reveal(); say(w?`Pemenangnya adalah ${w==="s"?"Tim Suami":"Tim Istri"}! Selamat!`:"Hasilnya seri! Selamat untuk semua!"); }
   lastReveal=true;
