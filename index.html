@@ -671,7 +671,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest("[data-ck]
 if(vpin) setTimeout(()=>vidReady(),2500); setTimeout(()=>{ vidNav(); vidLockUI(); },300);
 $("#vidBtns").innerHTML=Object.entries(VIDS).map(([k,v])=>`<button ${v.soon?"disabled":""} data-vplay="${k}">${v.soon?v.t+" (segera)":"Putar "+v.t}</button>`).join("")+`<button data-vstop="1">Hentikan</button>`;
 $("#rVidBtns").innerHTML=Object.entries(VIDS).map(([k,v])=>`<button ${v.soon?"disabled":""} class="${v.soon?"":"bg"}" data-rvid="${k}">${v.soon?v.t+" (segera)":"Putar "+v.t}</button>`).join("")+`<button data-rvid="stop">Hentikan video</button>`;
-async function vidPlay(k){ const v=VIDS[k]; if(!v) return; hush(); if(!(await vidReady())){ vidPend=k; vidLockUI(); return; } vidLockUI(); if(vidCur!==k||vidEl.dataset.u!==vidUrls[k]){ vidCur=k; vidEl.src=vidUrls[k]; vidEl.dataset.u=vidUrls[k]; } $("#vidBig").dataset.vplay=k; vidEl.muted=false; try{ vidEl.currentTime=0; }catch(e){}
+async function vidPlay(k){ const v=VIDS[k]; if(!v) return; hush(); if(!(await vidReady())){ vidPend=k; vidLockUI(); return; } vidLockUI(); if(vidCur!==k||vidEl.dataset.u!==vidUrls[k]){ vidCur=k; vidEl.src=vidUrls[k]; vidEl.dataset.u=vidUrls[k]; } $("#vidBig").dataset.vplay=k; vidEl.muted=!!AU.allOff; try{ vidEl.currentTime=0; }catch(e){}
   const pr=vidEl.play(); if(pr&&pr.catch) pr.catch(er=>{ if(er&&er.name==="NotAllowedError"){ vidEl.muted=true; vidEl.play().catch(()=>{}); vidHint(); } }); }
 function vidHint(){ if($("#vidHint")) return; const d=document.createElement("button"); d.id="vidHint"; d.textContent="Video berjalan tanpa suara. Klik di sini untuk menyalakan suara."; d.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;background:#7a2e32;color:#fffaf2;border:0;border-radius:14px;padding:14px 22px;font:600 18px Outfit;cursor:pointer"; d.onclick=()=>{ vidEl.muted=false; d.remove(); }; document.body.appendChild(d); }
 function vidStop(){ try{ vidEl.pause(); }catch(e){} }
@@ -702,7 +702,7 @@ addEventListener("keydown",e=>{
 function fullscreen(){ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} }
 $("#fs").onclick=fullscreen;
 $("#folBtn").onclick=()=>{ AU.fol=!AU.fol; syncAU(); toast(AU.fol?"Layar ini otomatis mengikuti acara yang dipilih juri":"Ikuti juri mati"); if(AU.fol){ lastCur=undefined; follow(); } };
-$("#sndBtn").onclick=()=>{ AU.snd=!AU.snd; syncAU(); if(AU.snd){ ac(); SFX.score(); toast("Efek suara nyala"); } else { cutSfx(); musOn=false; clearTimeout(musH); toast("Efek suara mati"); } };
+$("#sndBtn").onclick=()=>{ AU.snd=!AU.snd; if(AU.snd){ AU.nar=true; syncAU(); AU.allOff=false; try{ vidEl.muted=false; }catch(e){} ac(); SFX.score(); preloadClips(); if(hasTTS) pickVoice(); toast("Semua suara nyala"); music(location.hash==="#penutup"); } else { AU.nar=false; syncAU(); hush(); cutSfx(); musOn=false; clearTimeout(musH); AU.allOff=true; try{ vidEl.muted=true; }catch(e){} toast("Semua suara mati (narasi, musik, efek, video)"); } };
 $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast("Narasi mati"); return; }
   preloadClips(); if(hasTTS) pickVoice(); toast("Narasi nyala");
   if(GBY[curV]) startScene(curV); if(curV==="kado"){ kadoPaused=false; $("#autoKado").textContent="⏸ Jeda animasi"; kadoAuto(true); } };
