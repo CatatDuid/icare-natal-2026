@@ -195,8 +195,8 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 /* judge */
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
 .jbar{position:sticky;top:var(--hdrH,64px);z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2b2119;color:#fffaf2;border-radius:16px;padding:10px 14px;margin:0 0 14px;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
-.jbn small{display:block;font:600 11px Outfit;letter-spacing:.2em;text-transform:uppercase;color:#e9c47a}.jbn b{font:600 19px Outfit}
-.jbs{display:flex;gap:6px}.jbs span{min-width:46px;text-align:center;font:700 22px Outfit;border-radius:10px;padding:4px 8px;background:#2f4a3a}.jbs span.i{background:#7a2e32}
+.jbn{flex:1;min-width:0}.jbs{flex:none}.jbn small{display:block;font:600 11px Outfit;letter-spacing:.2em;text-transform:uppercase;color:#e9c47a}.jbn b{font:600 19px Outfit}
+.jbs{display:flex;gap:6px}.jbs span{min-width:40px;text-align:center;font:700 22px Outfit;border-radius:10px;padding:4px 8px;background:#2f4a3a}.jbs span.i{background:#7a2e32}
 .jcard{margin-bottom:14px}.jt{display:flex;align-items:center;gap:10px}.jn{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2b2119;font:700 15px Outfit}
 .jsec{margin:4px 0 4px}.jsub{margin:0 0 8px}.jlab{margin:12px 0 2px;font:700 15px Outfit}
 .evgrid,.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
@@ -357,6 +357,7 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
         <h3 class="jt">Pilih acara</h3>
         <p class="muted jsub">Proyektor dan semua HP ikut pindah.</p>
         <div class="evgrid" id="evGrid"></div>
+        <div class="bgrid" style="grid-template-columns:1fr"><button id="evClear">Kosongkan pilihan (layar ikut jam)</button></div>
         <select id="curSel" class="vh" aria-label="Acara sekarang" tabindex="-1"></select>
       </div>
       <div class="card jcard" id="remoteBox">
@@ -942,8 +943,9 @@ $("#curSel").onchange=async e=>{ const id=e.target.value||null; const adult=id&&
   act("set_state",{p_current:id,p_reveal:null},"Acara sekarang diperbarui"); if(state.remote&&state.remote.view) act("set_remote",{p_patch:{view:null,vt:Date.now()}},null); };
 const evShort=r=>r.t.replace(/^Game (Dewasa|Anak) \d+: /,"");
 $("#evGrid").innerHTML=RUNDOWN.map(r=>{ const k=/^Game Dewasa/.test(r.t)?"Dewasa":/^Game Anak/.test(r.t)?"Anak":""; return `<button data-ev="${r.id}" class="${k?"evg":""}"><small>${r.s}${k?" · "+k:""}</small>${esc(evShort(r))}</button>`; }).join("");
-$("#evGrid").onclick=e=>{ const b=e.target.closest("[data-ev]"); if(!b) return; const sel=$("#curSel"); if(state.current===b.dataset.ev) return; sel.value=b.dataset.ev; sel.dispatchEvent(new Event("change")); };
+let evOff=0; $("#evGrid").onclick=e=>{ const b=e.target.closest("[data-ev]"); if(!b) return; const sel=$("#curSel"); if(state.current===b.dataset.ev){ const n=Date.now(); if(!(evOff&&n-evOff<4000)){ evOff=n; toast("Tekan sekali lagi untuk membatalkan acara ini"); return; } evOff=0; act("set_state",{p_current:null,p_reveal:null},"Acara dibatalkan, layar ikut jam"); return; } sel.value=b.dataset.ev; sel.dispatchEvent(new Event("change")); };
 const hdrSync=()=>{ const h=document.querySelector("header"); if(h) document.documentElement.style.setProperty("--hdrH",(h.offsetHeight+6)+"px"); }; hdrSync(); addEventListener("resize",hdrSync);
+$("#evClear").onclick=()=>act("set_state",{p_current:null,p_reveal:null},"Pilihan dikosongkan, layar ikut jam");
 let jAll=false; $("#jAll").onclick=()=>{ jAll=!jAll; renderJudge(); };
 $("#curAuto").onclick=()=>act("set_state",{p_current:null,p_reveal:null},"Mengikuti jam");
 $("#revOn").onclick=e=>{ if(!state.reveal&&!sure(e.currentTarget,"rev","Yakin buka pemenang? Tekan lagi")) return; act("set_state",{p_current:state.current,p_reveal:true},"Pemenang dibuka!"); location.hash="juara"; };
@@ -1146,7 +1148,7 @@ function renderJudge(){
     $("#jAll").textContent=jAll?"Sembunyikan game lain":(has?"Tampilkan game lain":"Tampilkan semua game");
     $("#jGHint").textContent=has?"":"Belum ada game berjalan. Pilih acara di bawah, tombol skornya muncul di sini.";
     document.querySelectorAll("#evGrid [data-ev]").forEach(b=>b.classList.toggle("on",b.dataset.ev===cur));
-    const r=RUNDOWN.find(x=>x.id===cur); $("#jbNow").textContent=r?evShort(r):(state.reveal?"Juara":"Belum dipilih"); $("#jbS").textContent=teamTotal("suami"); $("#jbI").textContent=teamTotal("istri"); }
+    const r=RUNDOWN.find(x=>x.id===cur); $("#jbNow").textContent=r?evShort(r):(state.reveal?"Juara":"Ikut jam"); $("#jbS").textContent=teamTotal("suami"); $("#jbI").textContent=teamTotal("istri"); }
   GAMES.forEach(g=>{ const el=$("#jgs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.textContent=`Skor game ini: Suami ${x.s} · Istri ${x.i}`;
       if(g.nq){ const per=(sd,q)=>{ const r=scores.filter(z=>!z.voided&&z.game===g.id&&z.side===sd&&z.kid==="Soal "+q); return r.length?r.reduce((a,z)=>a+z.points,0):"–"; }; el.innerHTML=esc(el.textContent)+`<div class="qsum">${Array.from({length:g.nq},(_,i)=>`<span class="${state.q===i+1||(!state.q&&i===0)?"on":""}">Soal ${i+1}<b>S ${per("suami",i+1)} · I ${per("istri",i+1)}</b></span>`).join("")}</div>`; } } else { const k=kids(g.id); el.textContent=k.length?"Skor: "+k.map(([n,p])=>`${n} ${p}`).join(", "):"Belum ada skor."; } });
   renderKids();
