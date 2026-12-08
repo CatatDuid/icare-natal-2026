@@ -64,6 +64,7 @@ main{position:relative;z-index:1;padding:clamp(16px,2.6vw,40px) max(3vw,14px) 64
 .ceklist{display:grid;gap:12px;max-width:860px}.cki{display:flex;align-items:center;gap:14px;background:#fffaf2;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.cki .dot{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 16px Outfit;color:#fff;background:#b9a68a}.cki.ok .dot{background:#2f6b45}.cki.bad .dot{background:#7a2e32}.cki .tx{flex:1}.cki .tx b{display:block;font:600 19px Outfit}.cki .tx span{font-size:15px;color:#7d6c58}.cki button,.cki input{min-height:44px}.cki input{max-width:130px;text-align:center;font-size:18px}
 .cekok{margin-top:18px;max-width:860px;text-align:center;font:600 34px 'Cormorant Garamond',serif;color:#2f6b45;background:#e6f0e3;border-radius:16px;padding:14px}
 body.pres header{position:fixed;left:0;right:0;transform:translateY(-102%);transition:transform .35s ease}body.pres.peek header{transform:none}body.pres #demoBanner,body.pres .view .ctrl:not(.tctrl),body.pres [data-replay],body.pres [data-pause]{display:none!important}body.pres main{padding-top:clamp(14px,2vw,28px)}
+body.pres main{padding-bottom:0}html:has(body.pres){overflow:hidden}body.pres .rd{grid-template-columns:1fr 1fr;gap:8px}body.pres .rd li{padding:10px 14px}
 body.pres .jeda{min-height:calc(100vh - 60px)}
 #tcard{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#3a2a1c 0%,#1a120c 70%);animation:fade .6s ease}#tcard.out{opacity:0;transition:opacity .7s}
 #tcard .tcin{text-align:center;color:#fffaf2;animation:tcpop 1s cubic-bezier(.2,.9,.3,1.2)}#tcard .tck{font:600 clamp(18px,2.2vw,34px) Outfit;letter-spacing:.3em;text-transform:uppercase;color:#e9c47a}#tcard .tct{font:600 clamp(56px,9vw,150px)/1.05 'Cormorant Garamond',serif;margin:.15em 0}#tcard .tcl{width:min(420px,40vw);height:2px;margin:0 auto;background:linear-gradient(90deg,transparent,#e9c47a,transparent)}#tcard .tcs{font:500 clamp(18px,2vw,30px) Outfit;margin-top:.8em;color:#f3dfb8}
@@ -192,6 +193,18 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 @keyframes sway{50%{transform:rotate(5deg)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
 /* judge */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
+.jbar{position:sticky;top:var(--hdrH,64px);z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2b2119;color:#fffaf2;border-radius:16px;padding:10px 14px;margin:0 0 14px;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+.jbn small{display:block;font:600 11px Outfit;letter-spacing:.2em;text-transform:uppercase;color:#e9c47a}.jbn b{font:600 19px Outfit}
+.jbs{display:flex;gap:6px}.jbs span{min-width:46px;text-align:center;font:700 22px Outfit;border-radius:10px;padding:4px 8px;background:#2f4a3a}.jbs span.i{background:#7a2e32}
+.jcard{margin-bottom:14px}.jt{display:flex;align-items:center;gap:10px}.jn{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2b2119;font:700 15px Outfit}
+.jsec{margin:4px 0 4px}.jsub{margin:0 0 8px}.jlab{margin:12px 0 2px;font:700 15px Outfit}
+.evgrid,.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.evgrid button,.bgrid button{min-height:56px;width:100%;text-align:left;padding:8px 12px;font:600 16px/1.2 Outfit}.bgrid button{text-align:center}
+.evgrid button small{display:block;font:500 12px Outfit;color:#8a7a66;margin-bottom:2px}.evgrid button.evg{border-color:var(--gold)}
+.evgrid button.on{background:#2b2119;color:#fffaf2;border-color:#2b2119}.evgrid button.on small{color:#e9c47a}
+.jset summary{cursor:pointer;font:700 18px Outfit;min-height:44px;display:flex;align-items:center}.jset[open] summary{margin-bottom:8px}
+.cdph{flex-wrap:nowrap!important}.cdph input{flex:none}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .jrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .jrow>*{flex:1 1 auto}
@@ -335,31 +348,41 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
       <p id="pinMsg" class="muted"></p>
     </div>
     <div id="judge" class="hidden">
-      <div class="card" style="margin-bottom:14px">
-        <h3>Sedang berlangsung</h3>
-        <p class="muted" style="margin:0 0 6px">Ditampilkan di semua layar dan HP.</p>
-        <div class="jrow"><select id="curSel" aria-label="Acara sekarang"></select><button id="curAuto">Otomatis sesuai jam</button></div>
-        <label class="cdph"><input type="checkbox" id="transOn"> Putar video transisi + judul sebelum tiap game</label>
-        <div class="wsec" id="remoteBox"><div class="wh"><div>Kontrol proyektor<small>Berlaku untuk laptop yang tombol "Ikuti juri"-nya menyala.</small></div></div>
-          <div class="jrow"><button data-rv="beranda">Tampilkan skor</button><button data-rv="rundown">Tampilkan rundown</button><button data-rv="">Acara sekarang</button><button data-rv="penutup">Tampilkan penutup</button><button data-rv="cek">Cek proyektor</button></div>
-          <p style="margin:10px 0 0;font-weight:700">Video</p>
-          <div class="jrow" id="rVidBtns"></div>
-          <div class="jrow"><button class="bg" data-rreplay="1">Putar ulang animasi aturan</button><button data-rnar="1" id="rNarBtn">Narasi proyektor: mati</button></div>
-          <div class="muted" id="rStat" style="font-size:14px"></div></div>
-      </div>
+      <div class="jbar" id="jBar"><div class="jbn"><small>Sekarang</small><b id="jbNow">Belum dipilih</b></div><div class="jbs"><span class="s" id="jbS">0</span><span class="i" id="jbI">0</span></div></div>
+      <h3 class="jt jsec">Skor game sekarang</h3>
+      <p class="muted jsub" id="jGHint"></p>
       <div class="jgrid" id="jGames"></div>
-      <div class="jgrid" style="margin-top:14px">
-        <div class="card"><h3>Riwayat skor</h3><ul class="log" id="log"></ul></div>
-        <div class="card">
-          <h3>Pengumuman pemenang</h3>
-          <p class="muted">Halaman "Juara" menampilkan tirai sampai tombol ini ditekan.</p>
-          <div class="jrow"><button id="revOn" class="bg big">Buka pemenang</button><button id="revOff">Tutup lagi</button></div>
-          <h3 style="margin-top:18px">Reset skor</h3>
-          <p class="muted">Ketik RESET lalu tekan tombol untuk menghapus semua skor (misalnya setelah gladi).</p>
-          <div class="jrow"><input id="rstIn" placeholder="RESET" aria-label="Konfirmasi reset"><button id="rstBtn">Hapus semua</button></div>
-          <div class="jrow"><button id="logout">Keluar dari mode juri</button></div>
-        </div>
+      <div class="jrow"><button id="jAll" class="big" style="width:100%">Tampilkan semua game</button></div>
+      <div class="card jcard">
+        <h3 class="jt">Pilih acara</h3>
+        <p class="muted jsub">Proyektor dan semua HP ikut pindah.</p>
+        <div class="evgrid" id="evGrid"></div>
+        <select id="curSel" class="vh" aria-label="Acara sekarang" tabindex="-1"></select>
       </div>
+      <div class="card jcard" id="remoteBox">
+        <h3 class="jt">Layar proyektor</h3>
+        <div class="bgrid"><button data-rv="beranda">Skor</button><button data-rv="rundown">Rundown</button><button data-rv="" class="bg">Acara sekarang</button><button data-rv="penutup">Penutup</button></div>
+        <p class="jlab">Video</p>
+        <div class="bgrid" id="rVidBtns"></div>
+        <p class="jlab">Di layar sekarang</p>
+        <div class="bgrid"><button data-rreplay="1">Putar ulang aturan</button><button data-rscroll="-1">▲ Gulir ke atas</button><button data-rscroll="1">▼ Gulir ke bawah</button><button data-rscroll="0">Kembali ke atas</button></div>
+        <div class="muted" id="rStat" style="font-size:14px;margin-top:6px"></div>
+      </div>
+      <div class="card jcard" id="revCard">
+        <h3 class="jt">Pengumuman pemenang</h3>
+        <p class="muted jsub">Halaman "Juara" menampilkan tirai sampai tombol ini ditekan.</p>
+        <div class="bgrid"><button id="revOn" class="bg big">Buka pemenang</button><button id="revOff" class="big">Tutup lagi</button></div>
+      </div>
+      <details class="card jset" id="jSet"><summary>Pengaturan & lainnya</summary>
+        <label class="cdph"><input type="checkbox" id="transOn"> Putar video transisi + judul sebelum tiap game</label>
+        <div class="bgrid"><button data-rnar="1" id="rNarBtn">Narasi proyektor: mati</button><button data-rv="cek">Cek proyektor</button><button id="curAuto">Acara otomatis sesuai jam</button></div>
+        <div id="kidsBox"></div>
+        <h3 style="margin-top:18px">Riwayat skor</h3><ul class="log" id="log"></ul>
+        <h3 style="margin-top:18px">Reset skor</h3>
+        <p class="muted">Ketik RESET lalu tekan tombol untuk menghapus semua skor (misalnya setelah gladi).</p>
+        <div class="jrow"><input id="rstIn" placeholder="RESET" aria-label="Konfirmasi reset"><button id="rstBtn">Hapus semua</button></div>
+        <div class="jrow"><button id="logout">Keluar dari mode juri</button></div>
+      </details>
     </div>
   </section>
 </main>
@@ -595,7 +618,7 @@ const VIEWS=[["beranda","Skor"],["rundown","Rundown"],["opening","Video"],["jeda
 $("#nav").innerHTML=VIEWS.map(([id,l])=>`<a href="#${id}" data-v="${id}" class="${id==="juri"?"jr":""}">${l}</a>`).join("");
 let curV=null;
 function show(){
-  let id=location.hash.slice(1); if(!VIEWS.some(v=>v[0]===id)) id="beranda"; if(id!==curV) hush(); curV=id;
+  let id=location.hash.slice(1); if(!VIEWS.some(v=>v[0]===id)) id="beranda"; if(id!==curV) stopAll(id==="opening"); curV=id;
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===id));
   const a=document.querySelector(`nav a[data-v="${id}"]`); a&&a.scrollIntoView({block:"nearest",inline:"center"});
@@ -620,7 +643,10 @@ $("#vidForm").onsubmit=async e=>{ e.preventDefault(); const p=$("#vidPin").value
   catch(er){ $("#vidMsg").textContent=/PIN/.test(er.message)?"PIN salah. Coba lagi.":"Gagal membuka video: "+er.message; } };
 setInterval(vidNav,1500);
 // Mode presentasi: proyektor yang "Ikuti juri" menyembunyikan menu & tombol. Gerakkan mouse ke atas layar untuk memunculkan menu.
-let peekH=null; function presSync(){ document.body.classList.toggle("pres",AU.fol&&isProj()&&curV!=="juri"&&curV!=="cek"); }
+let peekH=null; function presSync(){ document.body.classList.toggle("pres",AU.fol&&isProj()&&curV!=="juri"&&curV!=="cek"); fitPres(); }
+function fitPres(){ document.querySelectorAll(".view").forEach(v=>{ if(!v.classList.contains("on")&&v.style.zoom) v.style.zoom=""; }); const v=document.querySelector(".view.on"); if(!v) return;
+  if(!document.body.classList.contains("pres")||curV==="opening"){ if(v.style.zoom) v.style.zoom=""; return; }
+  const old=v.style.zoom; v.style.zoom=""; const top=v.getBoundingClientRect().top+scrollY, h=v.scrollHeight, avail=innerHeight-top-10; const z=Math.max(.6,Math.min(1,avail/h)); const nz=z<.99?z.toFixed(2):""; v.style.zoom=nz; if(old!==nz&&!nz) {} }
 addEventListener("mousemove",e=>{ if(!document.body.classList.contains("pres")||e.clientY>80) return; document.body.classList.add("peek"); clearTimeout(peekH); peekH=setTimeout(()=>document.body.classList.remove("peek"),3000); });
 setInterval(presSync,700);
 // Cek proyektor
@@ -675,7 +701,7 @@ addEventListener("keydown",e=>{
 function fullscreen(){ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} }
 $("#fs").onclick=fullscreen;
 $("#folBtn").onclick=()=>{ AU.fol=!AU.fol; syncAU(); toast(AU.fol?"Layar ini otomatis mengikuti acara yang dipilih juri":"Ikuti juri mati"); if(AU.fol){ lastCur=undefined; follow(); } };
-$("#sndBtn").onclick=()=>{ AU.snd=!AU.snd; syncAU(); if(AU.snd){ ac(); SFX.score(); toast("Efek suara nyala"); } else toast("Efek suara mati"); };
+$("#sndBtn").onclick=()=>{ AU.snd=!AU.snd; syncAU(); if(AU.snd){ ac(); SFX.score(); toast("Efek suara nyala"); } else { cutSfx(); musOn=false; clearTimeout(musH); toast("Efek suara mati"); } };
 $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast("Narasi mati"); return; }
   preloadClips(); if(hasTTS) pickVoice(); toast("Narasi nyala");
   if(GBY[curV]) startScene(curV); if(curV==="kado"){ kadoPaused=false; $("#autoKado").textContent="⏸ Jeda animasi"; kadoAuto(true); } };
@@ -685,7 +711,11 @@ const AU={snd:false,nar:false,ctx:null};
 try{ AU.snd=localStorage.getItem("icare_snd")!=="0"; AU.nar=localStorage.getItem("icare_nar")==="1"; AU.fol=localStorage.getItem("icare_fol")==="1"; }catch(e){}
 function ac(){ if(!AU.ctx){ try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(AU.ctx.state==="suspended") AU.ctx.resume().catch(()=>{}); return AU.ctx; }
 function bell(f,t0=0,vol=.1,len=1.6){ if(!AU.snd) return; const c=ac(); if(!c) return; const t=c.currentTime+t0+.02;
-  [[1,1],[2.01,.32],[3.03,.1]].forEach(([m,v])=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+len/m); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+len+.05); }); }
+  [[1,1],[2.01,.32],[3.03,.1]].forEach(([m,v])=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+len/m); o.connect(g); g.connect(bus(c)); o.start(t); o.stop(t+len+.05); }); }
+function bus(c){ if(!AU.bus||AU.bus.context!==c){ AU.bus=c.createGain(); AU.bus.connect(c.destination); } return AU.bus; }
+function cutSfx(){ const b=AU.bus; if(!b) return; AU.bus=null; try{ const t=b.context.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value,t); b.gain.linearRampToValueAtTime(0,t+.08); setTimeout(()=>{ try{ b.disconnect(); }catch(e){} },150); }catch(e){} }
+window.__snd=()=>({bus:AU.bus,musOn,clip:!!(curA&&!curA.paused)});
+function stopAll(keepVid){ hush(); cutSfx(); musOn=false; clearTimeout(musH); if(!keepVid) vidStop(); }
 const SFX={ step:()=>bell(1318.5,0,.04,1.1), score:()=>{ bell(784,0,.09); bell(1174.7,.13,.09); }, tick:()=>bell(1568,0,.035,.3),
   end:()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2)), reveal:()=>[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>bell(f,i*.17,.1,2.6)) };
 let idVoice=null; const hasTTS="speechSynthesis" in window;
@@ -728,10 +758,11 @@ let auUnl=false;
 // ====== IKUTI JURI ======
 let lastCur;
 const curView = c => GBY[c]||c==="kado"||c==="juara" ? c : (RUNDOWN.some(r=>r.id===c) ? "jeda" : "rundown");
-let lastRp, lastNar, fInit=false, lastVn, vInit=false;
+let lastRp, lastNar, fInit=false, lastVn, vInit=false, lastSn, sInit=false;
 function follow(){ const r=state.remote||{}; const target=r.view||(state.reveal?"juara":null)||(state.current?curView(state.current):null); const key=[state.current,r.view||"",r.vt||"",state.reveal?1:0].join("|");
   if(!AU.fol){ lastCur=key; lastRp=r.replay; lastNar=r.nar; lastVn=r.vn; return; }
   if(!vInit){ vInit=true; lastVn=r.vn; } else if(r.vn&&r.vn!==lastVn){ lastVn=r.vn; if(r.vcmd==="intro"&&GBY[r.game]){ lastCur=key; runIntro(r.game,r.vid||"transisi"); } else if(r.vcmd==="play"){ introEnd(false); if(location.hash!=="#opening") location.hash="opening"; setTimeout(()=>vidPlay(r.vid||"opening"),120); } else { introEnd(false); vidStop(); if(location.hash==="#opening"&&!(state.current||state.reveal)) location.hash="rundown"; } }
+  if(!sInit){ sInit=true; lastSn=r.sn; } else if(r.sn&&r.sn!==lastSn){ lastSn=r.sn; if(curV!=="juri"){ if(!r.sc) window.scrollTo({top:0,behavior:"smooth"}); else window.scrollBy({top:r.sc*innerHeight*.7,behavior:"smooth"}); } }
   if(r.nar!==undefined&&r.nar!==lastNar){ lastNar=r.nar; if(!!r.nar!==AU.nar){ AU.nar=!!r.nar; syncAU(); if(!AU.nar) hush(); else { preloadClips(); if(hasTTS) pickVoice(); } } }
   if(introG){ const pv=(lastCur||"").split("|"); if((r.view&&r.view!==pv[1])||(state.reveal&&pv[3]!=="1")) introEnd(false); else { lastCur=key; return; } }
   if(key!==lastCur){ lastCur=key; if(target&&curV!=="juri"&&location.hash.slice(1)!==target){ location.hash=target; lastRp=r.replay; return; } }
@@ -790,7 +821,7 @@ function runSlot(final){ const el=$("#wordBig"); if(!el) return; slotOn=true; co
   let pool=words.filter(x=>x.cat===state.cat&&x.word!==final).map(x=>x.word); if(pool.length<3) pool=words.filter(x=>x.word!==final).map(x=>x.word); if(!pool.length) pool=["…"];
   el.classList.remove("empty","catv","landed"); let t=0, d=55, i=Math.floor(Math.random()*pool.length); const steps=[]; while(t<SLOT_MS-400){ steps.push(t); t+=d; d=Math.min(d*1.13,380); }
   steps.forEach((at,k)=>setTimeout(()=>{ el.textContent=pool[(i+k)%pool.length]; el.classList.remove("roll"); void el.offsetWidth; el.classList.add("roll"); if(isProj()) bell(2350,0,.018,.09); },at));
-  setTimeout(()=>{ slotOn=false; el.classList.remove("roll"); el.textContent=final; el.classList.add("landed"); if(isProj()){ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); } setTimeout(()=>{ if(state.word===final) sayCount(final); },450); render(); },SLOT_MS); }
+  setTimeout(()=>{ slotOn=false; el.classList.remove("roll"); el.textContent=final; el.classList.add("landed"); if(isProj()){ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); } setTimeout(()=>{ if(state.word===final&&curV==="telepathy") sayCount(final); },450); render(); },SLOT_MS); }
 const CNT=["Satu","Dua","Tiga","Empat","Lima"];
 const isProj=()=>AU.fol||matchMedia("(min-width:1024px)").matches;
 let cdPhone=false; try{ cdPhone=localStorage.getItem("icare_cdphone")==="1"; }catch(e){}
@@ -909,6 +940,11 @@ $("#transOn").onchange=e=>{ transOn=e.target.checked; try{ localStorage.setItem(
 $("#curSel").onchange=async e=>{ const id=e.target.value||null; const adult=id&&GBY[id]&&GBY[id].kind==="dewasa";
   if(GBY[id]&&transOn){ await act("set_remote",{p_patch:{vcmd:"intro",vid:adult?"transisi":"transisi_anak",game:id,vn:Date.now(),view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Proyektor: transisi lalu "+GBY[id].title); return; }
   act("set_state",{p_current:id,p_reveal:null},"Acara sekarang diperbarui"); if(state.remote&&state.remote.view) act("set_remote",{p_patch:{view:null,vt:Date.now()}},null); };
+const evShort=r=>r.t.replace(/^Game (Dewasa|Anak) \d+: /,"");
+$("#evGrid").innerHTML=RUNDOWN.map(r=>{ const k=/^Game Dewasa/.test(r.t)?"Dewasa":/^Game Anak/.test(r.t)?"Anak":""; return `<button data-ev="${r.id}" class="${k?"evg":""}"><small>${r.s}${k?" · "+k:""}</small>${esc(evShort(r))}</button>`; }).join("");
+$("#evGrid").onclick=e=>{ const b=e.target.closest("[data-ev]"); if(!b) return; const sel=$("#curSel"); if(state.current===b.dataset.ev) return; sel.value=b.dataset.ev; sel.dispatchEvent(new Event("change")); };
+const hdrSync=()=>{ const h=document.querySelector("header"); if(h) document.documentElement.style.setProperty("--hdrH",(h.offsetHeight+6)+"px"); }; hdrSync(); addEventListener("resize",hdrSync);
+let jAll=false; $("#jAll").onclick=()=>{ jAll=!jAll; renderJudge(); };
 $("#curAuto").onclick=()=>act("set_state",{p_current:null,p_reveal:null},"Mengikuti jam");
 $("#revOn").onclick=e=>{ if(!state.reveal&&!sure(e.currentTarget,"rev","Yakin buka pemenang? Tekan lagi")) return; act("set_state",{p_current:state.current,p_reveal:true},"Pemenang dibuka!"); location.hash="juara"; };
 $("#revOff").onclick=()=>act("set_state",{p_current:state.current,p_reveal:false},"Tirai ditutup");
@@ -960,15 +996,16 @@ $("#jGames").innerHTML=GAMES.map(g=>{
     ${g.place?`<div class="jrow"><button class="bg big" data-kid="${g.id}|10">Juara 1 (+10)</button><button class="big" data-kid="${g.id}|8">Juara 2 (+8)</button><button class="big" data-kid="${g.id}|6">Juara 3 (+6)</button></div>`
       :(g.id==="cup"?`<p class="muted" style="margin:10px 0 4px">Berapa gelas yang benar? (ketuk sekali per ronde)</p><div class="jrow">${[1,2,3,4,5,6].map(n=>`<button class="${n===6?"bg ":""}big" data-kid="${g.id}|${n}">${n}</button>`).join("")}</div><div class="jrow"><button data-kid="${g.id}|-1">Koreksi −1</button></div>`:`<div class="jrow"><button class="bg big" data-kid="${g.id}|1">+1 cup benar</button><button data-kid="${g.id}|-1">−1</button></div>`)}
     <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}<div class="muted" id="jgs-${g.id}"></div></div>`;
-}).join("")+`<div class="card"><h3>Daftar nama anak</h3><p class="muted" style="margin:0">Isi sebelum acara, satu nama per baris. Muncul sebagai tombol di game anak, jadi juri tinggal ketuk.</p>
-  <textarea id="kidsTa" rows="6" style="width:100%;margin-top:10px;font:500 17px Outfit;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff" placeholder="Kenzo&#10;Kayla&#10;..."></textarea>
-  <div class="jrow"><button class="bg" data-kids="1">Simpan daftar anak</button><span class="muted" id="kidsN"></span></div></div><div class="card"><h3>Tukar Kado</h3><p class="muted" style="margin:0">Tekan "Giliran berikutnya" setiap ada yang selesai melempar dadu.</p>
+}).join("")+`<div class="card" data-g="kado"><h3>Tukar Kado</h3><p class="muted" style="margin:0">Tekan "Giliran berikutnya" setiap ada yang selesai melempar dadu.</p>
   <div class="jrow"><input id="kTot" type="number" min="1" max="200" inputmode="numeric" aria-label="Jumlah peserta" style="max-width:110px"><button data-kset="1">Simpan jumlah peserta</button></div>
   <div class="jrow"><button data-kstep="-1">◀ Sebelumnya</button><button class="bg big" data-kstep="1">Giliran berikutnya ▶</button></div>
   <div class="jrow"><button data-kreset="1">Ulang giliran dari 0</button></div>
   <div id="kTurnJ" style="font:600 20px Outfit"></div><div class="timerbig sm" data-tm="kado"></div>${tctrl("kado")}</div><datalist id="kidlist"></datalist>`;
 $("#kTctrl").innerHTML=tctrl("kado");
-[...$("#jGames").children].filter(c=>c.classList.contains("card")).forEach((c,i)=>{ c.dataset.g=GAMES[i]?GAMES[i].id:"kado"; });
+$("#kidsBox").innerHTML=`<h3 style="margin-top:18px">Daftar nama anak</h3><p class="muted" style="margin:0">Isi sebelum acara, satu nama per baris. Muncul sebagai tombol di game anak, jadi juri tinggal ketuk.</p>
+  <textarea id="kidsTa" rows="6" style="width:100%;margin-top:10px;font:500 17px Outfit;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff" placeholder="Kenzo&#10;Kayla&#10;..."></textarea>
+  <div class="jrow"><button class="bg" data-kids="1">Simpan daftar anak</button><span class="muted" id="kidsN"></span></div>`;
+[...$("#jGames").children].filter(c=>c.classList.contains("card")).forEach((c,i)=>{ if(!c.dataset.g) c.dataset.g=GAMES[i].id; });
 let lastTap={k:"",t:0}, undoId=null, undoH=null;
 const conf={k:null,t:0,b:null};
 function sure(b,key,ask){ const now=Date.now(); if(conf.k===key&&now-conf.t<4000){ if(conf.b&&conf.b.dataset.ot){ conf.b.textContent=conf.b.dataset.ot; conf.b.classList.remove("warn"); } conf.k=null; return true; }
@@ -994,10 +1031,11 @@ async function scoreAdd(args,msg){ const item={args,msg,cid:newCid(),t:Date.now(
 let undoCid=null;
 $("#pendBtn").onclick=()=>flushQ();
 $("#undoBtn").onclick=()=>{ if(undoCid&&sq.some(x=>x.cid===undoCid)){ sq=sq.filter(x=>x.cid!==undoCid); undoCid=null; qSave(); $("#undo").classList.remove("on"); toast("Skor tertunda dibatalkan"); return; } if(undoId==null) return; const id=undoId; undoId=null; $("#undo").classList.remove("on"); act("void_score",{p_id:id},"Skor terakhir dibatalkan"); };
-$("#jGames").onclick=$("#remoteBox").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
+$("#jGames").onclick=$("#remoteBox").onclick=$("#jSet").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
   const key=b.dataset.add||b.dataset.kid||""; if(key&&lastTap.k===key&&Date.now()-lastTap.t<400){ toast("Tombol ditekan dua kali, diabaikan"); return; } lastTap={k:key,t:Date.now()};
   if(b.dataset.q){ act("set_q",{p_q:+b.dataset.q},"Soal "+b.dataset.q); return; }
   if(b.dataset.rv!==undefined){ act("set_remote",{p_patch:{view:b.dataset.rv||null,vt:Date.now()}},b.dataset.rv==="beranda"?"Proyektor: skor":b.dataset.rv==="penutup"?"Proyektor: penutup":b.dataset.rv==="cek"?"Proyektor: cek proyektor":b.dataset.rv==="rundown"?"Proyektor: rundown":"Proyektor: acara sekarang"); return; }
+  if(b.dataset.rscroll!==undefined){ act("set_remote",{p_patch:{sc:+b.dataset.rscroll,sn:Date.now()}},+b.dataset.rscroll===0?"Proyektor kembali ke atas":"Proyektor digulir"); return; }
   if(b.dataset.rvid){ const k=b.dataset.rvid; if(k==="stop") act("set_remote",{p_patch:{vcmd:"stop",vn:Date.now(),view:null,vt:Date.now()}},"Video dihentikan"); else act("set_remote",{p_patch:{vcmd:"play",vid:k,vn:Date.now(),view:"opening",vt:Date.now()}},"Proyektor: putar "+VIDS[k].t); return; }
   if(b.dataset.rreplay){ act("set_remote",{p_patch:{replay:Date.now()}},"Animasi aturan diputar ulang"); return; }
   if(b.dataset.rnar){ const on=!(state.remote&&state.remote.nar); act("set_remote",{p_patch:{nar:on,replay:Date.now()}},on?"Narasi proyektor nyala":"Narasi proyektor mati"); return; }
@@ -1090,7 +1128,7 @@ function renderClosing(){ const el=$("#clRec"); if(!el) return; const tS=teamTot
 const SILENT=[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,6]];
 let musOn=false, musH=null;
 function musicLoop(){ if(!musOn) return; const c=ac(); if(!c){ musH=setTimeout(musicLoop,1000); return; } const beat=.62; let t=0; SILENT.forEach(([m,d])=>{ const f=440*Math.pow(2,(m-69)/12); bell(f,t,.045,Math.min(3.2,d*beat*2.2)); if(d>=3) bell(f/2,t,.02,d*beat*1.8); t+=d*beat; }); musH=setTimeout(musicLoop,(t+2.5)*1000); }
-function music(on){ on=!!on&&AU.snd&&isProj(); if(on===musOn) return; musOn=on; clearTimeout(musH); if(on) musicLoop(); }
+function music(on){ on=!!on&&AU.snd&&isProj(); if(on===musOn) return; musOn=on; clearTimeout(musH); if(on) musicLoop(); else cutSfx(); }
 function renderKids(){ const list=state.kids||[]; const ta=$("#kidsTa"); if(ta&&!kidsDirty&&document.activeElement!==ta){ const v=list.join("\n"); if(ta.value!==v) ta.value=v; } const kn=$("#kidsN"); if(kn) kn.textContent=list.length?list.length+" anak":"Belum ada nama";
   document.querySelectorAll("[data-kch]").forEach(box=>{ const g=box.dataset.kch, cur=($("#kid-"+g)||{}).value||""; const pts=Object.fromEntries(kids(g).map(([n,p])=>[n.toLowerCase(),p]));
     const html=list.length?list.map(n=>`<button data-kpick="${g}" data-kn="${esc(n)}" class="${cur.toLowerCase()===n.toLowerCase()?"on":""}">${esc(n)}${pts[n.toLowerCase()]?`<span class="pts">${pts[n.toLowerCase()]}</span>`:""}</button>`).join(""):`<span class="muted" style="font-size:14px">Isi "Daftar nama anak" di bawah agar nama muncul di sini.</span>`;
@@ -1103,7 +1141,12 @@ function renderJudge(){
   renderWords();
   document.querySelectorAll("#qrow [data-q]").forEach(b=>b.classList.toggle("bg",+b.dataset.q===(state.q||1)));
   { const q=state.q||1, done=["suami","istri"].every(sd=>scores.some(r=>!r.voided&&r.game==="telepathy"&&r.side===sd&&r.kid==="Soal "+q)); document.querySelectorAll("#qrow [data-q]").forEach(b=>b.classList.toggle("next",done&&+b.dataset.q===q+1)); }
-  [...$("#jGames").children].forEach(c=>{ if(c.classList.contains("card")) c.classList.toggle("cur",!!state.current&&c.dataset.g===state.current); });
+  { const cur=state.current, cards=[...$("#jGames").children].filter(c=>c.classList.contains("card")), has=cards.some(c=>c.dataset.g===cur);
+    cards.forEach(c=>{ const on=!!cur&&c.dataset.g===cur; c.classList.toggle("cur",on); c.classList.toggle("hidden",!jAll&&!on); });
+    $("#jAll").textContent=jAll?"Sembunyikan game lain":(has?"Tampilkan game lain":"Tampilkan semua game");
+    $("#jGHint").textContent=has?"":"Belum ada game berjalan. Pilih acara di bawah, tombol skornya muncul di sini.";
+    document.querySelectorAll("#evGrid [data-ev]").forEach(b=>b.classList.toggle("on",b.dataset.ev===cur));
+    const r=RUNDOWN.find(x=>x.id===cur); $("#jbNow").textContent=r?evShort(r):(state.reveal?"Juara":"Belum dipilih"); $("#jbS").textContent=teamTotal("suami"); $("#jbI").textContent=teamTotal("istri"); }
   GAMES.forEach(g=>{ const el=$("#jgs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.textContent=`Skor game ini: Suami ${x.s} · Istri ${x.i}`;
       if(g.nq){ const per=(sd,q)=>{ const r=scores.filter(z=>!z.voided&&z.game===g.id&&z.side===sd&&z.kid==="Soal "+q); return r.length?r.reduce((a,z)=>a+z.points,0):"–"; }; el.innerHTML=esc(el.textContent)+`<div class="qsum">${Array.from({length:g.nq},(_,i)=>`<span class="${state.q===i+1||(!state.q&&i===0)?"on":""}">Soal ${i+1}<b>S ${per("suami",i+1)} · I ${per("istri",i+1)}</b></span>`).join("")}</div>`; } } else { const k=kids(g.id); el.textContent=k.length?"Skor: "+k.map(([n,p])=>`${n} ${p}`).join(", "):"Belum ada skor."; } });
   renderKids();
