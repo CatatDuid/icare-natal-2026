@@ -381,7 +381,7 @@ const RUNDOWN = [
   {id:"datang", s:"17.45", e:"18.15", t:"Peserta datang & Gingerbread House", d:"Anak-anak membuat gingerbread house.", p:"Aurel & Chintya"},
   {id:"voucher", s:"18.15", e:"18.30", t:"Kumpul kado, voucher & surat", d:"Tulis harapan di voucher dan surat tentang hal yang dibanggakan dari pasangan/anak.", p:"Henry & Daniel"},
   {id:"dinner", s:"18.30", e:"19.30", t:"Makan malam", d:"Doa makan dipimpin Kenley.", p:"Kenley"},
-  {id:"kata", s:"19.30", e:"19.45", t:"Game Dewasa 1: Game Kata", d:"Speed game estafet: suami huruf depan, istri huruf belakang.", p:"Henry", g:1},
+  {id:"kata", s:"19.30", e:"19.45", t:"Game Dewasa 1: Game Kata", d:"Speed game estafet: suami dan istri sebut huruf bersamaan.", p:"Henry", g:1},
   {id:"reindeer", s:"19.45", e:"20.00", t:"Game Anak 1: Reindeer's Cup", d:"Menyendok kapas memakai cup.", p:"Aurel", g:1},
   {id:"telepathy", s:"20.00", e:"20.15", t:"Game Dewasa 2: Telepathy Runningman", d:"Peragakan kata, hitung yang sama.", p:"Daniel", g:1},
   {id:"cup", s:"20.15", e:"20.30", t:"Game Anak 2: Cup Building", d:"Hafalkan susunan cup lalu susun ulang.", p:"Chintya", g:1},
@@ -400,10 +400,10 @@ const cupShape = (x,y,c,w=40,h=44) => `<path d="M${x-w/2} ${y-h} h${w} l-${w*.15
 const GAMES = [
   {id:"kata", kind:"dewasa", title:"Game Kata", time:"19.30–19.45", pic:"Henry", step:1, timer:120, fast:1.2,
    scoring:"Estafet berpasangan, waktu 2 menit. Yang paling cepat menyebut kata yang benar dapat 1 poin untuk timnya.",
-   steps:["Suami sebut huruf depan, istri sebut huruf belakang. Berbaris estafet, waktu 2 menit.","Contoh: suami N, istri L, langsung jawab: NATAL! Tercepat dapat 1 poin.","Pasangan pertama kembali ke belakang. Pasangan berikutnya langsung maju: A dan K, ANAK!","Terus bergantian dengan cepat sampai waktu habis."],
-   voice:[[["n","Suami sebut huruf depan, istri sebut huruf belakang. Waktunya dua menit!"]],
-          [["m","En!"],["f","El!"],["f","Natal!"],["n","Satu poin, Tim Istri!"]],
-          [["n","Ganti pasangan, maju!"],["m","A!"],["f","Ka!"],["m","Anak!"],["n","Satu poin, Tim Suami!"]],
+   steps:["Suami dan istri sebut huruf bersamaan: suami huruf depan, istri huruf belakang. Berbaris estafet, waktu 2 menit.","Contoh: bareng-bareng suami N, istri L, langsung jawab: NATAL! Tercepat dapat 1 poin.","Pasangan pertama kembali ke belakang. Pasangan berikutnya maju, serempak A dan K: ANAK!","Terus bergantian dengan cepat sampai waktu habis."],
+   voice:[[["n","Suami dan istri sebut hurufnya bersamaan! Suami huruf depan, istri huruf belakang. Waktunya dua menit!"]],
+          [["b","En! El!"],["f","Natal!"],["n","Satu poin, Tim Istri!"]],
+          [["n","Ganti pasangan, maju!"],["b","A! Ka!"],["m","Anak!"],["n","Satu poin, Tim Suami!"]],
           [["n","Terus bergantian, sampai waktu habis!"]]],
    svg:()=>{
      const num=(n)=>`<circle cy="40" r="13" fill="#e9c47a"/><text y="46" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="17" fill="#2b2119">${n}</text>`;
@@ -417,10 +417,10 @@ const GAMES = [
      return `${floor}${istri}${suami}
      <text x="218" y="385" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="22" fill="${S}">Tim Suami</text><text x="582" y="385" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="22" fill="${I}">Tim Istri</text>
      ${clock("02:00","x1 x2")}${clock("01:54","x3 rush")}${clock("01:12","x4 rush")}
-     <g class="k x1"><text x="318" y="150" text-anchor="end" font-family="Outfit" font-weight="700" font-size="24" fill="${S}">huruf DEPAN</text><text x="482" y="150" text-anchor="start" font-family="Outfit" font-weight="700" font-size="24" fill="${I}">huruf BELAKANG</text>
+     <g class="k x1"><text x="400" y="104" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="22" fill="${G}" letter-spacing="3">SEBUT BERSAMAAN</text><text x="318" y="150" text-anchor="end" font-family="Outfit" font-weight="700" font-size="24" fill="${S}">huruf DEPAN</text><text x="482" y="150" text-anchor="start" font-family="Outfit" font-weight="700" font-size="24" fill="${I}">huruf BELAKANG</text>
        <path d="M300 162 v26" stroke="${S}" stroke-width="3"/><path d="M500 162 v26" stroke="${I}" stroke-width="3"/></g>
-     <g class="k x2"><g class="q2">${tile(300,60,"N",true)}</g><g class="q2" style="animation-delay:.4s">${tile(500,60,"L",true)}</g>${streak("q2",.8)}${word("NATAL","q2",.8)}${plus("+1 Tim Istri",I,"q2",1.6)}</g>
-     <g class="k x3"><g class="q3" style="animation-delay:1.1s">${tile(300,60,"A",true)}</g><g class="q3" style="animation-delay:1.4s">${tile(500,60,"K",true)}</g>${streak("q3",1.8)}${word("ANAK","q3",1.8)}${plus("+1 Tim Suami",S,"q3",2.5)}</g>
+     <g class="k x2"><g class="q2">${tile(300,60,"N",true)}</g><g class="q2">${tile(500,60,"L",true)}</g>${streak("q2",.8)}${word("NATAL","q2",.8)}${plus("+1 Tim Istri",I,"q2",1.6)}</g>
+     <g class="k x3"><g class="q3" style="animation-delay:1.1s">${tile(300,60,"A",true)}</g><g class="q3" style="animation-delay:1.1s">${tile(500,60,"K",true)}</g>${streak("q3",1.8)}${word("ANAK","q3",1.8)}${plus("+1 Tim Suami",S,"q3",2.5)}</g>
      <g class="k x4"><rect x="230" y="110" width="340" height="56" rx="14" fill="${G}"/><text x="400" y="146" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="24" fill="#fffaf2">Terus bergantian, cepat!</text>
        <text x="400" y="200" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="20" fill="#2b2119">Tercepat & benar = +1 poin</text></g>`}},
   {id:"reindeer", kind:"anak", title:"Reindeer's Cup", time:"19.45–20.00", pic:"Aurel", place:true,
@@ -469,17 +469,17 @@ const GAMES = [
      ${ppl}
      <g class="k pop a4" transform="translate(400 372)"><rect x="-200" y="-26" width="400" height="50" rx="14" fill="${G}"/><text y="10" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="24" fill="#fffaf2">3 sama = 3 poin · 5 putaran</text></g>`}},
   {id:"cup", kind:"anak", title:"Cup Building", time:"20.15–20.30", pic:"Chintya", step:1, timer:20,
-   scoring:"1 poin untuk setiap gelas yang posisi dan warnanya benar (3 gelas). Bisa beberapa ronde, poin dijumlahkan per anak.",
-   steps:["Lihat dan hafalkan susunan 3 gelas warna-warni selama 20 detik.","Contoh susunan ditutup.","Susun ulang ketiga gelas persis seperti yang diingat.","Setiap gelas yang benar = 1 poin."],
-   svg:()=>{ const cols=["#7a2e32","#2f4a3a","#d9a441"]; const pos=[[-28,0],[28,0],[0,-52]];
-     const stack=(ox,oy,cls,wrong)=>pos.map(([x,y],i)=>`<g class="k ${cls}"><g class="${cls.includes('a3')?'cupin':''}" style="animation-delay:${i*.3}s">${cupShape(ox+x,oy+y,(wrong&&i==2)?cols[1]:cols[i],50,50)}</g></g>`).join("");
-     const mark=(x,y,ok)=>`<g class="k pop a4" transform="translate(${x} ${y})"><circle r="15" fill="${ok?S:I}"/><text y="6" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="18" fill="#fff">${ok?"✓":"✕"}</text></g>`;
+   scoring:"1 poin untuk setiap gelas yang posisi dan warnanya benar (6 gelas). Bisa beberapa ronde, poin dijumlahkan per anak.",
+   steps:["Lihat dan hafalkan susunan 6 gelas warna-warni selama 20 detik.","Contoh susunan ditutup.","Susun ulang keenam gelas persis seperti yang diingat.","Setiap gelas yang benar = 1 poin."],
+   svg:()=>{ const cols=["#7a2e32","#2f4a3a","#d9a441","#4f7fa8","#c0613a","#8a5aa0"]; const pos=[[-56,0],[0,0],[56,0],[-28,-52],[28,-52],[0,-104]];
+     const stack=(ox,oy,cls,wrong)=>pos.map(([x,y],i)=>`<g class="k ${cls}"><g class="${cls.includes('a3')?'cupin':''}" style="animation-delay:${i*.3}s">${cupShape(ox+x,oy+y,(wrong&&i==5)?cols[1]:cols[i],50,50)}</g></g>`).join("");
+     const mark=(x,y,ok)=>`<g class="k pop a4" transform="translate(${x} ${y})"><circle r="13" fill="${ok?S:I}" stroke="#fffaf2" stroke-width="2"/><text y="6" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="16" fill="#fff">${ok?"✓":"✕"}</text></g>`;
      return `${floor}<g class="k a1">${stack(220,330,"a1",false)}</g>
-     <g class="k a2"><rect x="140" y="190" width="160" height="150" rx="18" fill="${I}"/><text x="220" y="272" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="28" fill="#fffaf2">Ditutup</text></g>
+     <g class="k a2"><rect x="125" y="160" width="190" height="185" rx="18" fill="${I}"/><text x="220" y="262" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="28" fill="#fffaf2">Ditutup</text></g>
      <text class="k a1" x="220" y="120" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="36" fill="${G}">20 detik</text>
      <g>${stack(560,330,"a3",true)}</g>${person(700,250,KID,.8,'class="k a3"')}
-     ${pos.map(([x,y],i)=>mark(560+x,330+y-64,i!==2)).join("")}
-     <g class="k pop a4" transform="translate(560 120)"><rect x="-130" y="-28" width="260" height="54" rx="14" fill="${G}"/><text y="10" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">2 benar = 2 poin</text></g>`}},
+     ${pos.map(([x,y],i)=>mark(560+x,330+y-24,i!==5)).join("")}
+     <g class="k pop a4" transform="translate(560 120)"><rect x="-130" y="-28" width="260" height="54" rx="14" fill="${G}"/><text y="10" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="26" fill="#fffaf2">5 benar = 5 poin</text></g>`}},
   {id:"cupplate", kind:"dewasa", title:"Cup & Plate Building", time:"20.30–20.45", pic:"Aurel & Chintya", step:2, timer:90,
    scoring:"Dua tim main bersamaan, estafet. Menara roboh = ulang dari nol. Saat waktu 1,5 menit habis, gelas yang masih berdiri dihitung: 2 poin per gelas.",
    steps:["Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu setengah menit.","Maju satu per satu, taruh satu gelas lalu satu piring di atasnya, lalu kembali ke barisan.","Menara roboh? Ulang dari awal, hitungan kembali nol.","Waktu habis! Gelas yang masih berdiri dihitung, dua poin per gelas. Menara tertinggi menang."],
@@ -695,7 +695,7 @@ function pickVoice(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^id/i
 if(hasTTS){ pickVoice(); try{ speechSynthesis.addEventListener("voiceschanged",pickVoice); }catch(e){} }
 // Rekaman ElevenLabs (game dewasa + hitungan); fallback ke suara browser kalau gagal
 const AUD_BASE="https://fxrnyrhpycvhsjhibsvz.supabase.co/storage/v1/object/public/audio/";
-const CLIP={"Suami sebut huruf depan, istri sebut huruf belakang. Waktunya dua menit!":"kata1","En!":"kata2a","El!":"kata2b","Natal!":"kata2c","Satu poin, Tim Istri!":"kata2d","Ganti pasangan, maju!":"kata3a","A!":"kata3b","Ka!":"kata3c","Anak!":"kata3d","Satu poin, Tim Suami!":"kata3e","Terus bergantian, sampai waktu habis!":"kata4",
+const CLIP={"Suami dan istri sebut hurufnya bersamaan! Suami huruf depan, istri huruf belakang. Waktunya dua menit!":"kata1b","En! El!":"kata2x","A! Ka!":"kata3x","Suami sebut huruf depan, istri sebut huruf belakang. Waktunya dua menit!":"kata1","En!":"kata2a","El!":"kata2b","Natal!":"kata2c","Satu poin, Tim Istri!":"kata2d","Ganti pasangan, maju!":"kata3a","A!":"kata3b","Ka!":"kata3c","Anak!":"kata3d","Satu poin, Tim Suami!":"kata3e","Terus bergantian, sampai waktu habis!":"kata4",
  "Tim berdiskusi, lalu memilih satu kategori di papan. Misalnya, Hewan!":"tele1","Juri menekan acak. Mesin slot memilih katanya...":"tele2a","Gajah!":"tele2b","Satu. Dua. Tiga. Peragakan!":"tele3","Hitung yang gayanya sama. Tiga orang sama, tiga poin! Lima putaran per tim.":"tele4",
  "Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu setengah menit.":"cp1","Maju satu per satu, taruh satu gelas lalu satu piring di atasnya, lalu kembali ke barisan.":"cp2","Menara roboh? Ulang dari awal, hitungan kembali nol.":"cp3","Waktu habis! Gelas yang masih berdiri dihitung, dua poin per gelas. Menara tertinggi menang.":"cp4",
  "Satu":"cnt1","Dua":"cnt2","Tiga":"cnt3","Peragakan!":"cnt4"};
@@ -958,7 +958,7 @@ $("#jGames").innerHTML=GAMES.map(g=>{
     <div class="jrow"><input list="kidlist" id="kid-${g.id}" placeholder="Atau ketik nama lain" aria-label="Nama anak"></div>
     <p style="margin:4px 0 0;font-weight:700">2. Beri poin</p>
     ${g.place?`<div class="jrow"><button class="bg big" data-kid="${g.id}|10">Juara 1 (+10)</button><button class="big" data-kid="${g.id}|8">Juara 2 (+8)</button><button class="big" data-kid="${g.id}|6">Juara 3 (+6)</button></div>`
-      :`<div class="jrow"><button class="bg big" data-kid="${g.id}|1">+1 cup benar</button><button data-kid="${g.id}|-1">−1</button></div>`}
+      :(g.id==="cup"?`<p class="muted" style="margin:10px 0 4px">Berapa gelas yang benar? (ketuk sekali per ronde)</p><div class="jrow">${[1,2,3,4,5,6].map(n=>`<button class="${n===6?"bg ":""}big" data-kid="${g.id}|${n}">${n}</button>`).join("")}</div><div class="jrow"><button data-kid="${g.id}|-1">Koreksi −1</button></div>`:`<div class="jrow"><button class="bg big" data-kid="${g.id}|1">+1 cup benar</button><button data-kid="${g.id}|-1">−1</button></div>`)}
     <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}<div class="muted" id="jgs-${g.id}"></div></div>`;
 }).join("")+`<div class="card"><h3>Daftar nama anak</h3><p class="muted" style="margin:0">Isi sebelum acara, satu nama per baris. Muncul sebagai tombol di game anak, jadi juri tinggal ketuk.</p>
   <textarea id="kidsTa" rows="6" style="width:100%;margin-top:10px;font:500 17px Outfit;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff" placeholder="Kenzo&#10;Kayla&#10;..."></textarea>
