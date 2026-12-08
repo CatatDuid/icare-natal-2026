@@ -591,7 +591,7 @@ const api = {
   }
 };
 async function refresh(){
-  try{ const d=await api.load(); const before=[teamTotal("suami"),teamTotal("istri")]; scores=d.scores; state=d.state; words=d.words||[]; render(before); loaded=true; setLive(true); }
+  try{ const d=await api.load(); const before=[teamTotal("suami"),teamTotal("istri")]; scores=d.scores; state=d.state; words=d.words||[]; render(before); const first=!loaded; loaded=true; if(first) follow(); setLive(true); }
   catch(e){ setLive(false); console.warn("refresh gagal",e); }
 }
 let liveOk=false, liveT=0;
@@ -644,9 +644,11 @@ $("#vidForm").onsubmit=async e=>{ e.preventDefault(); const p=$("#vidPin").value
   catch(er){ $("#vidMsg").textContent=/PIN/.test(er.message)?"PIN salah. Coba lagi.":"Gagal membuka video: "+er.message; } };
 setInterval(vidNav,1500);
 // Mode presentasi: proyektor yang "Ikuti juri" menyembunyikan menu & tombol. Gerakkan mouse ke atas layar untuk memunculkan menu.
-let peekH=null; function presSync(){ document.body.classList.toggle("pres",AU.fol&&isProj()&&curV!=="juri"&&curV!=="cek"); fitPres(); }
+let wl=null, wlBusy=false; async function wake(){ if(!("wakeLock" in navigator)||wlBusy) return; const want=AU.fol&&isProj()&&document.visibilityState==="visible"; if(want&&!wl){ wlBusy=true; try{ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{ wl=null; }); }catch(e){} wlBusy=false; } else if(!want&&wl&&document.visibilityState==="visible"){ try{ wl.release(); }catch(e){} wl=null; } }
+document.addEventListener("visibilitychange",wake);
+let peekH=null; function presSync(){ document.body.classList.toggle("pres",AU.fol&&isProj()&&curV!=="juri"&&curV!=="cek"); fitPres(); wake(); }
 function fitPres(){ document.querySelectorAll(".view").forEach(v=>{ if(!v.classList.contains("on")&&v.style.zoom) v.style.zoom=""; }); const v=document.querySelector(".view.on"); if(!v) return;
-  if(!document.body.classList.contains("pres")||curV==="opening"){ if(v.style.zoom) v.style.zoom=""; return; }
+  if((!document.body.classList.contains("pres")&&!(curV==="cek"&&AU.fol&&isProj()))||curV==="opening"){ if(v.style.zoom) v.style.zoom=""; return; }
   const old=v.style.zoom; v.style.zoom=""; const top=v.getBoundingClientRect().top+scrollY, h=v.scrollHeight, avail=innerHeight-top-10; const z=Math.max(.6,Math.min(1,avail/h)); const nz=z<.99?z.toFixed(2):""; v.style.zoom=nz; if(old!==nz&&!nz) {} }
 addEventListener("mousemove",e=>{ if(!document.body.classList.contains("pres")||e.clientY>80) return; document.body.classList.add("peek"); clearTimeout(peekH); peekH=setTimeout(()=>document.body.classList.remove("peek"),3000); });
 setInterval(presSync,700);
@@ -656,6 +658,7 @@ function cekRender(){ if(curV!=="cek") return; const items=[
   ["net",mode==="demo"||(liveOk&&Date.now()-liveT<30000),"Internet tersambung",mode==="demo"?"Mode pratinjau (tanpa server).":liveOk?"Data skor tersambung ke server.":"Belum tersambung. Cek hotspot.",""],
   ["snd",AU.snd&&!!AU.ctx&&AU.ctx.state==="running"&&auUnl,"Suara siap","Klik Tes suara: harus terdengar lonceng dan \"Satu!\" dari speaker.",`<button data-ck="snd">Tes suara</button>`],
   ["vid",!!(vidUrls&&Date.now()<vidExp),"Video terbuka","PIN juri sudah dimasukkan di laptop ini.",(vidUrls&&Date.now()<vidExp)?"":`<input id="ckPin" type="password" inputmode="numeric" placeholder="PIN juri" aria-label="PIN juri"><button data-ck="vid" class="bg">Buka</button>`],
+  ["wl",!!wl||!("wakeLock" in navigator),"Layar tidak akan mati",!("wakeLock" in navigator)?"Browser ini tidak mendukung. Atur Windows: Power & sleep, Screen = Never.":wl?"Selama halaman ini terbuka, layar laptop tidak redup atau mati.":"Menyala otomatis saat Ikuti juri aktif.",""],
   ["fs",!!document.fullscreenElement,"Layar penuh","Tekan tombol ini sebagai langkah terakhir.",document.fullscreenElement?"":`<button data-ck="fs">Layar penuh</button>`]];
   const html=items.map(([k,ok,t,d,btn])=>`<div class="cki ${ok?"ok":"bad"}"><div class="dot">${ok?"✓":"!"}</div><div class="tx"><b>${t}</b><span>${d}</span></div>${btn}</div>`).join("");
   const L=$("#cekList"); if(L.dataset.h!==html&&!(document.activeElement&&document.activeElement.id==="ckPin")){ L.innerHTML=html; L.dataset.h=html; }
@@ -760,7 +763,7 @@ let auUnl=false;
 let lastCur;
 const curView = c => GBY[c]||c==="kado"||c==="juara" ? c : (RUNDOWN.some(r=>r.id===c) ? "jeda" : "rundown");
 let lastRp, lastNar, fInit=false, lastVn, vInit=false, lastSn, sInit=false, lastMute, mInit=false;
-function follow(){ const r=state.remote||{}; const target=r.view||(state.reveal?"juara":null)||(state.current?curView(state.current):null); const key=[state.current,r.view||"",r.vt||"",state.reveal?1:0].join("|");
+function follow(){ if(!loaded) return; const r=state.remote||{}; const target=r.view||(state.reveal?"juara":null)||(state.current?curView(state.current):null); const key=[state.current,r.view||"",r.vt||"",state.reveal?1:0].join("|");
   if(!AU.fol){ lastCur=key; lastRp=r.replay; lastNar=r.nar; lastVn=r.vn; return; }
   if(!vInit){ vInit=true; lastVn=r.vn; } else if(r.vn&&r.vn!==lastVn){ lastVn=r.vn; if(r.vcmd==="intro"&&GBY[r.game]){ lastCur=key; runIntro(r.game,r.vid||"transisi"); } else if(r.vcmd==="play"){ introEnd(false); if(location.hash!=="#opening") location.hash="opening"; setTimeout(()=>vidPlay(r.vid||"opening"),120); } else { introEnd(false); vidStop(); if(location.hash==="#opening"&&!(state.current||state.reveal)) location.hash="rundown"; } }
   if(!sInit){ sInit=true; lastSn=r.sn; } else if(r.sn&&r.sn!==lastSn){ lastSn=r.sn; if(curV!=="juri"){ if(!r.sc) window.scrollTo({top:0,behavior:"smooth"}); else window.scrollBy({top:r.sc*innerHeight*.7,behavior:"smooth"}); } }
