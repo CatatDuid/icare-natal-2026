@@ -1,0 +1,29 @@
+{
+  "name": "Christmas Icare the Chosen",
+  "short_name": "Icare Natal",
+  "description": "Skor, game, dan layar proyektor Christmas Icare the Chosen 2026",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf5ea",
+  "theme_color": "#22372b",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

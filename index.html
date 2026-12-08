@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas Icare the Chosen</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#22372b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -305,6 +306,7 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
     <p class="sub">Lakukan sekali di laptop proyektor sebelum acara. Semua harus hijau.</p>
     <div class="ceklist" id="cekList"></div>
     <div class="cekok hidden" id="cekOk">Siap tayang ✓</div>
+    <div class="jrow hidden" id="instRow" style="margin-top:14px"><button class="bg big" id="instBtn">Pasang sebagai aplikasi di laptop ini</button><span class="muted">Setelah dipasang, buka dari ikon "Icare Natal" di desktop, tanpa tampilan Chrome.</span></div>
   </section>
 
   <section class="view" id="v-penutup"><div class="closing" id="closing">
@@ -644,6 +646,9 @@ $("#vidForm").onsubmit=async e=>{ e.preventDefault(); const p=$("#vidPin").value
   catch(er){ $("#vidMsg").textContent=/PIN/.test(er.message)?"PIN salah. Coba lagi.":"Gagal membuka video: "+er.message; } };
 setInterval(vidNav,1500);
 // Mode presentasi: proyektor yang "Ikuti juri" menyembunyikan menu & tombol. Gerakkan mouse ke atas layar untuk memunculkan menu.
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+let instEv=null; addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); instEv=e; $("#instRow").classList.remove("hidden"); }); addEventListener("appinstalled",()=>{ instEv=null; $("#instRow").classList.add("hidden"); toast("Aplikasi terpasang. Buka dari ikon Icare Natal di desktop."); });
+$("#instBtn").onclick=async()=>{ if(!instEv) return; instEv.prompt(); try{ await instEv.userChoice; }catch(e){} instEv=null; $("#instRow").classList.add("hidden"); };
 let wl=null, wlBusy=false; async function wake(){ if(!("wakeLock" in navigator)||wlBusy) return; const want=AU.fol&&isProj()&&document.visibilityState==="visible"; if(want&&!wl){ wlBusy=true; try{ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{ wl=null; }); }catch(e){} wlBusy=false; } else if(!want&&wl&&document.visibilityState==="visible"){ try{ wl.release(); }catch(e){} wl=null; } }
 document.addEventListener("visibilitychange",wake);
 let peekH=null; function presSync(){ document.body.classList.toggle("pres",AU.fol&&isProj()&&curV!=="juri"&&curV!=="cek"); fitPres(); wake(); }
