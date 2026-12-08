@@ -65,16 +65,16 @@ main{position:relative;z-index:1;padding:clamp(16px,2.6vw,40px) max(3vw,14px) 64
 .ceklist{display:grid;gap:12px;max-width:860px}.cki{display:flex;align-items:center;gap:14px;background:#fffaf2;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.cki .dot{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 16px Outfit;color:#fff;background:#b9a68a}.cki.ok .dot{background:#2f6b45}.cki.bad .dot{background:#7a2e32}.cki .tx{flex:1}.cki .tx b{display:block;font:600 19px Outfit}.cki .tx span{font-size:15px;color:#7d6c58}.cki button,.cki input{min-height:44px}.cki input{max-width:130px;text-align:center;font-size:18px}
 .cekok{margin-top:18px;max-width:860px;text-align:center;font:600 34px 'Cormorant Garamond',serif;color:#2f6b45;background:#e6f0e3;border-radius:16px;padding:14px}
 body.pres header{position:fixed;left:0;right:0;transform:translateY(-102%);transition:transform .35s ease}body.pres.peek header{transform:none}body.pres #demoBanner,body.pres .view .ctrl:not(.tctrl),body.pres [data-replay],body.pres [data-pause]{display:none!important}body.pres main{padding-top:clamp(14px,2vw,28px)}
-body.pres main{padding-bottom:0}html:has(body.pres){overflow:hidden}body.pres .rd{grid-template-columns:1fr 1fr;gap:8px}body.pres .rd li{padding:10px 14px}
+body.pres main{padding-bottom:0}body.pres #v-opening .vidwrap{position:fixed;inset:0;z-index:60;border-radius:0;box-shadow:none}body.pres #v-opening .vidwrap video{width:100vw;height:100vh;max-height:none;aspect-ratio:auto}html:has(body.pres){overflow:hidden}body.pres .rd{grid-template-columns:1fr 1fr;gap:8px}body.pres .rd li{padding:10px 14px}
 body.pres .jeda{min-height:calc(100vh - 60px)}
-#tcard{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#3a2a1c 0%,#1a120c 70%);animation:fade .6s ease}#tcard.out{opacity:0;transition:opacity .7s}
+#tcard{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#3a2a1c 0%,#1a120c 70%);animation:fade .6s ease}#tcard.out{pointer-events:none;z-index:89}
 #tcard .tcin{text-align:center;color:#fffaf2;animation:tcpop 1s cubic-bezier(.2,.9,.3,1.2)}#tcard .tck{font:600 clamp(18px,2.2vw,34px) Outfit;letter-spacing:.3em;text-transform:uppercase;color:#e9c47a}#tcard .tct{font:600 clamp(56px,9vw,150px)/1.05 'Cormorant Garamond',serif;margin:.15em 0}#tcard .tcl{width:min(420px,40vw);height:2px;margin:0 auto;background:linear-gradient(90deg,transparent,#e9c47a,transparent)}#tcard .tcs{font:500 clamp(18px,2vw,30px) Outfit;margin-top:.8em;color:#f3dfb8}
 @keyframes tcpop{from{transform:scale(.85);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
 .pendbar{position:sticky;top:8px;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#7a2e32;color:#fffaf2;border-radius:14px;padding:10px 14px;margin:0 0 12px;font:600 16px Outfit}.pendbar button{background:#fffaf2;color:#7a2e32;border:0;border-radius:10px;padding:8px 12px;font:600 15px Outfit;min-height:40px}
 .vidlock{max-width:520px;margin:40px auto;text-align:center;background:#fffaf2;border:1px solid var(--line);border-radius:20px;padding:24px}.vidlock h2{margin:0 0 6px}.vidlock input{flex:1;min-height:48px;font-size:20px;text-align:center}
 nav a.vhide{display:none}
 .vidplay{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:2px solid rgba(233,196,122,.8);background:rgba(20,14,10,.55);color:#e9c47a;font-size:42px;cursor:pointer}.vidplay.hide{display:none}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes fadeo{from{opacity:0}to{opacity:1}}@keyframes vfade{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:none}}body.pres .view.on{animation:vfade .4s ease}.view.leaving{display:block!important;position:absolute;z-index:0;pointer-events:none;animation:vout .4s ease forwards}@keyframes vout{to{opacity:0}}body.pres #v-opening.view.on{animation:fadeo .5s ease}
 h1,h2,h3{line-height:1.05;margin:0 0 .3em;text-wrap:balance}
 h1{font:600 clamp(34px,4.6vw,72px)/1.02 'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em}
 h2{font:600 clamp(26px,3vw,46px) 'Cormorant Garamond',Georgia,serif}
@@ -622,7 +622,10 @@ $("#nav").innerHTML=VIEWS.map(([id,l])=>`<a href="#${id}" data-v="${id}" class="
 let curV=null;
 function show(){
   let id=location.hash.slice(1); if(!VIEWS.some(v=>v[0]===id)) id="beranda"; if(id!==curV) stopAll(id==="opening"); curV=id;
+  { const old=document.querySelector(".view.on"); if(old&&old.id!=="v-"+id&&document.body.classList.contains("pres")){ document.querySelectorAll(".view.leaving").forEach(x=>{ x.classList.remove("leaving"); x.removeAttribute("style"); });
+      const z=old.style.zoom, zf=+z||1, r=old.getBoundingClientRect(), mr=old.offsetParent?old.offsetParent.getBoundingClientRect():{top:0,left:0,right:innerWidth}; old.style.cssText=`top:${(r.top-mr.top)/zf}px;left:${(r.left-mr.left)/zf}px;width:${r.width/zf}px;${z?"zoom:"+z:""}`; old.classList.add("leaving"); setTimeout(()=>{ old.classList.remove("leaving"); old.style.cssText=z?"zoom:"+z:""; },420); } }
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));
+  try{ fitPres(); }catch(e){}
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===id));
   const a=document.querySelector(`nav a[data-v="${id}"]`); a&&a.scrollIntoView({block:"nearest",inline:"center"});
   GAMES.forEach(g=>g.id===id?startScene(g.id):stopScene(g.id));
@@ -652,9 +655,9 @@ $("#instBtn").onclick=async()=>{ if(!instEv) return; instEv.prompt(); try{ await
 let wl=null, wlBusy=false; async function wake(){ if(!("wakeLock" in navigator)||wlBusy) return; const want=AU.fol&&isProj()&&document.visibilityState==="visible"; if(want&&!wl){ wlBusy=true; try{ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{ wl=null; }); }catch(e){} wlBusy=false; } else if(!want&&wl&&document.visibilityState==="visible"){ try{ wl.release(); }catch(e){} wl=null; } }
 document.addEventListener("visibilitychange",wake);
 let peekH=null; function presSync(){ document.body.classList.toggle("pres",AU.fol&&isProj()&&curV!=="juri"&&curV!=="cek"); fitPres(); wake(); }
-function fitPres(){ document.querySelectorAll(".view").forEach(v=>{ if(!v.classList.contains("on")&&v.style.zoom) v.style.zoom=""; }); const v=document.querySelector(".view.on"); if(!v) return;
+function fitPres(){ document.querySelectorAll(".view").forEach(v=>{ if(!v.classList.contains("on")&&!v.classList.contains("leaving")&&v.style.zoom) v.style.zoom=""; }); const v=document.querySelector(".view.on"); if(!v) return;
   if((!document.body.classList.contains("pres")&&!(curV==="cek"&&AU.fol&&isProj()))||curV==="opening"){ if(v.style.zoom) v.style.zoom=""; return; }
-  const old=v.style.zoom; v.style.zoom=""; const top=v.getBoundingClientRect().top+scrollY, h=v.scrollHeight, avail=innerHeight-top-10; const z=Math.max(.6,Math.min(1,avail/h)); const nz=z<.99?z.toFixed(2):""; v.style.zoom=nz; if(old!==nz&&!nz) {} }
+  const old=v.style.zoom; v.style.zoom=""; const top=v.getBoundingClientRect().top+scrollY, h=v.scrollHeight, avail=innerHeight-top-10; const z=Math.max(.6,Math.min(1,avail/h)); let nz=z<.99?z.toFixed(2):""; if(old&&nz&&Math.abs(+old-+nz)<.03&&+old<=z+.005) nz=old; v.style.zoom=nz; if(old!==nz&&!nz) {} }
 addEventListener("mousemove",e=>{ if(!document.body.classList.contains("pres")||e.clientY>80) return; document.body.classList.add("peek"); clearTimeout(peekH); peekH=setTimeout(()=>document.body.classList.remove("peek"),3000); });
 setInterval(presSync,700);
 // Cek proyektor
@@ -689,10 +692,10 @@ async function runIntro(g,vid="transisi"){ introEnd(false); introG=g; hush(); co
   const next=()=>{ if(introT===tok) titleCard(g,tok); };
   if(true){ vidPlay(vid); const on=()=>{ vidEl.removeEventListener("ended",on); next(); }; vidEl.addEventListener("ended",on); setTimeout(()=>{ if(introT===tok&&!vidEl.ended&&(vidEl.paused&&vidEl.currentTime===0)) next(); },4000); setTimeout(next,45000); }
   else next(); }
-function titleCard(g,tok){ if(introT!==tok||$("#tcard")) return; const rd=RUNDOWN.find(r=>r.id===g)||{}; const parts=(rd.t||GBY[g].title).split(": "); const d=document.createElement("div"); d.id="tcard";
+function titleCard(g,tok){ if(introT!==tok||$("#tcard:not(.out)")) return; const rd=RUNDOWN.find(r=>r.id===g)||{}; const parts=(rd.t||GBY[g].title).split(": "); const d=document.createElement("div"); d.id="tcard";
   d.innerHTML=`<div class="tcin"><div class="tck">${esc(parts.length>1?parts[0]:"Game")}</div><div class="tct">${esc(GBY[g].title)}</div><div class="tcl"></div><div class="tcs">Siap-siap!</div></div>`;
-  document.body.appendChild(d); if(AU.snd&&isProj()) SFX.reveal(); setTimeout(()=>{ if(introT!==tok) return; d.classList.add("out"); setTimeout(()=>{ introEnd(true); },700); },3800); }
-function introEnd(go){ const g=introG; introG=null; introT=null; const d=$("#tcard"); if(d) d.remove(); if(go&&g){ location.hash=g; } }
+  document.body.appendChild(d); if(AU.snd&&isProj()) SFX.reveal(); setTimeout(()=>{ if(introT!==tok) return; introEnd(true); },4200); }
+function introEnd(go){ const g=introG; introG=null; introT=null; const d=$("#tcard:not(.out)"); if(go&&g){ vidStop(); location.hash=g; } if(d){ d.classList.add("out"); d.style.transition=go?"opacity .9s ease":"opacity .3s ease"; requestAnimationFrame(()=>{ d.style.opacity="0"; }); setTimeout(()=>d.remove(),go?950:350); } }
 vidEl.addEventListener("play",()=>$("#vidBig").classList.add("hide")); vidEl.addEventListener("pause",()=>$("#vidBig").classList.remove("hide"));
 vidEl.addEventListener("ended",()=>$("#vidBig").classList.remove("hide"));
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-vplay],[data-vstop]"); if(!b||curV==="juri") return; if(b.dataset.vstop) vidStop(); else vidPlay(b.dataset.vplay); });
