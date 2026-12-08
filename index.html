@@ -714,7 +714,7 @@ function ac(){ if(!AU.ctx){ try{ AU.ctx=new (window.AudioContext||window.webkitA
 function bell(f,t0=0,vol=.1,len=1.6){ if(!AU.snd) return; const c=ac(); if(!c) return; const t=c.currentTime+t0+.02;
   [[1,1],[2.01,.32],[3.03,.1]].forEach(([m,v])=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+len/m); o.connect(g); g.connect(bus(c)); o.start(t); o.stop(t+len+.05); }); }
 function bus(c){ if(!AU.bus||AU.bus.context!==c){ AU.bus=c.createGain(); AU.bus.connect(c.destination); } return AU.bus; }
-function cutSfx(){ const b=AU.bus; if(!b) return; AU.bus=null; try{ const t=b.context.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value,t); b.gain.linearRampToValueAtTime(0,t+.08); setTimeout(()=>{ try{ b.disconnect(); }catch(e){} },150); }catch(e){} }
+function cutSfx(){ const b=AU.bus; if(!b) return; AU.bus=null; if(b.context.state!=="running"){ try{ b.disconnect(); }catch(e){} return; } try{ const t=b.context.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value,t); b.gain.linearRampToValueAtTime(0,t+.08); setTimeout(()=>{ try{ b.disconnect(); }catch(e){} },150); }catch(e){} }
 window.__snd=()=>({bus:AU.bus,musOn,clip:!!(curA&&!curA.paused),quiet:!!(scn[curV]&&scn[curV].quiet),step:scn[curV]?scn[curV].n:null,tok:narTok});
 function stopAll(keepVid){ hush(); cutSfx(); musOn=false; clearTimeout(musH); if(!keepVid) vidStop(); }
 const SFX={ step:()=>bell(1318.5,0,.04,1.1), score:()=>{ bell(784,0,.09); bell(1174.7,.13,.09); }, tick:()=>bell(1568,0,.035,.3),
@@ -1136,7 +1136,7 @@ function renderClosing(){ const el=$("#clRec"); if(!el) return; const tS=teamTot
 // Musik lembut penutup: melodi "Malam Kudus" (Stille Nacht, domain publik) dengan lonceng halus
 const SILENT=[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,6]];
 let musOn=false, musH=null;
-function musicLoop(){ if(!musOn) return; const c=ac(); if(!c){ musH=setTimeout(musicLoop,1000); return; } const beat=.62; let t=0; SILENT.forEach(([m,d])=>{ const f=440*Math.pow(2,(m-69)/12); bell(f,t,.045,Math.min(3.2,d*beat*2.2)); if(d>=3) bell(f/2,t,.02,d*beat*1.8); t+=d*beat; }); musH=setTimeout(musicLoop,(t+2.5)*1000); }
+function musicLoop(){ if(!musOn) return; const c=ac(); if(!c||c.state!=="running"||curV!=="penutup"){ musH=setTimeout(musicLoop,1000); return; } const beat=.62; let t=0; SILENT.forEach(([m,d])=>{ const f=440*Math.pow(2,(m-69)/12); bell(f,t,.045,Math.min(3.2,d*beat*2.2)); if(d>=3) bell(f/2,t,.02,d*beat*1.8); t+=d*beat; }); musH=setTimeout(musicLoop,(t+2.5)*1000); }
 function music(on){ on=!!on&&AU.snd&&isProj(); if(on===musOn) return; musOn=on; clearTimeout(musH); if(on) musicLoop(); else cutSfx(); }
 function renderKids(){ const list=state.kids||[]; const ta=$("#kidsTa"); if(ta&&!kidsDirty&&document.activeElement!==ta){ const v=list.join("\n"); if(ta.value!==v) ta.value=v; } const kn=$("#kidsN"); if(kn) kn.textContent=list.length?list.length+" anak":"Belum ada nama";
   document.querySelectorAll("[data-kch]").forEach(box=>{ const g=box.dataset.kch, cur=($("#kid-"+g)||{}).value||""; const pts=Object.fromEntries(kids(g).map(([n,p])=>[n.toLowerCase(),p]));
