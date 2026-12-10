@@ -68,7 +68,7 @@ body.pres header{position:fixed;left:0;right:0;transform:translateY(-102%);trans
 body.pres main{padding-bottom:0}body.pres #v-opening .vidwrap{position:fixed;inset:0;z-index:60;border-radius:0;box-shadow:none}body.pres #v-opening .vidwrap video{width:100vw;height:100vh;max-height:none;aspect-ratio:auto}html:has(body.pres){overflow:hidden}body.pres .rd{grid-template-columns:1fr 1fr;gap:8px}body.pres .rd li{padding:10px 14px}
 body.pres .jeda{min-height:calc(100vh - 60px)}
 #stage{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:radial-gradient(ellipse at center,#3a2a1c 0%,#1a120c 72%);color:#fffaf2;opacity:0;transition:opacity .45s ease}#stage.on{display:flex}#stage.vis{opacity:1}
-#stage .sgb{width:min(70vw,1100px)}#stage .sgb.sweep .qt{opacity:.5;transition:opacity .2s,transform .12s,box-shadow .12s}#stage .sgb .qt.hop{opacity:1;transform:scale(1.07);background:linear-gradient(#fff3d6,#f1d79a);box-shadow:0 0 0 4px rgba(233,196,122,.7),0 0 40px rgba(233,196,122,.55)}#stage .sgb.chosen .qt:not(.sel){opacity:.32;filter:grayscale(.4);transition:opacity .5s,filter .5s}#stage .sgb .qt.sel{transform:scale(1.06)}#stage .sgb .qt{font-size:clamp(18px,2vw,34px)}#stage .hidden{display:none!important}#stage .sgk{font:600 clamp(16px,1.8vw,28px) Outfit;letter-spacing:.3em;text-transform:uppercase;color:#e9c47a}
+#stage .sgb{width:min(70vw,1100px)}.qboard.sweep .qt{opacity:.5;transition:opacity .2s,transform .12s,box-shadow .12s}.qboard .qt.hop{opacity:1;transform:scale(1.07);background:linear-gradient(#fff3d6,#f1d79a);box-shadow:0 0 0 4px rgba(233,196,122,.7),0 0 40px rgba(233,196,122,.55)}.qboard.chosen .qt:not(.sel){opacity:.32;filter:grayscale(.4);transition:opacity .5s,filter .5s}#stage .sgb .qt.sel{transform:scale(1.06)}#stage .sgb .qt{font-size:clamp(18px,2vw,34px)}#stage .hidden{display:none!important}#stage .sgk{font:600 clamp(16px,1.8vw,28px) Outfit;letter-spacing:.3em;text-transform:uppercase;color:#e9c47a}
 #stage .sgrow{display:flex;align-items:center;justify-content:center;gap:4vw;width:100%}
 #stage .sgt{font:700 clamp(110px,17vw,300px)/1 Orbitron,Outfit,monospace;color:#e9c47a;text-shadow:0 0 40px rgba(233,196,122,.35);transition:color .3s}
 #stage .sgt.txt{font:600 clamp(70px,9vw,170px)/1 'Cormorant Garamond',serif}
@@ -783,13 +783,16 @@ let auUnl=false;
 const stg={mode:null,endKey:null,endAt:0,hideT:null,lastC:""};
 function stageSet(on){ const el=$("#stage"); if(on){ if(!el.classList.contains("on")){ el.classList.add("on"); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("vis"))); } clearTimeout(stg.hideT); stg.hideT=null; } else if(el.classList.contains("on")&&!stg.hideT){ el.classList.remove("vis"); stg.hideT=setTimeout(()=>{ el.classList.remove("on"); stg.hideT=null; },460); } }
 const setT=(q,t)=>{ const e=$(q); if(e&&e.textContent!==t) e.textContent=t; };
-function catRevStop(sb){ (stg.revT||[]).forEach(clearTimeout); stg.revT=[]; stg.revOn=0; if(sb){ sb.classList.remove("sweep"); [...sb.children].forEach(t=>t.classList.remove("hop")); } }
-function catReveal(sb,idx){ catRevStop(sb); const tiles=[...sb.children], n=tiles.length; if(idx<0||!n){ sb.classList.add("chosen"); return; }
-  const tgt=tiles[idx]; tgt.classList.remove("sel"); sb.classList.remove("chosen"); sb.classList.add("sweep"); stg.revOn=1; setT("#sgSub","Memilih kategori…");
-  const steps=[]; let k=Math.floor(Math.random()*n); const hops=Math.max(10,n+3); for(let i=0;i<hops-1;i++){ steps.push(k); k=(k+1+Math.floor(Math.random()*(n-1)))%n; if(i===hops-2&&steps[i]===idx) k=(idx+1)%n; } steps.push(idx);
-  let t=0; steps.forEach((ti,i)=>{ const last=i===steps.length-1; t+= i===0?0:(55+Math.pow(i/steps.length,2.4)*260); stg.revT.push(setTimeout(()=>{ tiles.forEach(x=>x.classList.remove("hop")); if(!sb.isConnected) return;
-    if(last){ sb.classList.remove("sweep"); tgt.classList.add("sel"); sb.classList.add("chosen"); stg.revOn=0; try{ SFX.step(); }catch(e){} setT("#sgSub","Kategori "+state.cat+" · menunggu acak kata…"); }
-    else { tiles[ti].classList.add("hop"); try{ SFX.tick(); }catch(e){} } },t)); }); }
+function catRevStop(sb){ if(!sb) return; (sb._rt||[]).forEach(clearTimeout); sb._rt=[]; sb._on=0; sb.classList.remove("sweep"); [...sb.children].forEach(t=>t.classList.remove("hop")); }
+function catReveal(sb,idx,sub){ catRevStop(sb); const tiles=[...sb.children], n=tiles.length; if(idx<0||!n){ sb.classList.add("chosen"); return; }
+  const tgt=tiles[idx]; tgt.classList.remove("sel"); sb.classList.remove("chosen"); sb.classList.add("sweep"); sb._on=1; if(sub) setT(sub,"Memilih kategori…");
+  const proj=isProj(); const steps=[]; let k=Math.floor(Math.random()*n); const hops=Math.max(10,n+3); for(let i=0;i<hops-1;i++){ steps.push(k); k=(k+1+Math.floor(Math.random()*(n-1)))%n; if(i===hops-2&&k===idx) k=(idx+1)%n; } steps.push(idx);
+  let t=0; steps.forEach((ti,i)=>{ const last=i===steps.length-1; t+= i===0?0:(55+Math.pow(i/steps.length,2.4)*260); sb._rt.push(setTimeout(()=>{ tiles.forEach(x=>x.classList.remove("hop"));
+    if(last){ sb.classList.remove("sweep"); tgt.classList.add("sel"); sb.classList.add("chosen"); sb._on=0; if(proj) try{ SFX.step(); }catch(e){} if(sub) setT(sub,"Kategori "+state.cat+" · menunggu acak kata…"); }
+    else { tiles[ti].classList.add("hop"); if(proj) try{ SFX.tick(); }catch(e){} } },t)); }); }
+// animate when cat changes; skip only right after page load (refresh mid-game)
+function catWatch(sb,cats,sub){ if(!state.cat){ sb._cat=null; catRevStop(sb); sb.classList.remove("chosen"); return; }
+  if(sb._cat!==state.cat){ sb._cat=state.cat; if(performance.now()<4000) { catRevStop(sb); sb.classList.add("chosen"); } else catReveal(sb,cats.indexOf(state.cat),sub); } }
 function stageSync(){ const g=curV, G=GX(g); const proj=isProj()&&document.body.classList.contains("pres"); if(!proj||!GBY[g]||introG){ stg.mode=null; stageSet(false); return; }
   const run=state.t_game===g&&!!state.t_end, l=tLeft(g), key=state.t_end||"";
   if(run&&l===0&&stg.endKey!==key){ stg.endKey=key; stg.endAt=Date.now(); }
@@ -799,11 +802,10 @@ function stageSync(){ const g=curV, G=GX(g); const proj=isProj()&&document.body.
   $("#sgS").style.visibility=$("#sgI").style.visibility=adult?"visible":"hidden"; if(sc){ setT("#sgSv",String(sc.s)); setT("#sgIv",String(sc.i)); }
   if(G.countdown){ // Telepati
     const w=state.word, bd=boardOn()&&!w&&!slotOn, sh=slotOn||!!w||bd; if(!sh){ stageSet(false); return; }
-    const sb=$("#sgB"); sb.classList.toggle("hidden",!bd); if(!bd&&stg.revOn){ catRevStop(sb); sb.dataset.h=""; sb.classList.add("chosen"); } $("#sgMid").classList.toggle("hidden",bd); $("#stage").classList.remove("warn");
+    const sb=$("#sgB"); sb.classList.toggle("hidden",!bd); if(!bd&&sb._on){ catRevStop(sb); sb.dataset.h=""; sb._cat=null; sb.classList.add("chosen"); } $("#sgMid").classList.toggle("hidden",bd); $("#stage").classList.remove("warn");
     if(bd){ stageSet(true); stg.mode="board"; setT("#sgK","Telepathy Runningman · Soal "+(state.q||1)+"/5"); const cats=[...new Set(words.map(x=>x.cat))]; const html=cats.map((c,i)=>`<div class="qt ${c===state.cat?"sel":""}"><b>${i+1}</b><span>${esc(c)}</span></div>`).join(""); if(sb.dataset.h!==html){ sb.innerHTML=html; sb.dataset.h=html; } sb.classList.toggle("many",cats.length>9);
-      if(!state.cat){ stg.revCat=null; catRevStop(sb); sb.classList.remove("chosen"); setT("#sgSub","Pilih kategori"); return; }
-      if(stg.revCat!==state.cat){ const first=stg.revCat===undefined&&!stg.revInit; stg.revCat=state.cat; if(first) sb.classList.add("chosen"); else catReveal(sb,cats.indexOf(state.cat)); }
-      stg.revInit=1; if(!stg.revOn) setT("#sgSub","Kategori "+state.cat+" · menunggu acak kata…"); return; }
+      catWatch(sb,cats,"#sgSub"); if(!state.cat){ setT("#sgSub","Pilih kategori"); return; }
+      if(!sb._on) setT("#sgSub","Kategori "+state.cat+" · menunggu acak kata…"); return; }
     stageSet(true); setT("#sgK",state.cat?"Kategori "+state.cat:"Telepathy Runningman"); setT("#sgT","");
     const big=$("#wordBig"), sw=$("#sgW"); const wt=slotOn&&big?big.textContent:(w||""); if(sw.textContent!==wt){ sw.textContent=wt; } sw.classList.toggle("roll",slotOn); if(!slotOn&&stg.mode!=="landed"){ stg.mode="landed"; sw.classList.remove("land"); void sw.offsetWidth; sw.classList.add("land"); } if(slotOn) stg.mode="slot";
     const c=slotOn?"":(run?(l>0?String(dur(g)+1-l):"Peragakan!"):"1 · 2 · 3"); const ce=$("#sgC"); if(ce.textContent!==c){ ce.textContent=c; ce.classList.toggle("go",c==="Peragakan!"); ce.classList.remove("pop"); void ce.offsetWidth; if(c&&c!=="1 · 2 · 3") ce.classList.add("pop"); }
@@ -973,7 +975,7 @@ function render(before=[0,0]){
   const kt0=state.k_turn||0, kn=state.k_total||20, ktxt = kt0===0 ? `Siap · ${kn} peserta` : (kt0>=kn ? `Semua sudah melempar (${kn}/${kn})` : `Giliran ${kt0} / ${kn}`);
   $("#kTurn").textContent=ktxt; const kj=$("#kTurnJ"); if(kj) kj.textContent=ktxt;
   const qb=$("#qBoard"); if(qb){ const bk=[state.board,state.cat,state.word].join("|"); if(bk!==ruleKey){ ruleKey=bk; ruleOv=false; } const cats=[...new Set(words.map(w=>w.cat))], used=state.cats_used||[], on=boardOn(); qb.classList.toggle("hidden",!on); qb.classList.toggle("many",cats.length>9); qb.nextElementSibling.classList.toggle("hidden",on);
-    const html=cats.map((c,i)=>`<div class="qt ${c===state.cat?"sel":""}"><b>${i+1}</b><span>${esc(c)}</span></div>`).join(""); if(qb.dataset.h!==html){ qb.innerHTML=html; qb.dataset.h=html; } }
+    const html=cats.map((c,i)=>`<div class="qt ${c===state.cat?"sel":""}"><b>${i+1}</b><span>${esc(c)}</span></div>`).join(""); if(qb.dataset.h!==html){ qb.innerHTML=html; qb.dataset.h=html; } if(on) catWatch(qb,cats,null); }
   const wbg=$("#wordBig"); if(wbg){ const w=state.word, c=state.cat; const tRun=state.t_game==="telepathy"&&!!state.t_end&&tLeft("telepathy")>0;
     if(wInit&&w&&w!==prevWord&&!tRun) runSlot(w); prevWord=w; wInit=true; if(!slotOn){ $("#wLbl").textContent=w?(c?"Kategori "+c+" · Kata":"Kata"):(c?"Kategori":"Kata"); wbg.textContent=w||c||"Menunggu kata dari juri…"; wbg.classList.toggle("empty",!w&&!c); wbg.classList.toggle("catv",!w&&!!c); } }
   follow();
