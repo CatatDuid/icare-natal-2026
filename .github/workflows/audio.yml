@@ -13,7 +13,7 @@ jobs:
       - name: Unduh rekaman dari Supabase
         run: |
           mkdir -p audio
-          for n in kata1 kata1b kata1c kata2a kata2b kata2c kata2d kata3a kata3b kata3c kata3d kata3e kata4 tele1 tele2a tele2b tele3 tele4 cp1 cp1b cp2 cp3 cp4 cnt1 cnt2 cnt3 cnt4; do
+          for n in kata1 kata1b kata1c kata1d kata2a kata2b kata2c kata2d kata3a kata3b kata3c kata3d kata3e kata4 tele1 tele2a tele2b tele3 tele4 cp1 cp1b cp2 cp3 cp4 cnt1 cnt2 cnt3 cnt4; do
             curl -fsSL -o "audio/$n.mp3" "https://fxrnyrhpycvhsjhibsvz.supabase.co/storage/v1/object/public/audio/$n.mp3"
           done
           ls -l audio

@@ -436,10 +436,10 @@ const tile = (x,y,c,hl) => `<g transform="translate(${x} ${y})"><rect x="-27" y=
 const cupShape = (x,y,c,w=40,h=44) => `<path d="M${x-w/2} ${y-h} h${w} l-${w*.15} ${h} h-${w*.7}z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`;
 
 const GAMES = [
-  {id:"kata", kind:"dewasa", title:"Game Kata", time:"19.30–19.45", pic:"Henry", step:1, timer:120, fast:1.2,
-   scoring:"Estafet berpasangan, waktu 2 menit. Yang paling cepat menyebut kata yang benar dapat 1 poin untuk timnya.",
-   steps:["Suami dan istri sebut 1 huruf bersamaan. Sebut 1 kata dengan huruf depan dan belakang menggunakan kedua huruf tersebut. Estafet, waktu 2 menit.","Contoh: bareng-bareng N dan L, langsung jawab: NATAL! (LILIN juga boleh.) Tercepat dapat 1 poin.","Pasangan pertama kembali ke belakang. Pasangan berikutnya maju, serempak A dan K: ANAK! (KITA juga boleh.)","Terus bergantian dengan cepat sampai waktu habis."],
-   voice:[[["n","Suami dan istri sebut satu huruf bersamaan! Lalu sebut satu kata, dengan huruf depan dan belakang menggunakan kedua huruf tersebut. Waktunya dua menit!"]],
+  {id:"kata", kind:"dewasa", title:"Game Kata", time:"19.30–19.45", pic:"Henry", step:1, timer:90, fast:1.2,
+   scoring:"Estafet berpasangan, waktu 1,5 menit. Yang paling cepat menyebut kata yang benar dapat 1 poin untuk timnya.",
+   steps:["Suami dan istri sebut 1 huruf bersamaan. Sebut 1 kata dengan huruf depan dan belakang menggunakan kedua huruf tersebut. Estafet, waktu 1,5 menit.","Contoh: bareng-bareng N dan L, langsung jawab: NATAL! (LILIN juga boleh.) Tercepat dapat 1 poin.","Pasangan pertama kembali ke belakang. Pasangan berikutnya maju, serempak A dan K: ANAK! (KITA juga boleh.)","Terus bergantian dengan cepat sampai waktu habis."],
+   voice:[[["n","Suami dan istri sebut satu huruf bersamaan! Lalu sebut satu kata, dengan huruf depan dan belakang menggunakan kedua huruf tersebut. Waktunya satu setengah menit!"]],
           [["b","En! El!"],["f","Natal!"],["n","Satu poin, Tim Istri!"]],
           [["n","Ganti pasangan, maju!"],["b","A! Ka!"],["m","Anak!"],["n","Satu poin, Tim Suami!"]],
           [["n","Terus bergantian, sampai waktu habis!"]]],
@@ -454,7 +454,7 @@ const GAMES = [
      const plus=(txt,c,q,d)=>`<g class="${q}" style="animation-delay:${d}s"><rect x="290" y="176" width="220" height="44" rx="12" fill="${c}"/><text x="400" y="205" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="22" fill="#fffaf2">${txt}</text></g>`;
      return `${floor}${istri}${suami}
      <text x="218" y="385" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="22" fill="${S}">Tim Suami</text><text x="582" y="385" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="22" fill="${I}">Tim Istri</text>
-     ${clock("02:00","x1 x2")}${clock("01:54","x3 rush")}${clock("01:12","x4 rush")}
+     ${clock("01:30","x1 x2")}${clock("01:24","x3 rush")}${clock("00:42","x4 rush")}
      <g class="k x1"><text x="400" y="104" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="22" fill="${G}" letter-spacing="3">SEBUT BERSAMAAN</text><text x="318" y="150" text-anchor="end" font-family="Outfit" font-weight="700" font-size="24" fill="${S}">huruf 1</text><text x="482" y="150" text-anchor="start" font-family="Outfit" font-weight="700" font-size="24" fill="${I}">huruf 2</text>
        <path d="M300 162 v26" stroke="${S}" stroke-width="3"/><path d="M500 162 v26" stroke="${I}" stroke-width="3"/></g>
      <g class="k x2"><g class="q2">${tile(300,60,"N",true)}</g><g class="q2">${tile(500,60,"L",true)}</g>${streak("q2",.8)}${word("NATAL","q2",.8)}${plus("+1 Tim Istri",I,"q2",1.6)}</g>
@@ -749,7 +749,7 @@ function pickVoice(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^id/i
 if(hasTTS){ pickVoice(); try{ speechSynthesis.addEventListener("voiceschanged",pickVoice); }catch(e){} }
 // Rekaman ElevenLabs (game dewasa + hitungan); fallback ke suara browser kalau gagal
 const AUD_BASE="https://fxrnyrhpycvhsjhibsvz.supabase.co/storage/v1/object/public/audio/";
-const CLIP={"Suami dan istri sebut satu huruf bersamaan! Lalu sebut satu kata, dengan huruf depan dan belakang menggunakan kedua huruf tersebut. Waktunya dua menit!":"kata1c","Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu menit.":"cp1b","Suami dan istri sebut hurufnya bersamaan! Suami huruf depan, istri huruf belakang. Waktunya dua menit!":"kata1b","En! El!":"kata2x","A! Ka!":"kata3x","Suami sebut huruf depan, istri sebut huruf belakang. Waktunya dua menit!":"kata1","En!":"kata2a","El!":"kata2b","Natal!":"kata2c","Satu poin, Tim Istri!":"kata2d","Ganti pasangan, maju!":"kata3a","A!":"kata3b","Ka!":"kata3c","Anak!":"kata3d","Satu poin, Tim Suami!":"kata3e","Terus bergantian, sampai waktu habis!":"kata4",
+const CLIP={"Suami dan istri sebut satu huruf bersamaan! Lalu sebut satu kata, dengan huruf depan dan belakang menggunakan kedua huruf tersebut. Waktunya satu setengah menit!":"kata1d","Suami dan istri sebut satu huruf bersamaan! Lalu sebut satu kata, dengan huruf depan dan belakang menggunakan kedua huruf tersebut. Waktunya dua menit!":"kata1c","Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu menit.":"cp1b","Suami dan istri sebut hurufnya bersamaan! Suami huruf depan, istri huruf belakang. Waktunya dua menit!":"kata1b","En! El!":"kata2x","A! Ka!":"kata3x","Suami sebut huruf depan, istri sebut huruf belakang. Waktunya dua menit!":"kata1","En!":"kata2a","El!":"kata2b","Natal!":"kata2c","Satu poin, Tim Istri!":"kata2d","Ganti pasangan, maju!":"kata3a","A!":"kata3b","Ka!":"kata3c","Anak!":"kata3d","Satu poin, Tim Suami!":"kata3e","Terus bergantian, sampai waktu habis!":"kata4",
  "Tim berdiskusi, lalu memilih satu kategori di papan. Misalnya, Hewan!":"tele1","Juri menekan acak. Mesin slot memilih katanya...":"tele2a","Gajah!":"tele2b","Satu. Dua. Tiga. Peragakan!":"tele3","Hitung yang gayanya sama. Tiga orang sama, tiga poin! Lima putaran per tim.":"tele4",
  "Dua tim main bersamaan. Anggota tiap tim berbaris ke belakang. Timer satu setengah menit.":"cp1","Maju satu per satu, taruh satu gelas lalu satu piring di atasnya, lalu kembali ke barisan.":"cp2","Menara roboh? Ulang dari awal, hitungan kembali nol.":"cp3","Waktu habis! Gelas yang masih berdiri dihitung, dua poin per gelas. Menara tertinggi menang.":"cp4",
  "Satu":"cnt1","Dua":"cnt2","Tiga":"cnt3","Peragakan!":"cnt4"};
