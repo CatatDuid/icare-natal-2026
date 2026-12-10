@@ -633,7 +633,8 @@ const VIEWS=[["beranda","Skor"],["rundown","Rundown"],["opening","Video"],["jeda
 $("#nav").innerHTML=VIEWS.map(([id,l])=>`<a href="#${id}" data-v="${id}" class="${id==="juri"?"jr":""}">${l}</a>`).join("");
 let curV=null;
 function show(){
-  let id=location.hash.slice(1); if(!VIEWS.some(v=>v[0]===id)) id="beranda"; if(id!==curV) stopAll(id==="opening"); curV=id;
+  let id=location.hash.slice(1); if(!VIEWS.some(v=>v[0]===id)) id="beranda"; const entered=id!==curV; if(entered) stopAll(id==="opening"); curV=id;
+  if(entered&&performance.now()>4000&&GBY[id]&&GBY[id].nq&&state.board&&!ruleOv){ ruleOv=true; try{ render(); }catch(e){} } // masuk Telepathy: tampilkan animasi aturan dulu, papan muncul lagi saat juri memilih kategori/kata
   { const old=document.querySelector(".view.on"); if(old&&old.id!=="v-"+id&&document.body.classList.contains("pres")){ document.querySelectorAll(".view.leaving").forEach(x=>{ x.classList.remove("leaving"); x.removeAttribute("style"); });
       const z=old.style.zoom, zf=+z||1, r=old.getBoundingClientRect(), mr=old.offsetParent?old.offsetParent.getBoundingClientRect():{top:0,left:0,right:innerWidth}; old.style.cssText=`top:${(r.top-mr.top)/zf}px;left:${(r.left-mr.left)/zf}px;width:${r.width/zf}px;${z?"zoom:"+z:""}`; old.classList.add("leaving"); setTimeout(()=>{ old.classList.remove("leaving"); old.style.cssText=z?"zoom:"+z:""; },420); } }
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));
