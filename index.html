@@ -605,7 +605,7 @@ const api = {
   }
 };
 async function refresh(){
-  try{ const d=await api.load(); const before=[teamTotal("suami"),teamTotal("istri")]; scores=d.scores; state=d.state; words=d.words||[]; render(before); const first=!loaded; loaded=true; if(first) follow(); setLive(true); }
+  try{ const d=await api.load(); const before=[teamTotal("suami"),teamTotal("istri")]; scores=d.scores; state=d.state; words=d.words||[]; render(before); const first=!loaded; loaded=true; if(first&&!isProj()&&state.board&&GBY[curV]&&GBY[curV].nq){ ruleOv=true; render(); } if(first) follow(); setLive(true); }
   catch(e){ setLive(false); console.warn("refresh gagal",e); }
 }
 let liveOk=false, liveT=0;
@@ -857,7 +857,7 @@ function setStep(id,n){ const g=GBY[id], s=$("#sc-"+id); let c="scene on"+n; for
 let ruleOv=false, ruleKey=null; const boardOn=()=>!!state.board&&!ruleOv;
 function showRules(id){ if(GBY[id]&&GBY[id].nq&&state.board&&!ruleOv){ ruleOv=true; render(); } }
 function startScene(id){ stopScene(id); scn[id]={n:0,paused:false,tok:0}; advance(id); const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="⏸ Jeda animasi"; }
-function advance(id){ const S=scn[id]; if(!S||S.paused) return; if(GBY[id].nq&&boardOn()){ hush(); const tk=++S.tok; S.h=setTimeout(()=>{ if(scn[id]===S&&S.tok===tk&&!S.paused&&curV===id) advance(id); },1500); return; } const n=S.n%GBY[id].steps.length+1; if(state.t_game===id&&state.t_end) S.quiet=true; setStep(id,n); if(!S.quiet) SFX.step(); const tok=++S.tok;
+function advance(id){ const S=scn[id]; if(!S||S.paused) return; if(GBY[id].nq&&boardOn()){ hush(); const tk=++S.tok; S.h=setTimeout(()=>{ if(scn[id]===S&&S.tok===tk&&!S.paused&&curV===id) advance(id); },1500); return; } const n=S.n%GBY[id].steps.length+1; if(state.t_game===id&&state.t_end&&tLeft(id)>0) S.quiet=true; setStep(id,n); if(!S.quiet) SFX.step(); const tok=++S.tok;
   const go=()=>{ if(scn[id]===S&&S.tok===tok&&!S.paused&&curV===id) advance(id); };
   const t0=Date.now(), MIN=GBY[id].fast?4300:4600, after=gap=>{ S.h=setTimeout(go,Math.max(gap,MIN-(Date.now()-t0))); };
   if(S.quiet){ S.h=setTimeout(go,GBY[id].fast?4000:4600); return; }
