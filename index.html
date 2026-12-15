@@ -177,6 +177,8 @@ h3{font:600 clamp(16px,1.4vw,20px) Outfit,sans-serif;color:var(--gold);margin-bo
 .qt{position:relative;min-height:clamp(78px,9vw,150px);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;background:linear-gradient(#fbf3e3,#f1e2c6);border:2px solid #e9c47a;color:#2b2119;transition:transform .5s,opacity .5s,background .5s;transform-style:preserve-3d}
 .qt b{position:absolute;top:8px;left:12px;font:700 clamp(13px,1.1vw,18px) Orbitron,Outfit;color:#b98222}
 .qt span{font:600 clamp(20px,2.3vw,40px)/1.05 "Cormorant Garamond",serif;overflow-wrap:anywhere;max-width:100%}
+body[data-team="suami"] [data-add*="|istri|"],body[data-team="suami"] .jrow:has(>[data-cp="istri"]),body[data-team="istri"] [data-add*="|suami|"],body[data-team="istri"] .jrow:has(>[data-cp="suami"]){display:none!important}
+.teamrow button.on{background:#2b2119;color:#e9c47a;border-color:#2b2119}
 button:disabled{opacity:.6;cursor:not-allowed;filter:grayscale(.3)}
 .qt.used{opacity:.38;filter:grayscale(.5)}.qt.used::after{content:"sudah dipilih";position:absolute;bottom:6px;font:500 clamp(11px,.9vw,14px) Outfit;color:#5b4a38}
 .qt.sel{opacity:1;filter:none;background:linear-gradient(#e9c47a,#d9a441);border-color:#fffaf2;box-shadow:0 0 0 4px rgba(233,196,122,.45),0 18px 30px -12px rgba(0,0,0,.5);animation:flip .8s ease both}.qt.sel::after{content:"dipilih";color:#2b2119;font-weight:700}
@@ -606,15 +608,19 @@ const api = {
     const {data,error}=await sb.rpc(fn,args); if(error) throw new Error(/pin/i.test(error.message)?"PIN salah":error.message); return data;
   }
 };
+let rtAt=0, rseq=0, rtFix=null; const rtLater=()=>{ clearTimeout(rtFix); rtFix=setTimeout(refresh,600); };
+// Realtime: pakai isi perubahan langsung (tanpa ambil ulang ke server) supaya proyektor lebih cepat bereaksi
+function rtState(n){ if(!loaded||!n||n.id!==1){ refresh(); return; } rtAt=Date.now(); const before=[teamTotal("suami"),teamTotal("istri")]; const m={...state}; Object.keys(n).forEach(k=>{ if(n[k]!==undefined) m[k]=n[k]; }); state=m; render(before); setLive(true); rtLater(); }
+function rtScore(p){ if(!loaded){ refresh(); return; } const n=p&&p.new; if(!n||n.id==null){ refresh(); return; } rtAt=Date.now(); const before=[teamTotal("suami"),teamTotal("istri")]; const i=scores.findIndex(r=>r.id===n.id); if(i>=0) scores[i]=n; else { scores.push(n); scores.sort((a,b)=>a.id-b.id); } render(before); setLive(true); rtLater(); }
 async function refresh(){
-  try{ const d=await api.load(); const before=[teamTotal("suami"),teamTotal("istri")]; scores=d.scores; state=d.state; words=d.words||[]; render(before); const first=!loaded; loaded=true; if(first&&!isProj()&&state.board&&GBY[curV]&&GBY[curV].nq){ ruleOv=true; render(); } if(first) follow(); setLive(true); }
+  try{ const t0=Date.now(), my=++rseq; const d=await api.load(); if(my!==rseq) return; const before=[teamTotal("suami"),teamTotal("istri")]; if(rtAt<=t0||!loaded){ scores=d.scores; state=d.state; } words=d.words||[]; render(before); const first=!loaded; loaded=true; if(first&&!isProj()&&state.board&&GBY[curV]&&GBY[curV].nq){ ruleOv=true; render(); } if(first) follow(); setLive(true); }
   catch(e){ setLive(false); console.warn("refresh gagal",e); }
 }
 let liveOk=false, liveT=0;
 function setLive(ok){ liveOk=!!ok; if(ok) liveT=Date.now(); const l=$("#live"); l.className="live "+(mode==="demo"?"demo":ok?"ok":""); l.title=mode==="demo"?"Mode pratinjau":ok?"Tersambung realtime":"Koneksi terputus, mencoba lagi…"; }
 if(sb){
-  sb.channel("icare").on("postgres_changes",{event:"*",schema:"public",table:"scores"},()=>refresh())
-    .on("postgres_changes",{event:"*",schema:"public",table:"app_state"},()=>refresh())
+  sb.channel("icare").on("postgres_changes",{event:"*",schema:"public",table:"scores"},p=>rtScore(p))
+    .on("postgres_changes",{event:"*",schema:"public",table:"app_state"},p=>rtState(p&&p.new))
     .on("postgres_changes",{event:"*",schema:"public",table:"words"},()=>refresh())
     .subscribe(s=>{ if(s==="SUBSCRIBED") refresh(); });
   setInterval(refresh,12000);
@@ -737,10 +743,11 @@ $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast(
 const AU={snd:false,nar:false,ctx:null};
 try{ AU.snd=localStorage.getItem("icare_snd")!=="0"; AU.nar=localStorage.getItem("icare_nar")==="1"; AU.fol=localStorage.getItem("icare_fol")==="1"; }catch(e){}
 function ac(){ if(!AU.ctx){ try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(AU.ctx.state==="suspended") AU.ctx.resume().catch(()=>{}); return AU.ctx; }
-function bell(f,t0=0,vol=.1,len=1.6){ if(!AU.snd) return; const c=ac(); if(!c) return; const t=c.currentTime+t0+.02;
+function bell(f,t0=0,vol=.1,len=1.6){ if(!AU.snd||!isProj()||curV==="juri") return; /* suara hanya dari laptop proyektor (Dan 15 Des) */ const c=ac(); if(!c) return; const t=c.currentTime+t0+.02;
   [[1,1],[2.01,.32],[3.03,.1]].forEach(([m,v])=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+len/m); o.connect(g); g.connect(bus(c)); o.start(t); o.stop(t+len+.05); }); }
 function bus(c){ if(!AU.bus||AU.bus.context!==c){ AU.bus=c.createGain(); AU.bus.connect(c.destination); } return AU.bus; }
 function cutSfx(){ const b=AU.bus; if(!b) return; AU.bus=null; if(b.context.state!=="running"){ try{ b.disconnect(); }catch(e){} return; } try{ const t=b.context.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value,t); b.gain.linearRampToValueAtTime(0,t+.08); setTimeout(()=>{ try{ b.disconnect(); }catch(e){} },150); }catch(e){} }
+window.__rt=(k,v)=>k==="s"?rtState(v):k==="c"?rtScore(v):JSON.parse(JSON.stringify({state,n:scores.length}));
 window.__snd=()=>({bus:AU.bus,musOn,clip:!!(curA&&!curA.paused),quiet:!!(scn[curV]&&scn[curV].quiet),step:scn[curV]?scn[curV].n:null,tok:narTok});
 function stopAll(keepVid){ hush(); cutSfx(); musOn=false; clearTimeout(musH); if(!keepVid) vidStop(); }
 const SFX={ step:()=>bell(1318.5,0,.04,1.1), score:()=>{ bell(784,0,.09); bell(1174.7,.13,.09); }, tick:()=>bell(1568,0,.035,.3),
@@ -770,7 +777,7 @@ function playClip(text,done,onFail){ const n=CLIP[text]; if(!n||AUBAD[n]) return
   const a=clipEl(n); curA=a; let fin=false; const end=(ok,bad=1)=>{ if(fin) return; fin=true; clipKill=null; clearTimeout(wd); if(curA===a) curA=null; if(ok) done&&done(); else { if(bad) AUBAD[n]=1; onFail&&onFail(); } };
   const wd=setTimeout(()=>end(a.currentTime>0),15000); clipKill=()=>{ fin=true; clearTimeout(wd); }; a.onended=()=>end(true); a.onerror=()=>{ if(AUD_LOCAL&&!a.__alt){ a.__alt=1; a.src=AUD_BASE+n+".mp3"; try{ const p2=a.play(); if(p2&&p2.catch) p2.catch(()=>end(false)); }catch(e){ end(false); } return; } end(false); };
   try{ a.currentTime=0; const pr=a.play(); if(pr&&pr.catch) pr.catch(er=>{ const na=er&&er.name==="NotAllowedError"; if(na) audioBlocked(); end(false,!na); }); }catch(e){ end(false); } return true; }
-function say(text,done,who,rk=1){ if(!AU.nar){ done&&done(); return; } if(playClip(text,done,()=>sayTTS(text,done,who,rk))) return; sayTTS(text,done,who,rk); }
+function say(text,done,who,rk=1){ if(!AU.nar||!isProj()){ done&&done(); return; } if(playClip(text,done,()=>sayTTS(text,done,who,rk))) return; sayTTS(text,done,who,rk); }
 function sayTTS(text,done,who,rk=1){ if(!AU.nar||!hasTTS){ done&&done(); return; } let fin=false; const f=()=>{ if(fin) return; fin=true; done&&done(); };
   try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.replace(/"/g,"")); u.lang="id-ID"; u.rate=.95;
     if(who==="m"){ u.voice=mVoice||idVoice; u.pitch=mVoice?1:.55; u.rate=1.05; } else if(who==="f"){ u.voice=fVoice||idVoice; u.pitch=fVoice&&fVoice!==idVoice?1.1:1.35; u.rate=1.05; } else if(idVoice) u.voice=idVoice;
@@ -890,8 +897,9 @@ function runSlot(final){ const el=$("#wordBig"); if(!el) return; slotOn=true; co
   steps.forEach((at,k)=>setTimeout(()=>{ el.textContent=pool[(i+k)%pool.length]; el.classList.remove("roll"); void el.offsetWidth; el.classList.add("roll"); if(isProj()) bell(2350,0,.018,.09); },at));
   setTimeout(()=>{ slotOn=false; el.classList.remove("roll"); el.textContent=final; el.classList.add("landed"); if(isProj()){ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); } setTimeout(()=>{ if(state.word===final&&curV==="telepathy") sayCount(final); },450); render(); },SLOT_MS); }
 const CNT=["Satu","Dua","Tiga","Empat","Lima"];
-const isProj=()=>AU.fol||matchMedia("(min-width:1024px)").matches;
-let cdPhone=false; try{ cdPhone=localStorage.getItem("icare_cdphone")==="1"; }catch(e){}
+function isProj(){ return AU.fol||matchMedia("(min-width:1024px)").matches; }
+function setTeam(t){ t=t==="suami"||t==="istri"?t:"all"; try{ localStorage.setItem("icare_team",t); }catch(e){} if(t==="all") delete document.body.dataset.team; else document.body.dataset.team=t; document.querySelectorAll("[data-opteam]").forEach(x=>x.classList.toggle("on",x.dataset.opteam===t)); }
+let cdPhone=false; // dimatikan: suara hanya dari laptop proyektor, supaya tidak dobel dengan 2 HP operator
 function sayCount(t){ if(!AU.snd||!(isProj()||cdPhone)) return; if(CLIP[t]&&playClip(t,null,()=>sayCountTTS(t))) return; sayCountTTS(t); }
 function sayCountTTS(t){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="id-ID"; u.rate=1.1; u.pitch=1.05; if(idVoice) u.voice=idVoice; speechSynthesis.speak(u); }catch(e){} }
 let qKey={}, kT=null; setInterval(()=>{ { const kt=state.k_turn||0; if(curV==="kado"&&kT!==null&&kt!==kT&&!kadoPaused){ kadoPaused=true; const ak=$("#autoKado"); if(ak) ak.textContent="▶ Putar animasi"; hush(); kadoAuto(false,true); } kT=kt; }
@@ -1017,7 +1025,7 @@ $("#transOn").onchange=e=>{ transOn=e.target.checked; try{ localStorage.setItem(
 $("#curSel").onchange=async e=>{ const id=e.target.value||null; const adult=id&&GBY[id]&&GBY[id].kind==="dewasa";
   if(GBY[id]&&transOn&&(!adult||id==="kata")){ // Dan 15 Des: video transisi dewasa hanya sebelum game pertama (Game Kata)
   await act("set_remote",{p_patch:{vcmd:"intro",vid:adult?"transisi":"transisi_anak",game:id,vn:Date.now(),view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Proyektor: transisi lalu "+GBY[id].title); return; }
-  await act("set_remote",{p_patch:{view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Acara sekarang diperbarui"); };
+  act("set_remote",{p_patch:{view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Acara sekarang diperbarui"); };
 const evShort=r=>r.t.replace(/^Game (Dewasa|Anak) \d+: /,"");
 $("#evGrid").innerHTML=RUNDOWN.map(r=>{ const k=/^Game Dewasa/.test(r.t)?"Dewasa":/^Game Anak/.test(r.t)?"Anak":""; return `<button data-ev="${r.id}" class="${k?"evg":""}"><small>${r.s}${k?" · "+k:""}</small>${esc(evShort(r))}</button>`; }).join("");
 let evOff=0; $("#evGrid").onclick=e=>{ const b=e.target.closest("[data-ev]"); if(!b) return; const sel=$("#curSel"); if(state.current===b.dataset.ev){ const n=Date.now(); if(!(evOff&&n-evOff<4000)){ evOff=n; toast("Tekan sekali lagi untuk membatalkan acara ini"); return; } evOff=0; act("set_remote",{p_patch:{view:null,vt:Date.now()}},null).then(()=>act("set_state",{p_current:null,p_reveal:null},"Acara dibatalkan, layar ikut jam")); return; } sel.value=b.dataset.ev; sel.dispatchEvent(new Event("change")); };
@@ -1041,7 +1049,6 @@ $("#jGames").innerHTML=GAMES.map(g=>{
       <div style="font:600 17px Outfit;margin-top:6px">Tampil sekarang: <span id="wNow"></span></div>
       <div class="jrow"><button data-bmenu="1" style="flex:1 1 100%">↩ Selesai peragakan, kembali ke papan kategori</button></div>
       <label class="cdph"><input type="checkbox" id="cdHold"> Tahan hitungan: saya tekan "Mulai hitung 1-2-3" sendiri</label>
-      <label class="cdph"><input type="checkbox" id="cdPhone"> Bunyikan hitungan juga di HP ini <small>(hanya kalau tidak ada laptop proyektor)</small></label>
       <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}</div>
     <div class="wsec"><div class="wh"><span class="wn">3</span><div>Beri poin<small>Berapa orang yang gayanya sama? Lalu pindah ke soal berikutnya.</small></div></div>
       <p style="margin:8px 0 0;font-weight:700">Tim Suami</p><div class="jrow">${ppl("suami")}</div>
@@ -1083,10 +1090,13 @@ $("#jGames").innerHTML=GAMES.map(g=>{
   <div class="jrow"><button data-kstep="-1">◀ Sebelumnya</button><button class="bg big" data-kstep="1">Giliran berikutnya ▶</button></div>
   <div class="jrow"><button data-kreset="1">Ulang giliran dari 0</button></div>
   <div id="kTurnJ" style="font:600 20px Outfit"></div></div><datalist id="kidlist"></datalist>`;
+try{ setTeam(localStorage.getItem("icare_team")); }catch(e){}
 $("#kidsBox").innerHTML=`<h3 style="margin-top:18px">Daftar nama anak</h3><p class="muted" style="margin:0">Isi sebelum acara, satu nama per baris. Untuk kelompok, tulis judulnya dengan tanda #, misalnya #Besar lalu nama-namanya, lalu #Kecil. Muncul sebagai tombol di game anak, jadi juri tinggal ketuk.</p>
   <textarea id="kidsTa" rows="6" style="width:100%;margin-top:10px;font:500 17px Outfit;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff" placeholder="Kenzo&#10;Kayla&#10;..."></textarea>
   <div class="jrow"><button class="bg" data-kids="1">Simpan daftar anak</button><span class="muted" id="kidsN"></span></div>`;
 [...$("#jGames").children].filter(c=>c.classList.contains("card")).forEach((c,i)=>{ if(!c.dataset.g) c.dataset.g=GAMES[i].id; });
+$("#jGames").insertAdjacentHTML("beforebegin",`<div class="card teamrow"><b>HP ini untuk</b><div class="jrow"><button data-opteam="all">Semua</button><button class="bs" data-opteam="suami">Tim Suami</button><button class="bi" data-opteam="istri">Tim Istri</button></div><p class="muted" style="margin:0;font-size:14px">Kalau 2 operator, pilih timnya masing-masing. Tombol poin tim lain disembunyikan supaya tidak dobel.</p></div>`);
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-opteam]"); if(!b) return; setTeam(b.dataset.opteam); toast(b.dataset.opteam==="all"?"HP ini: semua tim":"HP ini khusus "+(b.dataset.opteam==="suami"?"Tim Suami":"Tim Istri")); });
 let lastTap={k:"",t:0}, undoId=null, undoH=null;
 const conf={k:null,t:0,b:null};
 function sure(b,key,ask){ const now=Date.now(); if(conf.k===key&&now-conf.t<4000){ if(conf.b&&conf.b.dataset.ot){ conf.b.textContent=conf.b.dataset.ot; conf.b.classList.remove("warn"); } conf.k=null; return true; }
