@@ -417,7 +417,7 @@ const toast = t => { const e=$("#toast"); e.textContent=t; e.classList.add("on")
 
 // ====== DATA ACARA ======
 const RUNDOWN = [
-  {id:"datang", s:"17.45", e:"18.15", t:"Peserta datang & Gingerbread House", d:"Anak-anak membuat gingerbread house.", p:"Aurel & Chintya"},
+  {id:"datang", s:"17.45", e:"18.15", t:"Peserta datang", d:"Registrasi dan ramah tamah.", p:"Aurel & Chintya"},
   {id:"voucher", s:"18.15", e:"18.30", t:"Kumpul kado, voucher & surat", d:"Tulis harapan di voucher dan surat tentang hal yang dibanggakan dari pasangan/anak.", p:"Henry & Daniel"},
   {id:"dinner", s:"18.30", e:"19.30", t:"Makan malam", d:"Doa makan dipimpin Kenley.", p:"Kenley"},
   {id:"kata", s:"19.30", e:"19.45", t:"Game Dewasa 1: Game Kata", d:"Speed game estafet: pasangan sebut 2 huruf bersamaan, lalu cari 1 kata.", p:"Henry", g:1},
@@ -593,6 +593,7 @@ const api = {
       if(fn==="set_q") d.state.q=args.p_q;
       if(fn==="add_word"){ d.words=d.words||seedWords(); d.words.push({id:Date.now(),cat:args.p_cat.trim(),word:args.p_word.trim(),active:true}); }
       if(fn==="edit_word"){ (d.words||[]).forEach(w=>{ if(w.id===args.p_id){ if(args.p_cat) w.cat=args.p_cat.trim(); if(args.p_word) w.word=args.p_word.trim(); if(args.p_active!==null&&args.p_active!==undefined) w.active=args.p_active; } }); }
+      if(fn==="back_board"){ d.state.cat=null; d.state.word=null; d.state.board=true; }
       if(fn==="show_cat"){ d.state.word=null; d.state.cat=args.p_cat; if(args.p_cat==null) d.state.cats_used=[]; else { d.state.board=true; const u=d.state.cats_used||[]; if(!u.includes(args.p_cat)) u.push(args.p_cat); d.state.cats_used=u; } }
       if(fn==="set_remote"){ d.state.remote=args.p_patch?Object.assign({},d.state.remote||{},args.p_patch):{}; }
       if(fn==="set_board"){ d.state.board=!!args.p_on; }
@@ -1014,7 +1015,8 @@ $("#curSel").innerHTML=`<option value="">— pilih —</option>`+RUNDOWN.map(r=>
 let transOn=true; try{ transOn=localStorage.getItem("icare_trans")!=="0"; }catch(e){} $("#transOn").checked=transOn;
 $("#transOn").onchange=e=>{ transOn=e.target.checked; try{ localStorage.setItem("icare_trans",transOn?"1":"0"); }catch(er){} };
 $("#curSel").onchange=async e=>{ const id=e.target.value||null; const adult=id&&GBY[id]&&GBY[id].kind==="dewasa";
-  if(GBY[id]&&transOn){ await act("set_remote",{p_patch:{vcmd:"intro",vid:adult?"transisi":"transisi_anak",game:id,vn:Date.now(),view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Proyektor: transisi lalu "+GBY[id].title); return; }
+  if(GBY[id]&&transOn&&(!adult||id==="kata")){ // Dan 15 Des: video transisi dewasa hanya sebelum game pertama (Game Kata)
+  await act("set_remote",{p_patch:{vcmd:"intro",vid:adult?"transisi":"transisi_anak",game:id,vn:Date.now(),view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Proyektor: transisi lalu "+GBY[id].title); return; }
   await act("set_remote",{p_patch:{view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Acara sekarang diperbarui"); };
 const evShort=r=>r.t.replace(/^Game (Dewasa|Anak) \d+: /,"");
 $("#evGrid").innerHTML=RUNDOWN.map(r=>{ const k=/^Game Dewasa/.test(r.t)?"Dewasa":/^Game Anak/.test(r.t)?"Anak":""; return `<button data-ev="${r.id}" class="${k?"evg":""}"><small>${r.s}${k?" · "+k:""}</small>${esc(evShort(r))}</button>`; }).join("");
@@ -1037,6 +1039,7 @@ $("#jGames").innerHTML=GAMES.map(g=>{
     <div class="wsec"><div class="wh"><span class="wn">2</span><div>Acak kata<small>Mesin slot berputar di proyektor, kata tampil dan dibacakan 3 detik, lalu hitungan "Satu, dua, tiga, peragakan!" otomatis.</small></div></div>
       <div class="jrow"><button class="bg big" data-wrand="1" style="flex:1 1 100%">Acak kata (mesin slot)</button></div>
       <div style="font:600 17px Outfit;margin-top:6px">Tampil sekarang: <span id="wNow"></span></div>
+      <div class="jrow"><button data-bmenu="1" style="flex:1 1 100%">↩ Selesai peragakan, kembali ke papan kategori</button></div>
       <label class="cdph"><input type="checkbox" id="cdHold"> Tahan hitungan: saya tekan "Mulai hitung 1-2-3" sendiri</label>
       <label class="cdph"><input type="checkbox" id="cdPhone"> Bunyikan hitungan juga di HP ini <small>(hanya kalau tidak ada laptop proyektor)</small></label>
       <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}</div>
@@ -1118,6 +1121,7 @@ $("#jGames").onclick=$("#remoteBox").onclick=$("#jSet").onclick=e=>{ const b=e.t
   if(b.dataset.rvid){ const k=b.dataset.rvid; if(k==="stop") act("set_remote",{p_patch:{vcmd:"stop",vn:Date.now(),view:null,vt:Date.now()}},"Video dihentikan"); else act("set_remote",{p_patch:{vcmd:"play",vid:k,vn:Date.now(),view:"opening",vt:Date.now()}},"Proyektor: putar "+VIDS[k].t); return; }
   if(b.dataset.rreplay){ act("set_remote",{p_patch:{replay:Date.now()}},"Animasi aturan diputar ulang"); return; }
   if(b.dataset.rnar){ const on=!(state.remote&&state.remote.nar); act("set_remote",{p_patch:{nar:on,replay:Date.now()}},on?"Narasi proyektor nyala":"Narasi proyektor mati"); return; }
+  if(b.dataset.bmenu){ act("back_board",{},"Proyektor: kembali ke papan kategori"); return; }
   if(b.dataset.board){ act("set_board",{p_on:!state.board},state.board?"Proyektor: animasi aturan":"Proyektor: papan kategori"); return; }
   if(b.dataset.bres&&!sure(b,"bres","Yakin reset? Tekan lagi")) return;
   if(b.dataset.bres){ wb.used.clear(); saveUsed(); act("show_cat",{p_cat:null},"Papan & kata terpakai direset"); renderWords(); return; }
