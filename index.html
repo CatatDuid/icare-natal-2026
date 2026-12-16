@@ -184,7 +184,9 @@ button:disabled{opacity:.6;cursor:not-allowed;filter:grayscale(.3)}
 .qt.sel{opacity:1;filter:none;background:linear-gradient(#e9c47a,#d9a441);border-color:#fffaf2;box-shadow:0 0 0 4px rgba(233,196,122,.45),0 18px 30px -12px rgba(0,0,0,.5);animation:flip .8s ease both}.qt.sel::after{content:"dipilih";color:#2b2119;font-weight:700}
 @keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(1.05)}100%{transform:rotateY(0) scale(1.04)}}
 .cats .chip.usedc{opacity:.55;text-decoration:line-through}
-.wsec{border-top:2px solid var(--line);padding-top:12px;margin-top:14px}.wh{display:flex;gap:10px;align-items:flex-start;font:700 18px Outfit}.wh small{display:block;font:400 14px Outfit;color:var(--muted,#7a6a58);margin-top:2px}.wn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--honey);color:var(--ink);display:grid;place-items:center;font:700 16px Outfit}
+.wsec{border-top:2px solid var(--line);padding-top:12px;margin-top:14px}.wsec.fold>:not(.wh){display:none!important}.wsec.fold .wh{opacity:.55;cursor:pointer}.wsec.fold .wh>div::after{content:" ▸ ketuk untuk membuka";font:500 13px Outfit;color:#9a876e}.wsec:not(.fold) .wh{cursor:pointer}
+.jbnext{flex:1 1 100%;min-height:52px;background:#e9c47a;color:#2b2119;border:0;border-radius:12px;font:700 18px Outfit;line-height:1.15}.jbnext small{display:block;font:500 13px Outfit;opacity:.8}.jbnext.warn{background:#f3c27a;outline:3px solid #fffaf2}
+.tctrl .ttog{flex:1 1 100%;min-height:58px;font:700 20px Outfit}details.jcard>summary,details.teamrow>summary{cursor:pointer;list-style:none}details.jcard>summary::-webkit-details-marker,details.teamrow>summary::-webkit-details-marker{display:none}details.jcard>summary::after,details.teamrow>summary::after{content:" ▾";color:#9a876e}details[open].jcard>summary::after,details[open].teamrow>summary::after{content:" ▴"}.wh{display:flex;gap:10px;align-items:flex-start;font:700 18px Outfit}.wh small{display:block;font:400 14px Outfit;color:var(--muted,#7a6a58);margin-top:2px}.wn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--honey);color:var(--ink);display:grid;place-items:center;font:700 16px Outfit}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.cats .chip{border-radius:999px;background:#f1e2c6;border:1.5px solid var(--gold);font:600 16px Outfit;min-height:44px;padding:6px 18px}.cats .chip.on{background:var(--ink);color:var(--honey);border-color:var(--ink);box-shadow:0 0 0 3px rgba(233,196,122,.55)}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}.wgrid button{min-height:54px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 10px -6px rgba(43,33,25,.35);font:600 17px Outfit}.wgrid button.used{opacity:.5;text-decoration:line-through;box-shadow:none;background:transparent}.wgrid button.ed{border-style:dashed}.wgrid button.cur{background:var(--honey);color:var(--ink);opacity:1;text-decoration:none}.chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
 .timerbig.end{color:#e58a6f;animation:bump .8s ease 3}
@@ -364,7 +366,7 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
       <p id="pinMsg" class="muted"></p>
     </div>
     <div id="judge" class="hidden">
-      <div class="jbar" id="jBar"><div class="jbn"><small>Sekarang</small><b id="jbNow">Belum dipilih</b></div><div class="jbs"><span class="s" id="jbS">0</span><span class="i" id="jbI">0</span></div><button id="jbMute" class="jbm" aria-label="Matikan suara proyektor"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Matikan suara</span></button></div>
+      <div class="jbar" id="jBar"><div class="jbn"><small>Sekarang</small><b id="jbNow">Belum dipilih</b></div><div class="jbs"><span class="s" id="jbS">0</span><span class="i" id="jbI">0</span></div><button id="jbMute" class="jbm" aria-label="Matikan suara proyektor"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Matikan suara</span></button><button id="jbNext" class="jbnext">Berikutnya ▶<small id="jbNextT"></small></button></div>
       <h3 class="jt jsec">Skor game sekarang</h3>
       <p class="muted jsub" id="jGHint"></p>
       <div class="jgrid" id="jGames"></div>
@@ -376,15 +378,15 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
         <div class="bgrid" style="grid-template-columns:1fr"><button id="evClear">Kosongkan pilihan (layar ikut jam)</button></div>
         <select id="curSel" class="vh" aria-label="Acara sekarang" tabindex="-1"></select>
       </div>
-      <div class="card jcard" id="remoteBox">
-        <h3 class="jt">Layar proyektor</h3>
+      <details class="card jcard" id="remoteBox">
+        <summary class="jt">Kontrol proyektor lainnya</summary>
         <div class="bgrid"><button data-rv="beranda">Skor</button><button data-rv="rundown">Rundown</button><button data-rv="" class="bg">Acara sekarang</button><button data-rv="penutup">Penutup</button></div>
         <p class="jlab">Video</p>
         <div class="bgrid" id="rVidBtns"></div>
         <p class="jlab">Di layar sekarang</p>
         <div class="bgrid"><button data-rreplay="1">Putar ulang aturan</button><button data-rscroll="-1">▲ Gulir ke atas</button><button data-rscroll="1">▼ Gulir ke bawah</button><button data-rscroll="0">Kembali ke atas</button></div>
         <div class="muted" id="rStat" style="font-size:14px;margin-top:6px"></div>
-      </div>
+      </details>
       <div class="card jcard" id="revCard">
         <h3 class="jt">Pengumuman pemenang</h3>
         <p class="muted jsub">Halaman "Juara" menampilkan tirai sampai tombol ini ditekan.</p>
@@ -828,6 +830,7 @@ function stageSync(){ const g=curV, G=GX(g); const proj=isProj()&&document.body.
   $("#stage").classList.toggle("warn",l>0&&l<=10);
   setT("#sgSub",g==="kado"?((state.k_turn||0)?`Giliran ${state.k_turn} / ${state.k_total||20}`:""):(GBY[g].kind==="anak"?"Dinilai per anak · hadiah khusus anak":"Skor game ini")); }
 setInterval(stageSync,200);
+setInterval(()=>{ document.querySelectorAll('[data-t^="toggle|"]').forEach(b=>{ const id=b.dataset.t.split("|")[1], run=state.t_game===id&&state.t_end&&tLeft(id)>0, t=run?"⏸ Jeda timer":(tLeft(id)>0&&tLeft(id)<dur(id)?"▶ Lanjutkan timer":"▶ Mulai timer"); if(b.textContent!==t) b.textContent=t; b.classList.toggle("bg",!run); }); wsecSync(); },300);
 // ====== IKUTI JURI ======
 let lastCur;
 const curView = c => GBY[c]||c==="kado"||c==="juara" ? c : (RUNDOWN.some(r=>r.id===c) ? "jeda" : "rundown");
@@ -846,7 +849,7 @@ function follow(){ if(!loaded) return; const r=state.remote||{}; const target=r.
 // ====== VIEW GAME ======
 const scn={};
 const EXTRA={kado:{}}; const GX=id=>GBY[id]||EXTRA[id]||{};
-const tctrl = id => GX(id).countdown ? `<div class="ctrl tctrl hidden"><button class="bg" data-t="start|${id}">▶ Mulai hitung 1-2-3</button></div>` : `<div class="ctrl tctrl hidden"><button class="bg" data-t="start|${id}">▶ Mulai timer</button><button data-t="pause|${id}">⏸ Jeda</button><button data-t="reset|${id}">↺ Reset ${mmssS(GX(id).timer||60)}</button></div>`;
+const tctrl = id => GX(id).countdown ? `<div class="ctrl tctrl hidden"><button class="bg" data-t="start|${id}">▶ Mulai hitung 1-2-3</button></div>` : `<div class="ctrl tctrl hidden"><button class="bg ttog" data-t="toggle|${id}">▶ Mulai timer</button><button data-t="reset|${id}">↺ Reset ${mmssS(GX(id).timer||60)}</button></div>`;
 const mmssS = n => `${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
 $("#gameViews").innerHTML=GAMES.map(g=>`
 <section class="view" id="v-${g.id}">
@@ -909,7 +912,7 @@ let qKey={}, kT=null; setInterval(()=>{ { const kt=state.k_turn||0; if(curV==="k
   { const S=scn[curV]; if(S&&!S.quiet&&state.t_game===curV&&state.t_end&&!GX(curV).countdown){ S.quiet=true; hush(); }
     if(GBY[curV]){ const k=[state.t_game===curV?state.t_end:"",GBY[curV].nq?[state.cat||"",state.word||"",state.board?1:0].join("/"):"",scores.filter(r=>!r.voided&&r.game===curV).length].join("|"); if(qKey[curV]!==undefined&&qKey[curV]!==k&&S&&!S.quiet){ S.quiet=true; hush(); } qKey[curV]=k; } }
   cdTrack(); tickTimers(); [...GAMES,{id:"kado"}].forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(g.countdown&&run&&l!==lastL[id]&&(lastL[id]!==undefined||l>0)){ sayCount(l>0?(CNT[dur(id)-l]||""):"Peragakan!"); } if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>0&&l<=5) SFX.tick(); if(l===0) SFX.end(); if(!g.countdown&&(l===0||l<=3)) sayCount(["Waktu habis!","Satu!","Dua!","Tiga!"][l]); } lastL[id]=run?l:undefined; }); },250);
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; const [cmd,id]=b.dataset.t.split("|"); const l=tLeft(id);
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; let [cmd,id]=b.dataset.t.split("|"); if(cmd==="toggle") cmd=(state.t_game===id&&state.t_end&&tLeft(id)>0)?"pause":"start"; const l=tLeft(id);
   if(cmd==="start"){ const left=(l>0&&!GX(id).countdown)?l:dur(id); act("set_timer",{p_game:id,p_end:new Date(Date.now()+left*1000).toISOString(),p_left:null},"Timer mulai"); }
   if(cmd==="pause") act("set_timer",{p_game:id,p_end:null,p_left:l},"Timer dijeda");
   if(cmd==="reset"&&state.t_game===id&&state.t_end&&new Date(state.t_end)>Date.now()&&!sure(e.target.closest("button"),"tr"+id,"Timer jalan. Yakin reset?")) return;
@@ -1030,6 +1033,14 @@ $("#curSel").onchange=async e=>{ const id=e.target.value||null; const adult=id&&
   await act("set_remote",{p_patch:{vcmd:"intro",vid:adult?"transisi":"transisi_anak",game:id,vn:Date.now(),view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Proyektor: transisi lalu "+GBY[id].title); return; }
   if(GBY[id]&&GBY[id].nq) await act("back_board",{},null); // Telepati: bersihkan kata lama, papan kategori siap setelah aturan (Dan 16 Des)
   act("set_remote",{p_patch:{view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Acara sekarang diperbarui"); };
+let wsKey=null; const wsMan={};
+function wsecSync(){ const secs=document.querySelectorAll(".wsec[data-ws]"); if(!secs.length) return; const k=!state.cat?"a":(!state.word?"b":"c"); if(k!==wsKey){ wsKey=k; for(const x in wsMan) delete wsMan[x]; }
+  const open={a:["1"],b:["1","2"],c:["2","3"]}[k]; secs.forEach(x=>{ const n=x.dataset.ws, o=n in wsMan?wsMan[n]:open.includes(n); x.classList.toggle("fold",!o); }); }
+document.addEventListener("click",e=>{ const h=e.target.closest(".wsec[data-ws]>.wh"); if(!h) return; const x=h.parentElement; wsMan[x.dataset.ws]=x.classList.contains("fold"); wsecSync(); });
+function nextEv(){ const i=RUNDOWN.findIndex(x=>x.id===state.current); return RUNDOWN[i+1]||null; }
+let nxArm=0, nxH=null;
+function nextSync(){ const b=$("#jbNext"); if(!b) return; const n=nextEv(); b.classList.toggle("hidden",!n); if(!n) return; if(Date.now()-nxArm>4000){ b.classList.remove("warn"); b.firstChild.textContent="Berikutnya ▶"; } $("#jbNextT").textContent=evShort(n)+" · "+n.s; }
+$("#jbNext").onclick=()=>{ const n=nextEv(); if(!n) return; const b=$("#jbNext"); if(Date.now()-nxArm>4000){ nxArm=Date.now(); b.classList.add("warn"); b.firstChild.textContent="Tekan sekali lagi untuk pindah ▶"; clearTimeout(nxH); nxH=setTimeout(nextSync,4100); return; } nxArm=0; clearTimeout(nxH); const sel=$("#curSel"); sel.value=n.id; sel.dispatchEvent(new Event("change")); nextSync(); };
 const evShort=r=>r.t.replace(/^Game (Dewasa|Anak) \d+: /,"");
 $("#evGrid").innerHTML=RUNDOWN.map(r=>{ const k=/^Game Dewasa/.test(r.t)?"Dewasa":/^Game Anak/.test(r.t)?"Anak":""; return `<button data-ev="${r.id}" class="${k?"evg":""}"><small>${r.s}${k?" · "+k:""}</small>${esc(evShort(r))}</button>`; }).join("");
 let evOff=0; $("#evGrid").onclick=e=>{ const b=e.target.closest("[data-ev]"); if(!b) return; const sel=$("#curSel"); if(state.current===b.dataset.ev){ const n=Date.now(); if(!(evOff&&n-evOff<4000)){ evOff=n; toast("Tekan sekali lagi untuk membatalkan acara ini"); return; } evOff=0; act("set_remote",{p_patch:{view:null,vt:Date.now()}},null).then(()=>act("set_state",{p_current:null,p_reveal:null},"Acara dibatalkan, layar ikut jam")); return; } sel.value=b.dataset.ev; sel.dispatchEvent(new Event("change")); };
@@ -1045,17 +1056,17 @@ $("#jGames").innerHTML=GAMES.map(g=>{
   if(g.nq){ const ppl=side=>[0,1,2,3,4,5,6,7].map(n=>`<button class="${n?(side==="suami"?"bs":"bi"):""}" data-add="${g.id}|${side}|${n}">${n} orang</button>`).join("");
     return `<div class="card"><h3>${g.title}</h3><div class="jrow"><button class="mutebtn" data-mute="1">Matikan suara proyektor</button><button class="mutebtn" data-rreplay="1">Putar ulang aturan</button></div><p class="muted" style="margin:0">${g.scoring}</p>
     <div class="jrow" id="qrow">${Array.from({length:g.nq},(_,i)=>`<button data-q="${i+1}">Soal ${i+1}</button>`).join("")}</div>
-    <div class="wsec"><div class="wh"><span class="wn">1</span><div>Pilih kategori<small>Dipilih tim yang maju. Langsung tampil di proyektor, kata masih rahasia.</small></div></div>
+    <div class="wsec" data-ws="1"><div class="wh"><span class="wn">1</span><div>Pilih kategori<small>Dipilih tim yang maju. Langsung tampil di proyektor, kata masih rahasia.</small></div></div>
       <div class="cats" id="catRow"></div>
-      <div class="jrow"><button data-board="1" id="boardBtn">Tampilkan papan kategori</button></div></div>
-    <div class="jrow" style="margin:0 0 10px"><button class="bg" data-bmenu="1" style="flex:1 1 100%">▦ Tampilkan papan kategori di proyektor</button></div>
-    <div class="wsec"><div class="wh"><span class="wn">2</span><div>Acak kata<small>Mesin slot berputar di proyektor, kata tampil dan dibacakan 3 detik, lalu hitungan "Satu, dua, tiga, peragakan!" otomatis.</small></div></div>
+      <div class="jrow" style="display:none"><button data-board="1" id="boardBtn">Tampilkan papan kategori</button></div>
+      <div class="jrow"><button class="bg" data-bmenu="1" style="flex:1 1 100%">▦ Tampilkan papan kategori di proyektor</button></div></div>
+    <div class="wsec" data-ws="2"><div class="wh"><span class="wn">2</span><div>Acak kata<small>Mesin slot berputar di proyektor, kata tampil dan dibacakan 3 detik, lalu hitungan "Satu, dua, tiga, peragakan!" otomatis.</small></div></div>
       <div class="jrow"><button class="bg big" data-wrand="1" style="flex:1 1 100%">Acak kata (mesin slot)</button></div>
       <div style="font:600 17px Outfit;margin-top:6px">Tampil sekarang: <span id="wNow"></span></div>
       <div class="jrow"><button data-bmenu="1" style="flex:1 1 100%">↩ Selesai peragakan, kembali ke papan kategori</button></div>
       <label class="cdph"><input type="checkbox" id="cdHold"> Tahan hitungan: saya tekan "Mulai hitung 1-2-3" sendiri</label>
       <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}</div>
-    <div class="wsec"><div class="wh"><span class="wn">3</span><div>Beri poin<small>Berapa orang yang gayanya sama? Lalu pindah ke soal berikutnya.</small></div></div>
+    <div class="wsec" data-ws="3"><div class="wh"><span class="wn">3</span><div>Beri poin<small>Berapa orang yang gayanya sama? Lalu pindah ke soal berikutnya.</small></div></div>
       <p style="margin:8px 0 0;font-weight:700">Tim Suami</p><div class="jrow">${ppl("suami")}</div>
       <p style="margin:6px 0 0;font-weight:700">Tim Istri</p><div class="jrow">${ppl("istri")}</div></div>
     <details class="wmore"><summary>Pilih kata manual atau sembunyikan kata</summary>
@@ -1063,7 +1074,7 @@ $("#jGames").innerHTML=GAMES.map(g=>{
       <div class="wgrid" id="wordGrid"></div>
       <div class="jrow"><button data-whide="1">Sembunyikan kata</button><button data-bres="1">Reset papan & kata terpakai</button></div>
       </details>
-    <div class="wsec"><div class="wh"><span class="wn">4</span><div>Kelola kata<small>Tambah, ubah, atau hapus kata per kategori. Tidak tampil di proyektor.</small></div></div>
+    <div class="wsec" data-ws="4"><div class="wh"><span class="wn">4</span><div>Kelola kata<small>Tambah, ubah, atau hapus kata per kategori. Tidak tampil di proyektor.</small></div></div>
       <div class="jrow"><button class="big" data-wedit="1" id="wEditBtn" style="flex:1 1 100%">Edit kata per kategori</button></div>
       <div id="wForm" class="hidden" style="border:1px dashed var(--line);border-radius:14px;padding:10px;margin:6px 0">
         <p class="muted" style="margin:0 0 6px;font-size:14px">1. Pilih kategori. 2. Ketuk kata untuk mengubah atau menghapusnya, atau tulis kata baru lalu Simpan.</p>
@@ -1100,8 +1111,10 @@ $("#kidsBox").innerHTML=`<h3 style="margin-top:18px">Daftar nama anak</h3><p cla
   <textarea id="kidsTa" rows="6" style="width:100%;margin-top:10px;font:500 17px Outfit;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff" placeholder="Kenzo&#10;Kayla&#10;..."></textarea>
   <div class="jrow"><button class="bg" data-kids="1">Simpan daftar anak</button><span class="muted" id="kidsN"></span></div>`;
 [...$("#jGames").children].filter(c=>c.classList.contains("card")).forEach((c,i)=>{ if(!c.dataset.g) c.dataset.g=GAMES[i].id; });
-$("#jGames").insertAdjacentHTML("beforebegin",`<div class="card teamrow"><b>HP ini untuk</b><div class="jrow"><button data-opteam="all">Semua</button><button class="bs" data-opteam="suami">Tim Suami</button><button class="bi" data-opteam="istri">Tim Istri</button></div><p class="muted" style="margin:0;font-size:14px">Kalau 2 operator, pilih timnya masing-masing. Tombol poin tim lain disembunyikan supaya tidak dobel.</p></div>`);
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-opteam]"); if(!b) return; setTeam(b.dataset.opteam); toast(b.dataset.opteam==="all"?"HP ini: semua tim":"HP ini khusus "+(b.dataset.opteam==="suami"?"Tim Suami":"Tim Istri")); });
+$("#jGames").insertAdjacentHTML("beforebegin",`<details class="card teamrow" id="teamBox"><summary><b>HP ini untuk: <span id="teamNow">Semua</span></b></summary><div class="jrow"><button data-opteam="all">Semua</button><button class="bs" data-opteam="suami">Tim Suami</button><button class="bi" data-opteam="istri">Tim Istri</button></div><p class="muted" style="margin:0;font-size:14px">Kalau 2 operator, pilih timnya masing-masing. Tombol poin tim lain disembunyikan supaya tidak dobel.</p></details>`);
+{ const tb=$("#teamBox"); let tv=null; try{ tv=localStorage.getItem("icare_team"); }catch(e){} if(!tv) tb.open=true; teamLbl(); }
+function teamLbl(){ const e=$("#teamNow"); if(!e) return; const t=document.body.dataset.team; e.textContent=t==="suami"?"Tim Suami":t==="istri"?"Tim Istri":"Semua tim"; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-opteam]"); if(!b) return; setTeam(b.dataset.opteam); teamLbl(); { const tb=$("#teamBox"); if(tb) tb.open=false; } toast(b.dataset.opteam==="all"?"HP ini: semua tim":"HP ini khusus "+(b.dataset.opteam==="suami"?"Tim Suami":"Tim Istri")); });
 let lastTap={k:"",t:0}, undoId=null, undoH=null;
 const conf={k:null,t:0,b:null};
 function sure(b,key,ask){ const now=Date.now(); if(conf.k===key&&now-conf.t<4000){ if(conf.b&&conf.b.dataset.ot){ conf.b.textContent=conf.b.dataset.ot; conf.b.classList.remove("warn"); } conf.k=null; return true; }
@@ -1259,7 +1272,7 @@ function renderJudge(){
     $("#jAll").textContent=jAll?"Sembunyikan game lain":(has?"Tampilkan game lain":"Tampilkan semua game");
     $("#jGHint").textContent=has?"":"Belum ada game berjalan. Pilih acara di bawah, tombol skornya muncul di sini.";
     document.querySelectorAll("#evGrid [data-ev]").forEach(b=>b.classList.toggle("on",b.dataset.ev===cur));
-    const r=RUNDOWN.find(x=>x.id===cur); $("#jbNow").textContent=r?evShort(r):(state.reveal?"Juara":"Ikut jam"); $("#jbS").textContent=teamTotal("suami"); $("#jbI").textContent=teamTotal("istri"); $("#jBar").classList.toggle("noscore",!(GBY[cur]&&GBY[cur].kind==="dewasa")&&cur!=="juara"); }
+    const r=RUNDOWN.find(x=>x.id===cur); $("#jbNow").textContent=r?evShort(r):(state.reveal?"Juara":"Ikut jam"); nextSync(); { const rc=$("#revCard"); if(rc) rc.classList.toggle("hidden",!(cur==="juara"||state.reveal)); } $("#jbS").textContent=teamTotal("suami"); $("#jbI").textContent=teamTotal("istri"); $("#jBar").classList.toggle("noscore",!(GBY[cur]&&GBY[cur].kind==="dewasa")&&cur!=="juara"); }
   GAMES.forEach(g=>{ const el=$("#jgs-"+g.id); if(g.kind==="dewasa"){ const x=gameScore(g.id); el.textContent=`Skor game ini: Suami ${x.s} · Istri ${x.i}`;
       if(g.nq){ const per=(sd,q)=>{ const r=scores.filter(z=>!z.voided&&z.game===g.id&&z.side===sd&&z.kid==="Soal "+q); return r.length?r.reduce((a,z)=>a+z.points,0):"–"; }; el.innerHTML=esc(el.textContent)+`<div class="qsum">${Array.from({length:g.nq},(_,i)=>`<span class="${state.q===i+1||(!state.q&&i===0)?"on":""}">Soal ${i+1}<b>S ${per("suami",i+1)} · I ${per("istri",i+1)}</b></span>`).join("")}</div>`; } } else { const k=kids(g.id); el.textContent=k.length?"Skor: "+kidsBy(g.id).filter(x=>x.k.length).map(x=>(x.g?x.g+": ":"")+x.k.map(([n,p])=>`${n} ${p}`).join(", ")).join(" · "):"Belum ada skor.";  kLock(g); const lj=$("#jlast-"+g.id); if(lj){ const l=scores.filter(r=>!r.voided&&r.game===g.id).sort((x,y)=>y.id-x.id)[0]; lj.textContent=l?`Poin terakhir: ${l.kid} ${l.points>0?"+":""}${l.points}`:""; } } });
   renderKids();
