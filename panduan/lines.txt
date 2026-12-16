@@ -1,0 +1,31 @@
+s01|Panduan aplikasi Christmas Icare the Chosen. Video ini menjelaskan cara memakai aplikasi, dari persiapan laptop proyektor sampai acara selesai.
+s02|Ada dua alat. Laptop yang tersambung ke proyektor dan speaker, dan HP juri. Semua dikendalikan dari HP juri. Laptop cukup disiapkan sekali di awal.
+s03|Bagian satu. Persiapan laptop.
+s04|Di laptop, buka Chrome, lalu ketik alamat yang tertulis di layar. Halaman pertama yang muncul adalah papan skor.
+s05|Klik menu Cek di bagian atas. Ini daftar cek proyektor. Nyalakan Ikuti juri, supaya layar laptop selalu mengikuti pilihan dari HP juri.
+s06|Lalu nyalakan suara, masukkan PIN video, dan klik Layar penuh. Semua suara hanya keluar dari laptop, bukan dari HP.
+s07|Setelah itu, laptop tidak perlu disentuh lagi. Layarnya akan berpindah sendiri mengikuti HP juri.
+s08|Bagian dua. HP juri.
+s09|Di HP, buka alamat yang sama, lalu ketuk menu Juri. Masukkan PIN juri, lalu ketuk Masuk.
+s10|Ini panel juri. Di bagian atas ada acara yang sedang berjalan, skor Tim Suami dan Tim Istri, dan tombol Matikan suara.
+s11|Kalau ada dua HP operator, ketuk HP ini untuk, lalu pilih Tim Suami atau Tim Istri. Setiap HP hanya menampilkan tombol skor timnya sendiri.
+s12|Untuk pindah acara, ketuk tombol Berikutnya dua kali. Atau pilih langsung acaranya di kotak Pilih acara. Proyektor ikut pindah.
+s13|Bagian tiga. Menjalankan acara.
+s14|Saat acaranya bukan game, misalnya Peserta datang atau Makan malam, proyektor menampilkan layar jeda. Isinya foto kenangan, acara sekarang, acara berikutnya, dan skor.
+s15|Saat game dipilih, proyektor memutar video transisi, lalu animasi penjelasan aturan dengan narasi. Aturan diputar satu kali. Kalau kurang jelas, ketuk Putar ulang aturan.
+s16|Game Kata. Ketuk Mulai timer. Proyektor menampilkan waktu besar dan skor kedua tim. Tiga detik terakhir ada hitungan suara.
+s17|Setiap jawaban benar, ketuk plus satu untuk tim yang menjawab. Kalau salah pencet, ketuk minus satu, atau tombol Batalkan yang muncul sebentar di bawah.
+s18|Game anak, Rendir Kap. Ketuk nama anak, lalu ketuk Juara satu, dua, atau tiga. Anak Besar dan Anak Kecil dinilai terpisah.
+s19|Setiap tombol juara terkunci setelah dipakai. Untuk ronde baru, ketuk Mulai ronde baru. Kalau salah, ketuk Batalkan poin terakhir.
+s20|Telepati Raningmen. Setelah aturan selesai, papan kategori muncul sendiri di proyektor. Pilih nomor soal, lalu ketuk kategori yang dipilih tim.
+s21|Ketuk Acak kata. Mesin slot berputar di proyektor, katanya ditampilkan dan dibacakan, lalu ada hitungan satu, dua, tiga, peragakan.
+s22|Hitung berapa orang yang gayanya sama, lalu ketuk jumlah orangnya untuk tim itu. Setelah itu ketuk Selesai peragakan, untuk kembali ke papan kategori.
+s23|Kap Bilding. Ketuk nama anak, lalu ketuk jumlah gelas yang benar, dari satu sampai enam.
+s24|Kap en Plet Tower. Setelah waktu habis, hitung gelas yang masih berdiri. Ketik jumlahnya, lalu ketuk Catat, untuk setiap tim.
+s25|Foto dan bagi hadiah. Ketuk Buka pemenang dua kali. Proyektor menampilkan tim pemenang dan juara anak.
+s26|Tukar Kado. Setiap orang melempar dadu bantal. Ketuk Giliran berikutnya setiap kali ganti orang.
+s27|Penutup. Proyektor menampilkan ucapan Selamat Natal, skor akhir, dan musik penutup.
+s28|Bagian empat. Tips.
+s29|Kontrol proyektor lainnya berisi tombol untuk menampilkan skor, rundown, atau penutup kapan saja, tanpa mengganti acara.
+s30|Sebelum acara dimulai, buka Pengaturan dan lainnya, lalu tekan Reset, supaya skor percobaan terhapus.
+s31|Kalau aplikasi baru diperbarui, tekan Control, Shift, R di laptop. Selamat bertugas, dan Selamat Natal!

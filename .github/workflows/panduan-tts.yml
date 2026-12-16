@@ -1,0 +1,31 @@
+name: Narasi video panduan
+on:
+  push:
+    branches: [panduan-audio]
+    paths: ["panduan/lines.txt", ".github/workflows/panduan-tts.yml"]
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install edge-tts
+      - name: Buat narasi
+        run: |
+          mkdir -p panduan/audio
+          while IFS='|' read -r id txt; do
+            [ -z "$id" ] && continue
+            for v in ${VOICES}; do
+              edge-tts --voice "$v" --rate=-5% --text "$txt" --write-media "panduan/audio/${v}_${id}.mp3"
+            done
+          done < panduan/lines.txt
+          ls panduan/audio | head
+        env:
+          VOICES: id-ID-GadisNeural id-ID-ArdiNeural
+      - name: Simpan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add panduan/audio
+          git diff --cached --quiet || (git commit -m "Narasi video panduan" && git push)
