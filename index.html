@@ -802,7 +802,7 @@ function catReveal(sb,idx,sub){ catRevStop(sb); const tiles=[...sb.children], n=
     else { tiles[ti].classList.add("hop"); if(proj) try{ SFX.tick(); }catch(e){} } },t)); }); }
 // animate when cat changes; skip only right after page load (refresh mid-game)
 function catWatch(sb,cats,sub){ if(!state.cat){ sb._cat=null; catRevStop(sb); sb.classList.remove("chosen"); return; }
-  if(sb._cat!==state.cat){ sb._cat=state.cat; if(performance.now()<4000) { catRevStop(sb); sb.classList.add("chosen"); } else catReveal(sb,cats.indexOf(state.cat),sub); } }
+  if(sb._cat!==state.cat){ sb._cat=state.cat; if(!loaded||performance.now()<4000) { catRevStop(sb); sb.classList.add("chosen"); } else catReveal(sb,cats.indexOf(state.cat),sub); } }
 function stageSync(){ const g=curV, G=GX(g); const proj=isProj()&&document.body.classList.contains("pres"); if(!proj||!GBY[g]||introG){ stg.mode=null; stageSet(false); return; }
   const run=state.t_game===g&&!!state.t_end, l=tLeft(g), key=state.t_end||"";
   if(run&&l===0&&stg.endKey!==key){ stg.endKey=key; stg.endAt=Date.now(); }
@@ -997,7 +997,7 @@ function render(before=[0,0]){
   const qb=$("#qBoard"); if(qb){ const bk=[state.board,state.cat,state.word].join("|"); if(bk!==ruleKey){ ruleKey=bk; ruleOv=false; } const cats=[...new Set(words.map(w=>w.cat))], used=state.cats_used||[], on=boardOn(); qb.classList.toggle("hidden",!on); qb.classList.toggle("many",cats.length>9); qb.nextElementSibling.classList.toggle("hidden",on);
     const html=cats.map((c,i)=>`<div class="qt ${c===state.cat?"sel":""}"><b>${i+1}</b><span>${esc(c)}</span></div>`).join(""); if(qb.dataset.h!==html){ qb.innerHTML=html; qb.dataset.h=html; } if(on) catWatch(qb,cats,null); }
   const wbg=$("#wordBig"); if(wbg){ const w=state.word, c=state.cat; const tRun=state.t_game==="telepathy"&&!!state.t_end&&tLeft("telepathy")>0;
-    if(wInit&&w&&w!==prevWord&&!tRun) runSlot(w); prevWord=w; wInit=true; if(!slotOn){ $("#wLbl").textContent=w?(c?"Kategori "+c+" · Kata":"Kata"):(c?"Kategori":"Kata"); wbg.textContent=w||c||"Menunggu kata dari juri…"; wbg.classList.toggle("empty",!w&&!c); wbg.classList.toggle("catv",!w&&!!c); } }
+    if(wInit&&w&&w!==prevWord&&!tRun) runSlot(w); prevWord=w; wInit=loaded; if(!slotOn){ $("#wLbl").textContent=w?(c?"Kategori "+c+" · Kata":"Kata"):(c?"Kategori":"Kata"); wbg.textContent=w||c||"Menunggu kata dari juri…"; wbg.classList.toggle("empty",!w&&!c); wbg.classList.toggle("catv",!w&&!!c); } }
   follow();
   renderReveal(tS,tI); renderJudge();
 }
