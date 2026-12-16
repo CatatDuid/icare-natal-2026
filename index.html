@@ -752,7 +752,7 @@ function bus(c){ if(!AU.bus||AU.bus.context!==c){ AU.bus=c.createGain(); AU.bus.
 function cutSfx(){ const b=AU.bus; if(!b) return; AU.bus=null; if(b.context.state!=="running"){ try{ b.disconnect(); }catch(e){} return; } try{ const t=b.context.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value,t); b.gain.linearRampToValueAtTime(0,t+.08); setTimeout(()=>{ try{ b.disconnect(); }catch(e){} },150); }catch(e){} }
 window.__rt=(k,v)=>k==="s"?rtState(v):k==="c"?rtScore(v):JSON.parse(JSON.stringify({state,n:scores.length}));
 window.__snd=()=>({bus:AU.bus,musOn,clip:!!(curA&&!curA.paused),quiet:!!(scn[curV]&&scn[curV].quiet),step:scn[curV]?scn[curV].n:null,tok:narTok});
-function stopAll(keepVid){ hush(); cutSfx(); musOn=false; clearTimeout(musH); if(!keepVid) vidStop(); }
+function stopAll(keepVid){ hush(); cutSfx(); musOn=false; clearTimeout(musH); musStop(); if(!keepVid) vidStop(); }
 const SFX={ step:()=>bell(1318.5,0,.04,1.1), score:()=>{ bell(784,0,.09); bell(1174.7,.13,.09); }, tick:()=>bell(1568,0,.035,.3),
   end:()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2)), reveal:()=>[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>bell(f,i*.17,.1,2.6)) };
 let idVoice=null; const hasTTS="speechSynthesis" in window;
@@ -1246,7 +1246,9 @@ function renderClosing(){ const el=$("#clRec"); if(!el) return; const tS=teamTot
 const SILENT=[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,6]];
 let musOn=false, musH=null;
 function musicLoop(){ if(!musOn) return; const c=ac(); if(!c||c.state!=="running"||curV!=="penutup"){ musH=setTimeout(musicLoop,1000); return; } const beat=.62; let t=0; SILENT.forEach(([m,d])=>{ const f=440*Math.pow(2,(m-69)/12); bell(f,t,.045,Math.min(3.2,d*beat*2.2)); if(d>=3) bell(f/2,t,.02,d*beat*1.8); t+=d*beat; }); musH=setTimeout(musicLoop,(t+2.5)*1000); }
-function music(on){ on=!!on&&AU.snd&&isProj(); if(on===musOn) return; musOn=on; clearTimeout(musH); if(on) musicLoop(); else cutSfx(); }
+// Dan 16 Des: penutup memutar MP3 "We Wish You a Merry Christmas" berulang (hanya laptop proyektor)
+let musEl=null; function musStop(){ if(musEl){ try{ musEl.pause(); musEl.currentTime=0; }catch(e){} } }
+function music(on){ on=!!on&&AU.snd&&isProj(); if(on===musOn) return; musOn=on; clearTimeout(musH); if(on){ if(!musEl){ musEl=new Audio("audio/penutup.mp3"); musEl.loop=true; musEl.volume=.7; musEl.preload="auto"; } try{ musEl.currentTime=0; const pr=musEl.play(); if(pr&&pr.catch) pr.catch(er=>{ if(er&&er.name==="NotAllowedError") audioBlocked(); else { musEl=null; musicLoop(); } }); }catch(e){ musicLoop(); } } else { musStop(); cutSfx(); } }
 function kLock(g){if(!g.place) return; const r0=((state.remote&&state.remote.kround)||{})[g.id]||0; document.querySelectorAll(`[data-kid^="${g.id}|"]`).forEach(bt=>{ const [,pp,gr=""]=bt.dataset.kid.split("|"), p=+pp; if(!bt.dataset.lbl) bt.dataset.lbl=bt.textContent; const inG=n=>!gr||grpOf(n)===gr;
       const hit=scores.filter(r=>!r.voided&&r.game===g.id&&r.points===p&&r.id>r0&&inG(r.kid)).sort((x,y)=>y.id-x.id)[0]||sq.find(x=>x.args&&x.args.p_game===g.id&&x.args.p_points===p&&inG(x.args.p_kid));
       const who=hit?(hit.kid||(hit.args&&hit.args.p_kid)):null; const txt=who?`${bt.dataset.lbl.replace(/ \(.*\)/,"")}: ${who} ✓`:bt.dataset.lbl; if(bt.textContent!==txt) bt.textContent=txt; bt.disabled=!!who; }); }
