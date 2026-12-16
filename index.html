@@ -642,6 +642,7 @@ $("#nav").innerHTML=VIEWS.map(([id,l])=>`<a href="#${id}" data-v="${id}" class="
 let curV=null;
 function show(){
   let id=location.hash.slice(1); if(!VIEWS.some(v=>v[0]===id)) id="beranda"; const entered=id!==curV; if(entered) stopAll(id==="opening"); curV=id;
+  if(entered&&GBY[id]&&state.t_game===id&&state.t_end&&tLeft(id)===0) stg.hideKey=state.t_end; // timer lama yang sudah habis: jangan tutupi aturan saat masuk game
   if(entered&&performance.now()>4000&&GBY[id]&&GBY[id].nq&&state.board&&!ruleOv){ ruleOv=true; try{ render(); }catch(e){} } // masuk Telepathy: tampilkan animasi aturan dulu, papan muncul lagi saat juri memilih kategori/kata
   { const old=document.querySelector(".view.on"); if(old&&old.id!=="v-"+id&&document.body.classList.contains("pres")){ document.querySelectorAll(".view.leaving").forEach(x=>{ x.classList.remove("leaving"); x.removeAttribute("style"); });
       const z=old.style.zoom, zf=+z||1, r=old.getBoundingClientRect(), mr=old.offsetParent?old.offsetParent.getBoundingClientRect():{top:0,left:0,right:innerWidth}; old.style.cssText=`top:${(r.top-mr.top)/zf}px;left:${(r.left-mr.left)/zf}px;width:${r.width/zf}px;${z?"zoom:"+z:""}`; old.classList.add("leaving"); setTimeout(()=>{ old.classList.remove("leaving"); old.style.cssText=z?"zoom:"+z:""; },420); } }
@@ -821,7 +822,7 @@ function stageSync(){ const g=curV, G=GX(g); const proj=isProj()&&document.body.
     const c=slotOn?"":(run?(l>0?String(dur(g)+1-l):"Peragakan!"):"1 · 2 · 3"); const ce=$("#sgC"); if(ce.textContent!==c){ ce.textContent=c; ce.classList.toggle("go",c==="Peragakan!"); ce.classList.remove("pop"); void ce.offsetWidth; if(c&&c!=="1 · 2 · 3") ce.classList.add("pop"); }
     setT("#sgSub",slotOn?"Mengacak kata…":(run?"":"Bersiap…")); $("#stage").classList.remove("warn"); return; }
   // game dengan timer
-  if(!(run&&(l>0||recentEnd))){ stageSet(false); return; }
+  if(!(run&&(l>0||recentEnd||stg.hideKey!==key))){ stageSet(false); return; } // waktu habis: tetap di layar skor sampai juri pindah acara / putar ulang aturan (Dan 16 Des)
   $("#sgB").classList.add("hidden"); $("#sgMid").classList.remove("hidden"); stageSet(true); stg.mode="timer"; setT("#sgW",""); setT("#sgC",""); setT("#sgK",g==="kado"?"Tukar Kado":GBY[g].title);
   const t=l>0?mmss(l):"Waktu habis!"; const te=$("#sgT"); setT("#sgT",t); te.classList.toggle("txt",l===0);
   $("#stage").classList.toggle("warn",l>0&&l<=10);
@@ -841,7 +842,7 @@ function follow(){ if(!loaded) return; const r=state.remote||{}; const target=r.
   if(r.nar!==undefined&&r.nar!==lastNar){ lastNar=r.nar; if(!!r.nar!==AU.nar){ AU.nar=!!r.nar; syncAU(); if(!AU.nar) hush(); else { preloadClips(); if(hasTTS) pickVoice(); } } }
   if(introG){ const pv=(lastCur||"").split("|"); if((r.view&&r.view!==pv[1])||(state.reveal&&pv[3]!=="1")) introEnd(false); else { lastCur=key; return; } }
   if(key!==lastCur){ lastCur=key; if(target&&curV!=="juri"&&location.hash.slice(1)!==target){ location.hash=target; lastRp=r.replay; return; } }
-  if(!fInit){ fInit=true; lastRp=r.replay; } if(r.replay&&r.replay!==lastRp){ const first=false; lastRp=r.replay; if(!first&&curV!=="juri"){ hush(); if(GBY[curV]){ showRules(curV); startScene(curV); } if(curV==="kado"){ kadoPaused=false; const ak=$("#autoKado"); if(ak) ak.textContent="⏸ Jeda animasi"; kadoAuto(true); } } } }
+  if(!fInit){ fInit=true; lastRp=r.replay; } if(r.replay&&r.replay!==lastRp){ const first=false; lastRp=r.replay; if(!first&&curV!=="juri"){ hush(); if(GBY[curV]){ stg.hideKey=state.t_end||""; showRules(curV); startScene(curV); } if(curV==="kado"){ kadoPaused=false; const ak=$("#autoKado"); if(ak) ak.textContent="⏸ Jeda animasi"; kadoAuto(true); } } } }
 // ====== VIEW GAME ======
 const scn={};
 const EXTRA={kado:{}}; const GX=id=>GBY[id]||EXTRA[id]||{};
@@ -877,7 +878,7 @@ function stopScene(id){ const S=scn[id]; if(S){ clearTimeout(S.h); S.tok++; S.pa
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-pause],[data-replay],.steps li"); if(!t) return;
   if(t.dataset.pause){ const id=t.dataset.pause, S=scn[id]; if(!S) return; S.paused=!S.paused; t.textContent=S.paused?"▶ Lanjut":"⏸ Jeda animasi"; if(S.paused){ clearTimeout(S.h); S.tok++; hush(); } else advance(id); }
-  if(t.dataset.replay){ hush(); showRules(t.dataset.replay); startScene(t.dataset.replay); }
+  if(t.dataset.replay){ hush(); stg.hideKey=state.t_end||""; showRules(t.dataset.replay); startScene(t.dataset.replay); }
   if(t.matches(".steps li")){ const id=t.parentElement.id.slice(3), S=scn[id]; showRules(id); if(S){ S.paused=true; S.tok++; clearTimeout(S.h); } const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="▶ Lanjut"; setStep(id,+t.dataset.i); SFX.step(); hush(); const vi=+t.dataset.i-1; if(GBY[id].voice) sayLines(GBY[id].voice[vi],null,GBY[id].fast||1); else say(GBY[id].steps[vi]); }
 });
 // timer tersinkron: dikontrol juri, tampil di semua layar
