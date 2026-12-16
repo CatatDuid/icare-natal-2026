@@ -1034,9 +1034,9 @@ let transOn=true; try{ transOn=localStorage.getItem("icare_trans")!=="0"; }catch
 $("#transOn").onchange=e=>{ transOn=e.target.checked; try{ localStorage.setItem("icare_trans",transOn?"1":"0"); }catch(er){} };
 $("#curSel").onchange=async e=>{ const id=e.target.value||null; const adult=id&&GBY[id]&&GBY[id].kind==="dewasa";
   if(GBY[id]&&transOn&&(!adult||id==="kata")){ // Dan 15 Des: video transisi dewasa hanya sebelum game pertama (Game Kata)
-  await act("set_remote",{p_patch:{vcmd:"intro",vid:adult?"transisi":"transisi_anak",game:id,vn:Date.now(),view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Proyektor: transisi lalu "+GBY[id].title); return; }
+  await act("set_remote",{p_patch:{vcmd:"intro",vid:adult?"transisi":"transisi_anak",game:id,vn:Date.now(),view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:id==="juara"?null:false},"Proyektor: transisi lalu "+GBY[id].title); return; }
   if(GBY[id]&&GBY[id].nq) await act("back_board",{},null); // Telepati: bersihkan kata lama, papan kategori siap setelah aturan (Dan 16 Des)
-  act("set_remote",{p_patch:{view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:null},"Acara sekarang diperbarui"); };
+  act("set_remote",{p_patch:{view:null,vt:Date.now()}},null); act("set_state",{p_current:id,p_reveal:id==="juara"?null:false},"Acara sekarang diperbarui"); };
 let wsKey=null; const wsMan={};
 function wsecSync(){ const secs=document.querySelectorAll(".wsec[data-ws]"); if(!secs.length) return; const k=!state.cat?"a":(!state.word?"b":"c"); if(k!==wsKey){ wsKey=k; for(const x in wsMan) delete wsMan[x]; }
   const open={a:["1"],b:["1","2"],c:["2","3"]}[k]; secs.forEach(x=>{ const n=x.dataset.ws, o=n in wsMan?wsMan[n]:open.includes(n); x.classList.toggle("fold",!o); }); }
@@ -1047,12 +1047,12 @@ function nextSync(){ const b=$("#jbNext"); if(!b) return; const n=nextEv(); b.cl
 $("#jbNext").onclick=()=>{ const n=nextEv(); if(!n) return; const b=$("#jbNext"); if(Date.now()-nxArm>4000){ nxArm=Date.now(); b.classList.add("warn"); b.firstChild.textContent="Tekan sekali lagi untuk pindah ▶"; clearTimeout(nxH); nxH=setTimeout(nextSync,4100); return; } nxArm=0; clearTimeout(nxH); const sel=$("#curSel"); sel.value=n.id; sel.dispatchEvent(new Event("change")); nextSync(); };
 const evShort=r=>r.t.replace(/^Game (Dewasa|Anak) \d+: /,"");
 $("#evGrid").innerHTML=RUNDOWN.map(r=>{ const k=/^Game Dewasa/.test(r.t)?"Dewasa":/^Game Anak/.test(r.t)?"Anak":""; return `<button data-ev="${r.id}" class="${k?"evg":""}"><small>${r.s}${k?" · "+k:""}</small>${esc(evShort(r))}</button>`; }).join("");
-let evOff=0; $("#evGrid").onclick=e=>{ const b=e.target.closest("[data-ev]"); if(!b) return; const sel=$("#curSel"); if(state.current===b.dataset.ev){ const n=Date.now(); if(!(evOff&&n-evOff<4000)){ evOff=n; toast("Tekan sekali lagi untuk membatalkan acara ini"); return; } evOff=0; act("set_remote",{p_patch:{view:null,vt:Date.now()}},null).then(()=>act("set_state",{p_current:null,p_reveal:null},"Acara dibatalkan, layar ikut jam")); return; } sel.value=b.dataset.ev; sel.dispatchEvent(new Event("change")); };
+let evOff=0; $("#evGrid").onclick=e=>{ const b=e.target.closest("[data-ev]"); if(!b) return; const sel=$("#curSel"); if(state.current===b.dataset.ev){ const n=Date.now(); if(!(evOff&&n-evOff<4000)){ evOff=n; toast("Tekan sekali lagi untuk membatalkan acara ini"); return; } evOff=0; act("set_remote",{p_patch:{view:null,vt:Date.now()}},null).then(()=>act("set_state",{p_current:null,p_reveal:false},"Acara dibatalkan, layar ikut jam")); return; } sel.value=b.dataset.ev; sel.dispatchEvent(new Event("change")); };
 const hdrSync=()=>{ const h=document.querySelector("header"); if(h) document.documentElement.style.setProperty("--hdrH",(h.offsetHeight+6)+"px"); }; hdrSync(); addEventListener("resize",hdrSync);
-$("#evClear").onclick=()=>act("set_remote",{p_patch:{view:null,vt:Date.now()}},null).then(()=>act("set_state",{p_current:null,p_reveal:null},"Pilihan dikosongkan, layar ikut jam"));
+$("#evClear").onclick=()=>act("set_remote",{p_patch:{view:null,vt:Date.now()}},null).then(()=>act("set_state",{p_current:null,p_reveal:false},"Pilihan dikosongkan, layar ikut jam"));
 $("#jbMute").onclick=()=>act("set_remote",{p_patch:{mute:Date.now()}},"Suara proyektor dimatikan. Putar ulang aturan untuk menyalakan narasi lagi.");
 let jAll=false; $("#jAll").onclick=()=>{ jAll=!jAll; renderJudge(); };
-$("#curAuto").onclick=()=>act("set_state",{p_current:null,p_reveal:null},"Mengikuti jam");
+$("#curAuto").onclick=()=>act("set_state",{p_current:null,p_reveal:false},"Mengikuti jam");
 $("#revOn").onclick=e=>{ if(!state.reveal&&!sure(e.currentTarget,"rev","Yakin buka pemenang? Tekan lagi")) return; act("set_state",{p_current:state.current,p_reveal:true},"Pemenang dibuka!"); location.hash="juara"; };
 $("#revOff").onclick=()=>act("set_state",{p_current:state.current,p_reveal:false},"Tirai ditutup");
 $("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik RESET dulu"); return; } $("#rstIn").value=""; try{ wb.used.clear(); localStorage.setItem("icare_used","[]"); }catch(e){} act("void_all",{},"Semua skor direset").then(()=>act("set_state",{p_current:null,p_reveal:false})).then(()=>act("set_q",{p_q:1})).then(()=>act("set_timer",{p_game:null,p_end:null,p_left:null})).then(()=>act("set_kado",{p_turn:0,p_total:null})).then(()=>act("show_word",{p_word:null,p_end:null})).then(()=>act("show_cat",{p_cat:null})).then(()=>act("set_board",{p_on:false})).then(()=>act("set_remote",{p_patch:null})); };
