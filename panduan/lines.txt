@@ -2,8 +2,8 @@ s01|Panduan aplikasi Christmas Icare the Chosen. Video ini menjelaskan cara mema
 s02|Ada dua alat. Laptop yang tersambung ke proyektor dan speaker, dan HP juri. Semua dikendalikan dari HP juri. Laptop cukup disiapkan sekali di awal.
 s03|Bagian satu. Persiapan laptop.
 s04|Di laptop, buka Chrome, lalu ketik alamat yang tertulis di layar. Halaman pertama yang muncul adalah papan skor.
-s05|Klik menu Cek di bagian atas. Ini daftar cek proyektor. Nyalakan Ikuti juri, supaya layar laptop selalu mengikuti pilihan dari HP juri.
-s06|Lalu nyalakan suara, masukkan PIN video, dan klik Layar penuh. Semua suara hanya keluar dari laptop, bukan dari HP.
+s05|Klik menu Cek di bagian atas. Ini daftar cek proyektor. Klik Nyalakan di baris Ikuti juri, supaya layar laptop selalu mengikuti pilihan dari HP juri.
+s06|Lalu klik Tes suara, masukkan PIN juri supaya video terbuka, dan terakhir klik Layar penuh. Semua suara hanya keluar dari laptop, bukan dari HP.
 s07|Setelah itu, laptop tidak perlu disentuh lagi. Layarnya akan berpindah sendiri mengikuti HP juri.
 s08|Bagian dua. HP juri.
 s09|Di HP, buka alamat yang sama, lalu ketuk menu Juri. Masukkan PIN juri, lalu ketuk Masuk.
@@ -27,5 +27,5 @@ s26|Tukar Kado. Setiap orang melempar dadu bantal. Ketuk Giliran berikutnya seti
 s27|Penutup. Proyektor menampilkan ucapan Selamat Natal, skor akhir, dan musik penutup.
 s28|Bagian empat. Tips.
 s29|Kontrol proyektor lainnya berisi tombol untuk menampilkan skor, rundown, atau penutup kapan saja, tanpa mengganti acara.
-s30|Sebelum acara dimulai, buka Pengaturan dan lainnya, lalu tekan Reset, supaya skor percobaan terhapus.
+s30|Sebelum acara dimulai, buka Pengaturan dan lainnya, ketik kata RESET, lalu tekan Hapus semua, supaya skor percobaan terhapus.
 s31|Kalau aplikasi baru diperbarui, tekan Control, Shift, R di laptop. Selamat bertugas, dan Selamat Natal!
