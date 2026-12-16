@@ -831,8 +831,10 @@ setInterval(stageSync,200);
 let lastCur;
 const curView = c => GBY[c]||c==="kado"||c==="juara" ? c : (RUNDOWN.some(r=>r.id===c) ? "jeda" : "rundown");
 let lastRp, lastNar, fInit=false, lastVn, vInit=false, lastSn, sInit=false, lastMute, mInit=false;
+let fFirst=false;
 function follow(){ if(!loaded) return; const r=state.remote||{}; const target=r.view||(state.reveal?"juara":null)||(state.current?curView(state.current):null); const key=[state.current,r.view||"",r.vt||"",state.reveal?1:0].join("|");
   if(!AU.fol){ lastCur=key; lastRp=r.replay; lastNar=r.nar; lastVn=r.vn; return; }
+  if(!fFirst){ fFirst=true; let seen=null; try{ seen=sessionStorage.getItem("icare_seen"); sessionStorage.setItem("icare_seen","1"); }catch(e){} if(!seen){ lastCur=key; if(curV!=="juri"&&!introG&&location.hash.slice(1)!=="beranda") location.hash="beranda"; } } // pertama kali tersambung: tampilkan halaman Skor dulu (Dan 16 Des); refresh tetap ikut acara juri
   if(!vInit){ vInit=true; lastVn=r.vn; } else if(r.vn&&r.vn!==lastVn){ lastVn=r.vn; if(r.vcmd==="intro"&&GBY[r.game]){ lastCur=key; runIntro(r.game,r.vid||"transisi"); } else if(r.vcmd==="play"){ introEnd(false); if(location.hash!=="#opening") location.hash="opening"; setTimeout(()=>vidPlay(r.vid||"opening"),120); } else { introEnd(false); vidStop(); if(location.hash==="#opening"&&!(state.current||state.reveal)) location.hash="rundown"; } }
   if(!sInit){ sInit=true; lastSn=r.sn; } else if(r.sn&&r.sn!==lastSn){ lastSn=r.sn; if(curV!=="juri"){ if(!r.sc) window.scrollTo({top:0,behavior:"smooth"}); else window.scrollBy({top:r.sc*innerHeight*.7,behavior:"smooth"}); } }
   if(!mInit){ mInit=true; lastMute=r.mute; } else if(r.mute&&r.mute!==lastMute){ lastMute=r.mute; stopAll(true); const S=scn[curV]; if(S) S.quiet=true; if(curV==="kado"&&!kadoPaused){ kadoPaused=true; const ak=$("#autoKado"); if(ak) ak.textContent="▶ Putar animasi"; kadoAuto(false,true); } }
