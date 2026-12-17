@@ -313,6 +313,11 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
     </div></div>
   </section>
 
+  <section class="view" id="v-snowman">
+    <h1 style="text-align:center">Snowman</h1>
+    <div id="snowBox" style="text-align:center"><p class="muted">Memuat foto…</p></div>
+  </section>
+
   <section class="view" id="v-foto">
     <h1>Bingkai foto</h1>
     <p class="sub">Ambil atau pilih foto, bingkai Natal langsung terpasang. Foto hanya diproses di HP ini, tidak diunggah ke mana pun.</p>
@@ -386,7 +391,7 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
       </div>
       <details class="card jcard" id="remoteBox">
         <summary class="jt">Kontrol proyektor lainnya</summary>
-        <div class="bgrid"><button data-rv="beranda">Skor</button><button data-rv="rundown">Rundown</button><button data-rv="" class="bg">Acara sekarang</button><button data-rv="penutup">Penutup</button></div>
+        <div class="bgrid"><button data-rv="beranda">Skor</button><button data-rv="rundown">Rundown</button><button data-rv="" class="bg">Acara sekarang</button><button data-rv="penutup">Penutup</button><button data-rv="snowman">Snowman</button></div>
         <p class="jlab">Video</p>
         <div class="bgrid" id="rVidBtns"></div>
         <p class="jlab">Di layar sekarang</p>
@@ -646,7 +651,7 @@ function clockItem(){
 const currentId = () => state.current || clockItem();
 
 // ====== NAV ======
-const VIEWS=[["beranda","Skor"],["rundown","Rundown"],["opening","Video"],["jeda","Jeda"],...GAMES.map(g=>[g.id,g.title]),["kado","Tukar Kado"],["juara","Juara"],["penutup","Penutup"],["foto","Bingkai foto"],["cek","Cek"],["juri","Juri"]];
+const VIEWS=[["beranda","Skor"],["rundown","Rundown"],["opening","Video"],["jeda","Jeda"],...GAMES.map(g=>[g.id,g.title]),["kado","Tukar Kado"],["juara","Juara"],["penutup","Penutup"],["foto","Bingkai foto"],["snowman","Snowman"],["cek","Cek"],["juri","Juri"]];
 $("#nav").innerHTML=VIEWS.map(([id,l])=>`<a href="#${id}" data-v="${id}" class="${id==="juri"?"jr":""}">${l}</a>`).join("");
 let curV=null;
 function show(){
@@ -664,17 +669,20 @@ function show(){
   window.scrollTo(0,0);
 }
 addEventListener("hashchange",show);
+/* Dan 17 Des: menu Snowman, foto privat (link sementara setelah PIN, sama seperti foto Natal) */
+async function snowShow(){ const box=document.getElementById("snowBox"); if(!box) return; if(vidUrls&&!vidUrls.snowman) vidExp=0; const ok=await vidReady().catch(()=>false); const u=ok&&vidUrls&&vidUrls.snowman; const h=u?`<img src="${esc(u)}" alt="Snowman" style="max-width:100%;max-height:calc(100vh - 190px);border-radius:24px;box-shadow:0 18px 50px rgba(43,33,25,.28)">`:`<p class="muted">Foto terkunci. Masukkan PIN di menu Video atau Cek proyektor dulu.</p>`; if(box.dataset.u!==String(u)){ box.dataset.u=String(u); box.innerHTML=h; } }
+addEventListener("hashchange",()=>{ if(location.hash==="#snowman") snowShow(); }); setTimeout(()=>{ if(location.hash==="#snowman") snowShow(); },1500);
 // ====== VIDEO ======
 const VIDS={opening:{t:"Opening"},transisi:{t:"Transisi Games"},transisi_anak:{t:"Transisi Anak"}};
 const vidEl=$("#vid"); let vidCur=null, vidUrls=null, vidExp=0, vidPend=null;
 let vpin=null; try{ vpin=localStorage.getItem("icare_vpin"); }catch(e){}
 // Video disimpan privat di Supabase; link sementara hanya diberikan setelah PIN juri cocok
-async function vidLoad(p){ if(mode==="demo"){ if(p!=="1234") throw new Error("PIN salah"); vidUrls={opening:"video/opening.mp4",transisi:"video/transisi.mp4",transisi_anak:"video/transisi_anak.mp4",foto2023:"foto/2023.jpg",foto2024:"foto/2024.jpg",foto2025:"foto/2025.jpg"}; vidExp=Date.now()+864e5; return; }
+async function vidLoad(p){ if(mode==="demo"){ if(p!=="1234") throw new Error("PIN salah"); vidUrls={opening:"video/opening.mp4",transisi:"video/transisi.mp4",transisi_anak:"video/transisi_anak.mp4",foto2023:"foto/2023.jpg",foto2024:"foto/2024.jpg",foto2025:"foto/2025.jpg",snowman:"foto/snowman.jpg"}; vidExp=Date.now()+864e5; return; }
   const r=await fetch(SUPABASE_URL+"/functions/v1/video",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},body:JSON.stringify({pin:p})});
   const j=await r.json().catch(()=>({})); if(!r.ok||!j.urls) throw new Error(j.error||("Gagal "+r.status)); vidUrls=j.urls; vidExp=Date.now()+(j.ttl||43200)*1000-6e5; }
 async function vidReady(){ if(vidUrls&&Date.now()<vidExp) return true; const p=vpin||pin; if(!p) return false; try{ await vidLoad(p); return true; }catch(e){ if(/PIN/.test(e.message)&&p===vpin){ vpin=null; try{ localStorage.removeItem("icare_vpin"); }catch(er){} } return false; } }
 function vidLockUI(){ const lock=!(vidUrls&&Date.now()<vidExp)&&!(vpin||pin); $("#vidLock").classList.toggle("hidden",!lock); $("#vidWrap").classList.toggle("hidden",lock); $("#vidBtns").classList.toggle("hidden",lock); }
-function vidNav(){ ["opening","jeda","penutup","cek"].forEach(v=>{ const a=document.querySelector(`nav a[data-v="${v}"]`); if(a) a.classList.toggle("vhide",!(pin||vpin||AU.fol)); }); }
+function vidNav(){ ["opening","jeda","penutup","cek","snowman"].forEach(v=>{ const a=document.querySelector(`nav a[data-v="${v}"]`); if(a) a.classList.toggle("vhide",!(pin||vpin||AU.fol)); }); }
 $("#vidForm").onsubmit=async e=>{ e.preventDefault(); const p=$("#vidPin").value.trim(); if(!p) return; $("#vidMsg").textContent="Memeriksa…";
   try{ await vidLoad(p); vpin=p; try{ localStorage.setItem("icare_vpin",p); }catch(er){} $("#vidPin").value=""; $("#vidMsg").textContent=""; vidLockUI(); vidNav(); if(vidPend){ const k=vidPend; vidPend=null; vidPlay(k); } }
   catch(er){ $("#vidMsg").textContent=/PIN/.test(er.message)?"PIN salah. Coba lagi.":"Gagal membuka video: "+er.message; } };
@@ -1168,7 +1176,7 @@ $("#jGames").onclick=$("#remoteBox").onclick=$("#jSet").onclick=e=>{ const b=e.t
   const key=b.dataset.add||b.dataset.kid||""; if(key&&lastTap.k===key&&Date.now()-lastTap.t<400){ toast("Tombol ditekan dua kali, diabaikan"); return; } lastTap={k:key,t:Date.now()};
   if(b.dataset.tturn){ const sd=b.dataset.tturn, q=tqNext(sd); if(q>5){ toast("Tim ini sudah 5 soal"); return; } act("set_remote",{p_patch:{tturn:sd}},`Giliran Tim ${sd==="suami"?"Suami":"Istri"} · soal ${q}`); if((state.q||1)!==q) act("set_q",{p_q:q}); return; }
   if(b.dataset.q){ act("set_q",{p_q:+b.dataset.q},"Soal "+b.dataset.q); return; }
-  if(b.dataset.rv!==undefined){ act("set_remote",{p_patch:{view:b.dataset.rv||null,vt:Date.now()}},b.dataset.rv==="beranda"?"Proyektor: skor":b.dataset.rv==="penutup"?"Proyektor: penutup":b.dataset.rv==="cek"?"Proyektor: cek proyektor":b.dataset.rv==="rundown"?"Proyektor: rundown":"Proyektor: acara sekarang"); return; }
+  if(b.dataset.rv!==undefined){ act("set_remote",{p_patch:{view:b.dataset.rv||null,vt:Date.now()}},b.dataset.rv==="beranda"?"Proyektor: skor":b.dataset.rv==="penutup"?"Proyektor: penutup":b.dataset.rv==="cek"?"Proyektor: cek proyektor":b.dataset.rv==="rundown"?"Proyektor: rundown":b.dataset.rv==="snowman"?"Proyektor: Snowman":"Proyektor: acara sekarang"); return; }
   if(b.dataset.mute){ $("#jbMute").click(); return; }
   if(b.dataset.rscroll!==undefined){ act("set_remote",{p_patch:{sc:+b.dataset.rscroll,sn:Date.now()}},+b.dataset.rscroll===0?"Proyektor kembali ke atas":"Proyektor digulir"); return; }
   if(b.dataset.rvid){ const k=b.dataset.rvid; if(k==="stop") act("set_remote",{p_patch:{vcmd:"stop",vn:Date.now(),view:null,vt:Date.now()}},"Video dihentikan"); else act("set_remote",{p_patch:{vcmd:"play",vid:k,vn:Date.now(),view:"opening",vt:Date.now()}},"Proyektor: putar "+VIDS[k].t); return; }
