@@ -833,7 +833,7 @@ function stageSync(){ const g=curV, G=GX(g); const proj=isProj()&&document.body.
   if(G.countdown){ // Telepati
     const w=state.word, bd=boardOn()&&!w&&!slotOn, sh=slotOn||!!w||bd; if(!sh){ stageSet(false); return; }
     const sb=$("#sgB"); sb.classList.toggle("hidden",!bd); if(!bd&&sb._on){ catRevStop(sb); sb.dataset.h=""; sb._cat=null; sb.classList.add("chosen"); } $("#sgMid").classList.toggle("hidden",bd); $("#stage").classList.remove("warn");
-    if(bd){ stageSet(true); stg.mode="board"; setT("#sgK","Telepathy Runningman · Soal "+(state.q||1)+"/5"); const cats=[...new Set(words.map(x=>x.cat))]; const html=cats.map((c,i)=>`<div class="qt ${c===state.cat?"sel":""}"><b>${i+1}</b><span>${esc(c)}</span></div>`).join(""); if(sb.dataset.h!==html){ sb.innerHTML=html; sb.dataset.h=html; } sb.classList.toggle("many",cats.length>9);
+    if(bd){ stageSet(true); stg.mode="board"; { const tn=tTurn(); setT("#sgK",tn.side?`Tim ${tn.side==="suami"?"Suami":"Istri"} · Soal ${tn.q}/5`:"Telepathy Runningman"); } const cats=[...new Set(words.map(x=>x.cat))]; const html=cats.map((c,i)=>`<div class="qt ${c===state.cat?"sel":""}"><b>${i+1}</b><span>${esc(c)}</span></div>`).join(""); if(sb.dataset.h!==html){ sb.innerHTML=html; sb.dataset.h=html; } sb.classList.toggle("many",cats.length>9);
       catWatch(sb,cats,"#sgSub"); if(!state.cat){ setT("#sgSub","Pilih kategori"); return; }
       if(!sb._on) setT("#sgSub","Kategori "+state.cat+" · menunggu acak kata…"); return; }
     stageSet(true); setT("#sgK",state.cat?"Kategori "+state.cat:"Telepathy Runningman"); setT("#sgT","");
@@ -992,6 +992,10 @@ $("#rollBtn").onclick=()=>{ const n=1+Math.floor(Math.random()*6); const b=$("#d
 drawCircle();
 
 // ====== RENDER ======
+/* Telepathy (Dan 17 Des): Tim Suami 5 soal dulu, lalu Tim Istri 5 soal. Nomor soal otomatis per tim. */
+function tqDone(side){ const ks=new Set(scores.filter(r=>!r.voided&&r.game==="telepathy"&&r.side===side).map(r=>r.kid)); try{ (sq||[]).forEach(x=>{ if(x.args&&x.args.p_game==="telepathy"&&x.args.p_side===side) ks.add(x.args.p_kid); }); }catch(e){} return ks; }
+function tqNext(side){ const d=tqDone(side); for(let q=1;q<=5;q++) if(!d.has("Soal "+q)) return q; return 6; }
+function tTurn(){ const s=tqNext("suami"); if(s<=5) return {side:"suami",q:s}; const i=tqNext("istri"); if(i<=5) return {side:"istri",q:i}; return {side:null,q:5}; }
 function gameScore(id){ return {s:sum(r=>r.game===id&&r.side==="suami"), i:sum(r=>r.game===id&&r.side==="istri")}; }
 const isHdr=x=>/^#/.test(String(x).trim());
 function kidGroups(){ const out=[]; let cur=null; (state.kids||[]).forEach(x=>{ const t=String(x).trim(); if(isHdr(t)){ cur={g:t.replace(/^#+\s*/,""),names:[]}; out.push(cur); } else { if(!cur){ cur={g:"",names:[]}; out.push(cur); } cur.names.push(t); } }); return out.filter(x=>x.g||x.names.length); }
@@ -1074,7 +1078,7 @@ $("#rstBtn").onclick=()=>{ if($("#rstIn").value.trim()!=="RESET"){ toast("Ketik 
 $("#jGames").innerHTML=GAMES.map(g=>{
   if(g.nq){ const ppl=side=>[0,1,2,3,4,5,6,7].map(n=>`<button class="${n?(side==="suami"?"bs":"bi"):""}" data-add="${g.id}|${side}|${n}">${n} orang</button>`).join("");
     return `<div class="card"><h3>${g.title}</h3><div class="jrow"><button class="mutebtn" data-mute="1">Matikan suara proyektor</button><button class="mutebtn" data-rreplay="1">Putar ulang aturan</button></div><p class="muted" style="margin:0">${g.scoring}</p>
-    <div class="jrow" id="qrow">${Array.from({length:g.nq},(_,i)=>`<button data-q="${i+1}">Soal ${i+1}</button>`).join("")}</div>
+    <div class="jrow hidden" id="qrow">${Array.from({length:g.nq},(_,i)=>`<button data-q="${i+1}">Soal ${i+1}</button>`).join("")}</div><div id="tTurn" style="font:700 20px Outfit;margin:8px 0 4px;padding:10px 14px;border-radius:14px;background:#22372b;color:#ffe6b0;text-align:center"></div>
     <div class="wsec" data-ws="1"><div class="wh"><span class="wn">1</span><div>Pilih kategori<small>Dipilih tim yang maju. Langsung tampil di proyektor, kata masih rahasia.</small></div></div>
       <div class="cats" id="catRow"></div>
       <div class="jrow" style="display:none"><button data-board="1" id="boardBtn">Tampilkan papan kategori</button></div>
@@ -1085,9 +1089,10 @@ $("#jGames").innerHTML=GAMES.map(g=>{
       <div class="jrow"><button data-bmenu="1" style="flex:1 1 100%">↩ Selesai peragakan, kembali ke papan kategori</button></div>
       <label class="cdph"><input type="checkbox" id="cdHold"> Tahan hitungan: saya tekan "Mulai hitung 1-2-3" sendiri</label>
       <div class="timerbig sm" data-tm="${g.id}"></div>${tctrl(g.id)}</div>
-    <div class="wsec" data-ws="3"><div class="wh"><span class="wn">3</span><div>Beri poin<small>Berapa orang yang gayanya sama? Lalu pindah ke soal berikutnya.</small></div></div>
-      <p style="margin:8px 0 0;font-weight:700">Tim Suami</p><div class="jrow">${ppl("suami")}</div>
-      <p style="margin:6px 0 0;font-weight:700">Tim Istri</p><div class="jrow">${ppl("istri")}</div></div>
+    <div class="wsec" data-ws="3"><div class="wh"><span class="wn">3</span><div>Beri poin<small>Berapa orang yang gayanya sama? Soal pindah otomatis. Tim Suami 5 soal dulu, lalu Tim Istri 5 soal.</small></div></div>
+      <p style="margin:8px 0 0;font-weight:700" id="tlS">Tim Suami</p><div class="jrow" id="trS">${ppl("suami")}</div>
+      <p style="margin:6px 0 0;font-weight:700" id="tlI">Tim Istri</p><div class="jrow" id="trI">${ppl("istri")}</div>
+      <details class="wmore" id="tEdit"><summary>Edit skor (kalau salah isi)</summary><p class="muted" style="margin:6px 0;font-size:14px">Pilih angka yang benar. Skor lama otomatis diganti.</p><div id="tEditGrid"></div></details></div>
     <details class="wmore"><summary>Pilih kata manual atau sembunyikan kata</summary>
       <p class="muted" style="margin:8px 0 0;font-size:14px">Cadangan kalau tidak mau diacak. Kata yang sudah keluar dicoret dan tidak ikut diacak lagi.</p>
       <div class="wgrid" id="wordGrid"></div>
@@ -1134,7 +1139,7 @@ $("#jGames").insertAdjacentHTML("beforebegin",`<details class="card teamrow" id=
 { const tb=$("#teamBox"); let tv=null; try{ tv=localStorage.getItem("icare_team"); }catch(e){} if(!tv) tb.open=true; teamLbl(); }
 function teamLbl(){ const e=$("#teamNow"); if(!e) return; const t=document.body.dataset.team; e.textContent=t==="suami"?"Tim Suami":t==="istri"?"Tim Istri":"Semua tim"; }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-opteam]"); if(!b) return; setTeam(b.dataset.opteam); teamLbl(); { const tb=$("#teamBox"); if(tb) tb.open=false; } toast(b.dataset.opteam==="all"?"HP ini: semua tim":"HP ini khusus "+(b.dataset.opteam==="suami"?"Tim Suami":"Tim Istri")); });
-let lastTap={k:"",t:0}, undoId=null, undoH=null;
+let tLockT={}; let lastTap={k:"",t:0}, undoId=null, undoH=null;
 const conf={k:null,t:0,b:null};
 function sure(b,key,ask){ const now=Date.now(); if(conf.k===key&&now-conf.t<4000){ if(conf.b&&conf.b.dataset.ot){ conf.b.textContent=conf.b.dataset.ot; conf.b.classList.remove("warn"); } conf.k=null; return true; }
   if(conf.b&&conf.b!==b&&conf.b.dataset.ot){ conf.b.textContent=conf.b.dataset.ot; conf.b.classList.remove("warn"); }
@@ -1153,7 +1158,7 @@ async function flushQ(){ if(qBusy||!sq.length||!pin) return; qBusy=true; let sen
   finally{ qBusy=false; } if(sent){ toast(`${sent} skor tertunda berhasil terkirim`); refresh(); } }
 setInterval(flushQ,5000); addEventListener("online",()=>setTimeout(flushQ,500)); setTimeout(()=>{ qUI(); flushQ(); },1500);
 async function scoreAdd(args,msg){ const item={args,msg,cid:newCid(),t:Date.now()}; sq.push(item); qSave();
-  try{ const id=await sendQ(item); sq=sq.filter(x=>x.cid!==item.cid); qSave(); await refresh(); if(args.p_game==="telepathy"&&args.p_kid){ const q=state.q||1; if(["suami","istri"].every(sd=>scores.some(r=>!r.voided&&r.game==="telepathy"&&r.side===sd&&r.kid==="Soal "+q))&&q<5) msg+=` · Soal ${q} lengkap, lanjut Soal ${q+1}`; } undoId=id; undoCid=null; $("#undoTxt").textContent=msg; $("#undo").classList.add("on"); clearTimeout(undoH); undoH=setTimeout(()=>$("#undo").classList.remove("on"),7000); }
+  try{ const id=await sendQ(item); sq=sq.filter(x=>x.cid!==item.cid); qSave(); await refresh(); undoId=id; undoCid=null; $("#undoTxt").textContent=msg; $("#undo").classList.add("on"); clearTimeout(undoH); undoH=setTimeout(()=>$("#undo").classList.remove("on"),7000); }
   catch(e){ if(permErr(e.message)){ sq=sq.filter(x=>x.cid!==item.cid); qSave(); toast(e.message==="PIN salah"?"PIN salah, silakan masuk lagi":"Gagal: "+e.message); if(e.message==="PIN salah"){ pin=null; renderJudge(); } return; }
     undoId=null; undoCid=item.cid; $("#undoTxt").textContent="Sinyal putus: "+msg+" disimpan di HP, dikirim otomatis"; $("#undo").classList.add("on"); clearTimeout(undoH); undoH=setTimeout(()=>$("#undo").classList.remove("on"),7000); } }
 let undoCid=null;
@@ -1194,6 +1199,11 @@ $("#jGames").onclick=$("#remoteBox").onclick=$("#jSet").onclick=e=>{ const b=e.t
   if(b.dataset.kstep){ const t=(state.k_turn||0)+(+b.dataset.kstep); act("set_kado",{p_turn:t,p_total:null},null); return; }
   if(b.dataset.kreset){ act("set_kado",{p_turn:0,p_total:null},"Giliran diulang"); return; }
   if(b.dataset.cp){ const side=b.dataset.cp, el=$("#cp-"+side), n=parseInt(el.value,10), T=side==="suami"?"Suami":"Istri"; if(!(n>=0&&n<=30)){ toast("Isi jumlah gelas (0–30)"); el.focus(); return; } if(n===0){ toast(`Tim ${T}: 0 gelas, tidak ada poin`); el.value=""; return; } el.value=""; scoreAdd({p_game:"cupplate",p_side:side,p_kid:n+" gelas",p_points:2*n},`Tim ${T} ${n} gelas = +${2*n} · Cup & Plate`); return; }
+  if(b.dataset.add&&GBY[b.dataset.add.split("|")[0]].nq){ const [g,side,p]=b.dataset.add.split("|"), T=side==="suami"?"Suami":"Istri", tn=tTurn(), q=tqNext(side);
+    if(q>5){ toast(`Tim ${T} sudah selesai 5 soal. Salah skor? Pakai "Edit skor".`); return; }
+    if(tn.side!==side){ toast(`Sekarang giliran Tim ${tn.side==="suami"?"Suami":"Istri"}.`); return; }
+    if(Date.now()-(tLockT[side]||0)<1500){ toast("Tunggu sebentar, skor sebelumnya sedang disimpan"); return; } tLockT[side]=Date.now();
+    const nx=side==="suami"&&q===5?1:Math.min(q+1,5); scoreAdd({p_game:g,p_side:side,p_kid:"Soal "+q,p_points:+p},`Tim ${T} +${p} · Telepathy soal ${q}`+(q<5?` · lanjut soal ${q+1}`:side==="suami"?" · giliran Tim Istri":" · selesai")); if((state.q||1)!==nx) act("set_q",{p_q:nx}); return; }
   if(b.dataset.add){ const [g,side,p]=b.dataset.add.split("|"); const lbl=GBY[g].nq?`Soal ${state.q||1}`:null;
     if(lbl&&+p>0){ const prev=scores.filter(r=>!r.voided&&r.game===g&&r.side===side&&r.kid===lbl); if(prev.length&&!sure(b,"dup"+b.dataset.add,"Yakin?")){ toast(`Tim ${side==="suami"?"Suami":"Istri"} sudah dapat poin di ${lbl.toLowerCase()}. Lupa pindah soal? Tekan lagi untuk tetap menambah.`); return; } } scoreAdd({p_game:g,p_side:side,p_kid:lbl,p_points:+p},`Tim ${side==="suami"?"Suami":"Istri"} ${+p>0?"+":""}${p} · ${GBY[g].title}${lbl?" "+lbl.toLowerCase():""}`); }
   if(b.dataset.kround){ const g=b.dataset.kround; if(!sure(b,"kr"+g,"Mulai ronde baru? Tekan lagi")) return; const mx=scores.reduce((m,r)=>Math.max(m,r.id||0),0); const kr={...((state.remote&&state.remote.kround)||{}),[g]:mx}; act("set_remote",{p_patch:{kround:kr}},"Ronde baru: Juara 1-3 bisa diisi lagi"); return; }
@@ -1284,7 +1294,15 @@ function renderKids(){ const list=state.kids||[]; const ta=$("#kidsTa"); if(ta&&
     const html=grs.map(gr=>(gr?`<p class="muted" style="margin:8px 0 0;font-weight:700">${esc(gl(gr))}</p>`:"")+`<div class="jrow"><button class="bg big" data-kid="${g}|10|${esc(gr)}">Juara 1 (+10)</button><button class="big" data-kid="${g}|8|${esc(gr)}">Juara 2 (+8)</button><button class="big" data-kid="${g}|6|${esc(gr)}">Juara 3 (+6)</button></div>`).join("");
     if(box.dataset.h!==html){ box.innerHTML=html; box.dataset.h=html; } }); GAMES.forEach(kLock); }
 document.addEventListener("input",e=>{ if(e.target.id==="kidsTa") kidsDirty=true; if(e.target.id&&e.target.id.startsWith("kid-")) renderKids(); });
-function renderJudge(){
+function teleUI(){ const tt=$("#tTurn"); if(!tt) return; const tn=tTurn(); tt.textContent=tn.side?`Giliran Tim ${tn.side==="suami"?"Suami":"Istri"} · Soal ${tn.q}/5`:"Telepathy selesai: kedua tim sudah 5 soal"; tt.style.background=tn.side==="istri"?"#5d2125":"#22372b";
+  [["suami","S"],["istri","I"]].forEach(([sd,k])=>{ const q=tqNext(sd), on=tn.side===sd, row=$("#tr"+k), lb=$("#tl"+k), T=sd==="suami"?"Suami":"Istri"; if(lb) lb.textContent=q>5?`Tim ${T} · selesai 5 soal ✓`:on?`Tim ${T} · Soal ${q}/5`:`Tim ${T} · menunggu giliran`; if(row){ row.style.opacity=on?"":".35"; row.querySelectorAll("button").forEach(x=>x.disabled=!on); } });
+  const g=$("#tEditGrid"); if(g&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tEditGrid"))){ const val=(sd,q)=>{ const r=scores.filter(z=>!z.voided&&z.game==="telepathy"&&z.side===sd&&z.kid==="Soal "+q); return r.length?r.reduce((a,z)=>a+z.points,0):""; };
+    const sel=(sd,q)=>{ const v=val(sd,q); return `<select data-tedit="${sd}|${q}" style="font:600 16px Outfit;padding:6px;border-radius:10px">${v===""?'<option value="" selected>–</option>':""}${[0,1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${v===n?"selected":""}>${n}</option>`).join("")}</select>`; };
+    const html=`<table style="width:100%;border-collapse:collapse;font:600 15px Outfit"><tr><th></th><th>Suami</th><th>Istri</th></tr>${[1,2,3,4,5].map(q=>`<tr><td>Soal ${q}</td><td>${sel("suami",q)}</td><td>${sel("istri",q)}</td></tr>`).join("")}</table>`; if(g.dataset.h!==html){ g.innerHTML=html; g.dataset.h=html; } } }
+document.addEventListener("change",async e=>{ const t=e.target; if(!t.dataset||!t.dataset.tedit) return; const [sd,q]=t.dataset.tedit.split("|"), v=t.value; if(v==="") return; const T=sd==="suami"?"Suami":"Istri";
+  const old=scores.filter(z=>!z.voided&&z.game==="telepathy"&&z.side===sd&&z.kid==="Soal "+q); t.disabled=true;
+  try{ for(const r of old) await api.rpc("void_score",{p_pin:pin,p_id:r.id}); await api.rpc("add_score3",{p_pin:pin,p_game:"telepathy",p_side:sd,p_kid:"Soal "+q,p_points:+v,p_cid:newCid()}); toast(`Skor diperbaiki: Tim ${T} soal ${q} = ${v}`); }catch(er){ toast("Gagal: "+er.message); } t.disabled=false; refresh(); });
+function renderJudge(){ try{ teleUI(); }catch(e){}
   const on=!!pin; $("#pinGate").classList.toggle("hidden",on); $("#judge").classList.toggle("hidden",!on); if(!on) return;
   { const r=state.remote||{}; const rb=$("#rNarBtn"); if(rb){ rb.textContent="Narasi proyektor: "+(r.nar?"nyala":"mati"); rb.classList.toggle("bg",!!r.nar); } const rs=$("#rStat"); if(rs) rs.textContent="Proyektor sekarang: "+(r.view==="beranda"?"Skor":r.view==="rundown"?"Rundown":r.view==="opening"?"Video":r.view==="penutup"?"Penutup":"acara yang dipilih"); }
   $("#curSel").value=state.current||""; const kti=$("#kTot"); if(kti&&document.activeElement!==kti) kti.value=state.k_total||20;
