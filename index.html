@@ -766,7 +766,7 @@ function sfxLoad(){ const c=AU.ctx; if(!c||!AUD_LOCAL) return; ["step","score","
 function sfx(n,fb,vol=1,t0=0){ if(!AU.snd||!isProj()||curV==="juri") return; const c=ac(); if(!c) return; const b=SFXB[n]; if(!b){ sfxLoad(); if(fb) fb(); return; } try{ const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; g.gain.value=vol; s.connect(g); g.connect(bus(c)); s.start(c.currentTime+t0+.01); }catch(e){ if(fb) fb(); } }
 const SFX={ step:()=>sfx("step",()=>bell(1318.5,0,.04,1.1),.8), score:()=>sfx("score",()=>{ bell(784,0,.09); bell(1174.7,.13,.09); }), tick:()=>sfx("tick",()=>bell(1568,0,.035,.3),.7),
   end:()=>sfx("end",()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2))), chime:()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2)), reveal:()=>sfx("reveal",()=>[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>bell(f,i*.17,.1,2.6))),
-  spin:()=>sfx("spin",null,.8), page:()=>sfx("whoosh",()=>bell(1318.5,0,.025,.8)), /* Dan 17 Des: ganti langkah narasi = whoosh lembut */ slot:()=>sfx("slot",()=>{ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); }) };
+  spin:()=>sfx("spin",null,.8), page:()=>{}, /* Dan 17 Des: ganti langkah narasi tanpa efek suara (whoosh disimpan: sfx("whoosh")) */ slot:()=>sfx("slot",()=>{ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); }) };
 let idVoice=null; const hasTTS="speechSynthesis" in window;
 let mVoice=null, fVoice=null;
 function pickVoice(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang)); idVoice=vs.find(v=>/google/i.test(v.name))||vs[0]||null;
@@ -886,9 +886,9 @@ function showRules(id){ if(GBY[id]&&GBY[id].nq&&state.board&&!ruleOv){ ruleOv=tr
 function startScene(id){ stopScene(id); scn[id]={n:0,paused:false,tok:0}; advance(id); const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="⏸ Jeda animasi"; }
 function advance(id){ const S=scn[id]; if(!S||S.paused) return; if(GBY[id].nq&&boardOn()){ hush(); const tk=++S.tok; S.h=setTimeout(()=>{ if(scn[id]===S&&S.tok===tk&&!S.paused&&curV===id) advance(id); },1500); return; } const n=S.n%GBY[id].steps.length+1; if(state.t_game===id&&state.t_end&&tLeft(id)>0) S.quiet=true; setStep(id,n); if(!S.quiet) SFX.page(); const tok=++S.tok;
   const go=()=>{ if(scn[id]===S&&S.tok===tok&&!S.paused&&curV===id){ if(n>=GBY[id].steps.length){ S.done=true; if(GBY[id].nq&&ruleOv){ ruleOv=false; try{ render(); }catch(e){} } return; } advance(id); } }; // aturan cukup diputar 1x (Dan 16 Des); ulang lewat "Putar ulang aturan"
-  const t0=Date.now(), MIN=GBY[id].fast?4300:4600, after=gap=>{ S.h=setTimeout(go,Math.max(gap,MIN-(Date.now()-t0))); };
+  const t0=Date.now(), MIN=GBY[id].fast?3400:3600, /* Dan 17 Des: jeda antar langkah dipersingkat */ after=gap=>{ S.h=setTimeout(go,Math.max(gap,MIN-(Date.now()-t0))); };
   if(S.quiet){ S.h=setTimeout(go,GBY[id].fast?4000:4600); return; }
-  if(AU.nar){ const g=GBY[id]; if(g.voice) sayLines(g.voice[n-1],()=>after(g.fast?500:1200),g.fast||1); else say(g.steps[n-1],()=>after(1200)); } else S.h=setTimeout(go,GBY[id].fast?4000:4600); }
+  if(AU.nar){ const g=GBY[id]; if(g.voice) sayLines(g.voice[n-1],()=>after(g.fast?400:700),g.fast||1); else say(g.steps[n-1],()=>after(700)); } else S.h=setTimeout(go,GBY[id].fast?4000:4600); }
 function stopScene(id){ const S=scn[id]; if(S){ clearTimeout(S.h); S.tok++; S.paused=true; } }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-pause],[data-replay],.steps li"); if(!t) return;
@@ -979,7 +979,7 @@ function kadoAuto(on,keep){ clearTimeout(kadoH); kadoTok++; if(!keep||kadoI>=KSE
 function kadoNext(){ if(kadoPaused||curV!=="kado") return; if(kadoI+1>=KSEQ.length){ kadoPaused=true; const ak=$("#autoKado"); if(ak) ak.textContent="▶ Putar animasi"; return; } kadoI=(kadoI+1)%KSEQ.length; const st=KSEQ[kadoI]; const tok=++kadoTok; let txt;
   if(typeof st==="number"){ if(kadoI===4){ const gl=document.getElementById("giftLayer"); if(gl) gl.style.opacity=1; } kadoN=st; playFace(st); txt=faceText(st); } else { playIntro(st); txt=INTRO[st]; } SFX.page();
   const go=()=>{ if(tok===kadoTok&&!kadoPaused&&curV==="kado") kadoNext(); };
-  const t0=Date.now(); if(AU.nar) say(txt,()=>{ kadoH=setTimeout(go,Math.max(1400,4000-(Date.now()-t0))); }); else kadoH=setTimeout(go,typeof st==="number"?4000:4600); }
+  const t0=Date.now(); if(AU.nar) say(txt,()=>{ kadoH=setTimeout(go,Math.max(700,3200-(Date.now()-t0))); }); else kadoH=setTimeout(go,typeof st==="number"?4000:4600); }
 const faceText=n=>`Angka ${n}. ${DICE[n-1].t}. ${DICE[n-1].d}`;
 $("#autoKado").onclick=()=>{ kadoPaused=!kadoPaused; $("#autoKado").textContent=kadoPaused?"▶ Putar animasi":"⏸ Jeda animasi"; if(kadoPaused) hush(); kadoAuto(!kadoPaused,true); };
 $("#faces").onclick=e=>{ const f=e.target.closest(".face"); if(!f) return; kadoPaused=true; $("#autoKado").textContent="▶ Putar animasi"; clearTimeout(kadoH); kadoTok++; playFace(+f.dataset.face); SFX.step(); say(faceText(+f.dataset.face)); };
