@@ -75,7 +75,8 @@ body.pres .jeda,body.pres .closing{min-height:calc(100vh - 60px)}
 #stage .sgrow{display:flex;align-items:center;justify-content:center;gap:4vw;width:100%}
 #stage .sgt{font:700 clamp(110px,17vw,300px)/1 Orbitron,Outfit,monospace;color:#e9c47a;text-shadow:0 0 40px rgba(233,196,122,.35);transition:color .3s}
 #stage .sgt.txt{font:600 clamp(70px,9vw,170px)/1 'Cormorant Garamond',serif}
-#stage.warn .sgt{color:#ff6b5e;animation:sgpulse 1s ease-in-out infinite}@keyframes sgpulse{50%{transform:scale(1.06);text-shadow:0 0 60px rgba(255,107,94,.6)}}
+#stage.warn .sgt{color:#ff6b5e;animation:sgpulse 1s ease-in-out infinite}@keyframes sgpulse{50%{text-shadow:0 0 70px rgba(255,107,94,.85)}}
+.tdg{display:inline-block;width:.86em;text-align:center}.tdc{display:inline-block;width:.42em;text-align:center} /* Dan 17 Des: angka timer lebar tetap, supaya layar tidak goyang */
 #stage .sgs{min-width:14vw;text-align:center;border-radius:24px;padding:2vh 1.5vw;background:#2f4a3a}#stage .sgs.i{background:#7a2e32}#stage .sgs b{display:block;font:700 clamp(56px,7vw,130px)/1.1 Outfit,sans-serif;color:#ffe6b0}#stage .sgs span{font:600 clamp(14px,1.4vw,22px) Outfit}
 #stage .sgsub{font:500 clamp(18px,2vw,32px) Outfit;color:#f3e6cf;min-height:1.3em}
 #stage .sgw{font:600 clamp(80px,11vw,210px)/1.05 'Cormorant Garamond',serif;text-align:center;max-width:92vw}
@@ -837,7 +838,7 @@ function stageSync(){ const g=curV, G=GX(g); const proj=isProj()&&document.body.
   // game dengan timer
   if(!(run&&(l>0||recentEnd||stg.hideKey!==key))){ stageSet(false); return; } // waktu habis: tetap di layar skor sampai juri pindah acara / putar ulang aturan (Dan 16 Des)
   $("#sgB").classList.add("hidden"); $("#sgMid").classList.remove("hidden"); stageSet(true); stg.mode="timer"; setT("#sgW",""); setT("#sgC",""); setT("#sgK",g==="kado"?"Tukar Kado":GBY[g].title);
-  const t=l>0?mmss(l):"Waktu habis!"; const te=$("#sgT"); setT("#sgT",t); te.classList.toggle("txt",l===0);
+  const t=l>0?mmss(l):"Waktu habis!"; const te=$("#sgT"); tDigits(te,t); te.classList.toggle("txt",l===0);
   $("#stage").classList.toggle("warn",l>0&&l<=10);
   setT("#sgSub",g==="kado"?((state.k_turn||0)?`Giliran ${state.k_turn} / ${state.k_total||20}`:""):(GBY[g].kind==="anak"?"Dinilai per anak · hadiah khusus anak":"Skor game ini")); }
 setInterval(stageSync,200);
@@ -904,7 +905,7 @@ function cdTrack(){ const id=state.t_game; if(!id||!GX(id)||!GX(id).countdown||!
 function tLeft(id){ if(state.t_game!==id) return dur(id); if(state.t_end&&GX(id).countdown&&cdLoc.key===state.t_end) return Math.max(0,Math.ceil(dur(id)-(Date.now()-cdLoc.t0)/1000)); if(state.t_end) return Math.max(0,Math.ceil((Date.parse(state.t_end)-Date.now())/1000)); return state.t_left ?? dur(id); }
 const mmss = n => `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`;
 function tickTimers(){ document.querySelectorAll("[data-tm]").forEach(el=>{ const id=el.dataset.tm, l=tLeft(id), run=state.t_game===id&&!!state.t_end;
-  const cd=GX(id).countdown; const txt = cd ? (run&&(state.word||l>0) ? (l>0 ? String(dur(id)+1-l) : "Peragakan!") : "1 · 2 · 3") : ((run&&l===0) ? "Waktu habis!" : mmss(l)); if(el.textContent!==txt) el.textContent=txt; el.classList.toggle("txt",txt.length>5); el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
+  const cd=GX(id).countdown; const txt = cd ? (run&&(state.word||l>0) ? (l>0 ? String(dur(id)+1-l) : "Peragakan!") : "1 · 2 · 3") : ((run&&l===0) ? "Waktu habis!" : mmss(l)); tDigits(el,txt); el.classList.toggle("txt",txt.length>5); el.classList.toggle("end",run&&l===0); el.classList.toggle("run",run&&l>0); });
   document.querySelectorAll(".tctrl").forEach(c=>c.classList.toggle("hidden",!pin)); }
 const lastL={};
 const SLOT_MS=2400; let prevWord, wInit=false, slotOn=false;
@@ -916,6 +917,7 @@ function runSlot(final){ const el=$("#wordBig"); if(!el) return; slotOn=true; co
   setTimeout(()=>{ slotOn=false; el.classList.remove("roll"); el.textContent=final; el.classList.add("landed"); if(isProj()) SFX.slot(); setTimeout(()=>{ if(state.word===final&&curV==="telepathy") sayCount(final); },450); render(); },SLOT_MS); }
 const CNT=["Satu","Dua","Tiga","Empat","Lima"];
 function isProj(){ return AU.fol||matchMedia("(min-width:1024px)").matches; }
+function tDigits(el,t){ if(!el||(el._td===t&&el.textContent===t)) return; el._td=t; if(/^\d{1,2}:\d\d$|^\d{1,2}$/.test(t)) el.innerHTML=[...t].map(c=>c===":"?'<span class="tdc">:</span>':`<span class="tdg">${c}</span>`).join(""); else el.textContent=t; }
 function setTeam(t){ t=t==="suami"||t==="istri"?t:"all"; try{ localStorage.setItem("icare_team",t); }catch(e){} if(t==="all") delete document.body.dataset.team; else document.body.dataset.team=t; document.querySelectorAll("[data-opteam]").forEach(x=>x.classList.toggle("on",x.dataset.opteam===t)); }
 let cdPhone=false; // dimatikan: suara hanya dari laptop proyektor, supaya tidak dobel dengan 2 HP operator
 function sayCount(t){ if(!AU.snd||!(isProj()||cdPhone)) return; if(CLIP[t]&&playClip(t,null,()=>sayCountTTS(t))) return; sayCountTTS(t); }
