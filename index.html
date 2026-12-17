@@ -762,11 +762,11 @@ window.__snd=()=>({bus:AU.bus,musOn,clip:!!(curA&&!curA.paused),quiet:!!(scn[cur
 function stopAll(keepVid){ hush(); cutSfx(); musOn=false; clearTimeout(musH); musStop(); if(!keepVid) vidStop(); }
 /* Efek suara ElevenLabs (Dan 17 Des): file audio/sfx_*.mp3 diputar lewat AU.bus (ikut mute/cutSfx); lonceng lama jadi cadangan */
 const SFXB={}, SFXL={};
-function sfxLoad(){ const c=AU.ctx; if(!c||!AUD_LOCAL) return; ["step","score","tick","end","reveal","slot","spin"].forEach(n=>{ if(SFXL[n]) return; SFXL[n]=1; fetch(AUD_LOCAL+"sfx_"+n+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(buf=>{ SFXB[n]=buf; }).catch(()=>{ SFXL[n]=0; }); }); }
+function sfxLoad(){ const c=AU.ctx; if(!c||!AUD_LOCAL) return; ["step","score","tick","end","reveal","slot","spin","whoosh"].forEach(n=>{ if(SFXL[n]) return; SFXL[n]=1; fetch(AUD_LOCAL+"sfx_"+n+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(buf=>{ SFXB[n]=buf; }).catch(()=>{ SFXL[n]=0; }); }); }
 function sfx(n,fb,vol=1,t0=0){ if(!AU.snd||!isProj()||curV==="juri") return; const c=ac(); if(!c) return; const b=SFXB[n]; if(!b){ sfxLoad(); if(fb) fb(); return; } try{ const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; g.gain.value=vol; s.connect(g); g.connect(bus(c)); s.start(c.currentTime+t0+.01); }catch(e){ if(fb) fb(); } }
 const SFX={ step:()=>sfx("step",()=>bell(1318.5,0,.04,1.1),.8), score:()=>sfx("score",()=>{ bell(784,0,.09); bell(1174.7,.13,.09); }), tick:()=>sfx("tick",()=>bell(1568,0,.035,.3),.7),
   end:()=>sfx("end",()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2))), chime:()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2)), reveal:()=>sfx("reveal",()=>[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>bell(f,i*.17,.1,2.6))),
-  spin:()=>sfx("spin",null,.8), slot:()=>sfx("slot",()=>{ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); }) };
+  spin:()=>sfx("spin",null,.8), page:()=>sfx("whoosh",()=>bell(1318.5,0,.025,.8)), /* Dan 17 Des: ganti langkah narasi = whoosh lembut */ slot:()=>sfx("slot",()=>{ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); }) };
 let idVoice=null; const hasTTS="speechSynthesis" in window;
 let mVoice=null, fVoice=null;
 function pickVoice(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang)); idVoice=vs.find(v=>/google/i.test(v.name))||vs[0]||null;
@@ -884,7 +884,7 @@ function setStep(id,n){ const g=GBY[id], s=$("#sc-"+id); let c="scene on"+n; for
 let ruleOv=false, ruleKey=null; const boardOn=()=>!!state.board&&!ruleOv;
 function showRules(id){ if(GBY[id]&&GBY[id].nq&&state.board&&!ruleOv){ ruleOv=true; render(); } }
 function startScene(id){ stopScene(id); scn[id]={n:0,paused:false,tok:0}; advance(id); const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="⏸ Jeda animasi"; }
-function advance(id){ const S=scn[id]; if(!S||S.paused) return; if(GBY[id].nq&&boardOn()){ hush(); const tk=++S.tok; S.h=setTimeout(()=>{ if(scn[id]===S&&S.tok===tk&&!S.paused&&curV===id) advance(id); },1500); return; } const n=S.n%GBY[id].steps.length+1; if(state.t_game===id&&state.t_end&&tLeft(id)>0) S.quiet=true; setStep(id,n); if(!S.quiet) SFX.step(); const tok=++S.tok;
+function advance(id){ const S=scn[id]; if(!S||S.paused) return; if(GBY[id].nq&&boardOn()){ hush(); const tk=++S.tok; S.h=setTimeout(()=>{ if(scn[id]===S&&S.tok===tk&&!S.paused&&curV===id) advance(id); },1500); return; } const n=S.n%GBY[id].steps.length+1; if(state.t_game===id&&state.t_end&&tLeft(id)>0) S.quiet=true; setStep(id,n); if(!S.quiet) SFX.page(); const tok=++S.tok;
   const go=()=>{ if(scn[id]===S&&S.tok===tok&&!S.paused&&curV===id){ if(n>=GBY[id].steps.length){ S.done=true; if(GBY[id].nq&&ruleOv){ ruleOv=false; try{ render(); }catch(e){} } return; } advance(id); } }; // aturan cukup diputar 1x (Dan 16 Des); ulang lewat "Putar ulang aturan"
   const t0=Date.now(), MIN=GBY[id].fast?4300:4600, after=gap=>{ S.h=setTimeout(go,Math.max(gap,MIN-(Date.now()-t0))); };
   if(S.quiet){ S.h=setTimeout(go,GBY[id].fast?4000:4600); return; }
@@ -894,7 +894,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-pause],[data-replay],.steps li"); if(!t) return;
   if(t.dataset.pause){ const id=t.dataset.pause, S=scn[id]; if(!S) return; S.paused=!S.paused; t.textContent=S.paused?"▶ Lanjut":"⏸ Jeda animasi"; if(S.paused){ clearTimeout(S.h); S.tok++; hush(); } else advance(id); }
   if(t.dataset.replay){ hush(); stg.hideKey=state.t_end||""; showRules(t.dataset.replay); startScene(t.dataset.replay); }
-  if(t.matches(".steps li")){ const id=t.parentElement.id.slice(3), S=scn[id]; showRules(id); if(S){ S.paused=true; S.tok++; clearTimeout(S.h); } const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="▶ Lanjut"; setStep(id,+t.dataset.i); SFX.step(); hush(); const vi=+t.dataset.i-1; if(GBY[id].voice) sayLines(GBY[id].voice[vi],null,GBY[id].fast||1); else say(GBY[id].steps[vi]); }
+  if(t.matches(".steps li")){ const id=t.parentElement.id.slice(3), S=scn[id]; showRules(id); if(S){ S.paused=true; S.tok++; clearTimeout(S.h); } const b=document.querySelector(`[data-pause="${id}"]`); if(b) b.textContent="▶ Lanjut"; setStep(id,+t.dataset.i); SFX.page(); hush(); const vi=+t.dataset.i-1; if(GBY[id].voice) sayLines(GBY[id].voice[vi],null,GBY[id].fast||1); else say(GBY[id].steps[vi]); }
 });
 // timer tersinkron: dikontrol juri, tampil di semua layar
 const dur = id => GX(id).timer || 60;
@@ -977,7 +977,7 @@ function playIntro(k){ document.querySelectorAll(".face").forEach(f=>f.classList
 }
 function kadoAuto(on,keep){ clearTimeout(kadoH); kadoTok++; if(!keep||kadoI>=KSEQ.length-1) kadoI=-1; if(!on||kadoPaused) return; kadoNext(); }
 function kadoNext(){ if(kadoPaused||curV!=="kado") return; if(kadoI+1>=KSEQ.length){ kadoPaused=true; const ak=$("#autoKado"); if(ak) ak.textContent="▶ Putar animasi"; return; } kadoI=(kadoI+1)%KSEQ.length; const st=KSEQ[kadoI]; const tok=++kadoTok; let txt;
-  if(typeof st==="number"){ if(kadoI===4){ const gl=document.getElementById("giftLayer"); if(gl) gl.style.opacity=1; } kadoN=st; playFace(st); txt=faceText(st); } else { playIntro(st); txt=INTRO[st]; } SFX.step();
+  if(typeof st==="number"){ if(kadoI===4){ const gl=document.getElementById("giftLayer"); if(gl) gl.style.opacity=1; } kadoN=st; playFace(st); txt=faceText(st); } else { playIntro(st); txt=INTRO[st]; } SFX.page();
   const go=()=>{ if(tok===kadoTok&&!kadoPaused&&curV==="kado") kadoNext(); };
   const t0=Date.now(); if(AU.nar) say(txt,()=>{ kadoH=setTimeout(go,Math.max(1400,4000-(Date.now()-t0))); }); else kadoH=setTimeout(go,typeof st==="number"?4000:4600); }
 const faceText=n=>`Angka ${n}. ${DICE[n-1].t}. ${DICE[n-1].d}`;
