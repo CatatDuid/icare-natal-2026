@@ -250,6 +250,7 @@ button.warn{background:#7a2e32!important;color:#fffaf2!important;border-color:#7
 .hidden{display:none!important}
 @media (max-width:800px){.stagewrap{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.fsl{display:none}.now,.tg .tl{display:none}.tg{padding:8px 10px;min-width:44px;justify-content:center}.top{gap:6px}.brand{flex:1;overflow:hidden;text-overflow:ellipsis}.top{justify-content:space-between}.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vs{display:none}.team{border-radius:20px}.team::before{inset:6px}nav a.jr{margin-left:0}.brand{font-size:19px}}
+@media (hover:none) and (pointer:coarse){#folBtn{display:none!important}} /* Dan 17 Des: HP tidak bisa jadi proyektor */
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
 </style>
 </head>
@@ -702,7 +703,7 @@ function cekRender(){ if(curV!=="cek") return; const items=[
   $("#cekOk").classList.toggle("hidden",!items.every(x=>x[1])); }
 setInterval(cekRender,800);
 document.addEventListener("click",async e=>{ const b=e.target.closest("[data-ck]"); if(!b) return; const k=b.dataset.ck;
-  if(k==="fol"){ AU.fol=true; syncAU(); lastCur=undefined; toast("Ikuti juri menyala"); }
+  if(k==="fol"){ if(isHP){ toast("Ikuti juri hanya untuk laptop proyektor"); return; } AU.fol=true; syncAU(); lastCur=undefined; toast("Ikuti juri menyala"); }
   if(k==="snd"){ AU.snd=true; syncAU(); ac(); sfxLoad(); auUnl=true; unlockClips(Object.values(CLIP)); SFX.score(); setTimeout(()=>playClip("Satu",null,()=>sayCountTTS("Satu")),700); }
   if(k==="vid"){ const p=($("#ckPin")||{}).value||""; try{ await vidLoad(p.trim()); vpin=p.trim(); try{ localStorage.setItem("icare_vpin",vpin); }catch(er){} toast("Video terbuka"); vidNav(); }catch(er){ toast(/PIN/.test(er.message)?"PIN salah":"Gagal: "+er.message); } }
   if(k==="fs"){ fullscreen(); }
@@ -741,7 +742,7 @@ addEventListener("keydown",e=>{
 });
 function fullscreen(){ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} }
 $("#fs").onclick=fullscreen;
-$("#folBtn").onclick=()=>{ AU.fol=!AU.fol; syncAU(); toast(AU.fol?"Layar ini otomatis mengikuti acara yang dipilih juri":"Ikuti juri mati"); if(AU.fol){ lastCur=undefined; follow(); } };
+$("#folBtn").onclick=()=>{ if(isHP&&!AU.fol){ toast("Ikuti juri hanya untuk laptop proyektor"); return; } AU.fol=!AU.fol; syncAU(); toast(AU.fol?"Layar ini otomatis mengikuti acara yang dipilih juri":"Ikuti juri mati"); if(AU.fol){ lastCur=undefined; follow(); } };
 $("#sndBtn").onclick=()=>{ AU.snd=!AU.snd; if(AU.snd){ AU.nar=true; syncAU(); AU.allOff=false; try{ vidEl.muted=false; }catch(e){} ac(); sfxLoad(); SFX.score(); preloadClips(); if(hasTTS) pickVoice(); toast("Semua suara nyala"); music(location.hash==="#penutup"); } else { AU.nar=false; syncAU(); hush(); cutSfx(); musOn=false; clearTimeout(musH); AU.allOff=true; try{ vidEl.muted=true; }catch(e){} toast("Semua suara mati (narasi, musik, efek, video)"); } };
 $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast("Narasi mati"); return; }
   preloadClips(); if(hasTTS) pickVoice(); toast("Narasi nyala");
@@ -749,7 +750,7 @@ $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast(
 
 // ====== SUARA & NARASI ======
 const AU={snd:false,nar:false,ctx:null};
-try{ AU.snd=localStorage.getItem("icare_snd")!=="0"; AU.nar=localStorage.getItem("icare_nar")==="1"; AU.fol=localStorage.getItem("icare_fol")==="1"; }catch(e){}
+try{ AU.snd=localStorage.getItem("icare_snd")!=="0"; AU.nar=localStorage.getItem("icare_nar")==="1"; AU.fol=localStorage.getItem("icare_fol")==="1"; }catch(e){} const isHP=matchMedia("(hover:none) and (pointer:coarse)").matches; if(isHP) AU.fol=false;
 function ac(){ if(!AU.ctx){ try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(AU.ctx.state==="suspended") AU.ctx.resume().catch(()=>{}); return AU.ctx; }
 function bell(f,t0=0,vol=.1,len=1.6){ if(!AU.snd||!isProj()||curV==="juri") return; /* suara hanya dari laptop proyektor (Dan 15 Des) */ const c=ac(); if(!c) return; const t=c.currentTime+t0+.02;
   [[1,1],[2.01,.32],[3.03,.1]].forEach(([m,v])=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+len/m); o.connect(g); g.connect(bus(c)); o.start(t); o.stop(t+len+.05); }); }
