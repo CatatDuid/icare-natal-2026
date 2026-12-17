@@ -703,7 +703,7 @@ function cekRender(){ if(curV!=="cek") return; const items=[
 setInterval(cekRender,800);
 document.addEventListener("click",async e=>{ const b=e.target.closest("[data-ck]"); if(!b) return; const k=b.dataset.ck;
   if(k==="fol"){ AU.fol=true; syncAU(); lastCur=undefined; toast("Ikuti juri menyala"); }
-  if(k==="snd"){ AU.snd=true; syncAU(); ac(); auUnl=true; unlockClips(Object.values(CLIP)); SFX.score(); setTimeout(()=>playClip("Satu",null,()=>sayCountTTS("Satu")),700); }
+  if(k==="snd"){ AU.snd=true; syncAU(); ac(); sfxLoad(); auUnl=true; unlockClips(Object.values(CLIP)); SFX.score(); setTimeout(()=>playClip("Satu",null,()=>sayCountTTS("Satu")),700); }
   if(k==="vid"){ const p=($("#ckPin")||{}).value||""; try{ await vidLoad(p.trim()); vpin=p.trim(); try{ localStorage.setItem("icare_vpin",vpin); }catch(er){} toast("Video terbuka"); vidNav(); }catch(er){ toast(/PIN/.test(er.message)?"PIN salah":"Gagal: "+er.message); } }
   if(k==="fs"){ fullscreen(); }
   try{ document.activeElement&&document.activeElement.blur(); }catch(er){}
@@ -742,7 +742,7 @@ addEventListener("keydown",e=>{
 function fullscreen(){ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} }
 $("#fs").onclick=fullscreen;
 $("#folBtn").onclick=()=>{ AU.fol=!AU.fol; syncAU(); toast(AU.fol?"Layar ini otomatis mengikuti acara yang dipilih juri":"Ikuti juri mati"); if(AU.fol){ lastCur=undefined; follow(); } };
-$("#sndBtn").onclick=()=>{ AU.snd=!AU.snd; if(AU.snd){ AU.nar=true; syncAU(); AU.allOff=false; try{ vidEl.muted=false; }catch(e){} ac(); SFX.score(); preloadClips(); if(hasTTS) pickVoice(); toast("Semua suara nyala"); music(location.hash==="#penutup"); } else { AU.nar=false; syncAU(); hush(); cutSfx(); musOn=false; clearTimeout(musH); AU.allOff=true; try{ vidEl.muted=true; }catch(e){} toast("Semua suara mati (narasi, musik, efek, video)"); } };
+$("#sndBtn").onclick=()=>{ AU.snd=!AU.snd; if(AU.snd){ AU.nar=true; syncAU(); AU.allOff=false; try{ vidEl.muted=false; }catch(e){} ac(); sfxLoad(); SFX.score(); preloadClips(); if(hasTTS) pickVoice(); toast("Semua suara nyala"); music(location.hash==="#penutup"); } else { AU.nar=false; syncAU(); hush(); cutSfx(); musOn=false; clearTimeout(musH); AU.allOff=true; try{ vidEl.muted=true; }catch(e){} toast("Semua suara mati (narasi, musik, efek, video)"); } };
 $("#narBtn").onclick=()=>{ AU.nar=!AU.nar; syncAU(); if(!AU.nar){ hush(); toast("Narasi mati"); return; }
   preloadClips(); if(hasTTS) pickVoice(); toast("Narasi nyala");
   if(GBY[curV]) startScene(curV); if(curV==="kado"){ kadoPaused=false; $("#autoKado").textContent="⏸ Jeda animasi"; kadoAuto(true); } };
@@ -758,8 +758,13 @@ function cutSfx(){ const b=AU.bus; if(!b) return; AU.bus=null; if(b.context.stat
 window.__rt=(k,v)=>k==="s"?rtState(v):k==="c"?rtScore(v):JSON.parse(JSON.stringify({state,n:scores.length}));
 window.__snd=()=>({bus:AU.bus,musOn,clip:!!(curA&&!curA.paused),quiet:!!(scn[curV]&&scn[curV].quiet),step:scn[curV]?scn[curV].n:null,tok:narTok});
 function stopAll(keepVid){ hush(); cutSfx(); musOn=false; clearTimeout(musH); musStop(); if(!keepVid) vidStop(); }
-const SFX={ step:()=>bell(1318.5,0,.04,1.1), score:()=>{ bell(784,0,.09); bell(1174.7,.13,.09); }, tick:()=>bell(1568,0,.035,.3),
-  end:()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2)), reveal:()=>[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>bell(f,i*.17,.1,2.6)) };
+/* Efek suara ElevenLabs (Dan 17 Des): file audio/sfx_*.mp3 diputar lewat AU.bus (ikut mute/cutSfx); lonceng lama jadi cadangan */
+const SFXB={}, SFXL={};
+function sfxLoad(){ const c=AU.ctx; if(!c||!AUD_LOCAL) return; ["step","score","tick","end","reveal","slot","spin"].forEach(n=>{ if(SFXL[n]) return; SFXL[n]=1; fetch(AUD_LOCAL+"sfx_"+n+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(buf=>{ SFXB[n]=buf; }).catch(()=>{ SFXL[n]=0; }); }); }
+function sfx(n,fb,vol=1,t0=0){ if(!AU.snd||!isProj()||curV==="juri") return; const c=ac(); if(!c) return; const b=SFXB[n]; if(!b){ sfxLoad(); if(fb) fb(); return; } try{ const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; g.gain.value=vol; s.connect(g); g.connect(bus(c)); s.start(c.currentTime+t0+.01); }catch(e){ if(fb) fb(); } }
+const SFX={ step:()=>sfx("step",()=>bell(1318.5,0,.04,1.1),.8), score:()=>sfx("score",()=>{ bell(784,0,.09); bell(1174.7,.13,.09); }), tick:()=>sfx("tick",()=>bell(1568,0,.035,.3),.7),
+  end:()=>sfx("end",()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2))), chime:()=>[784,659.3,523.3].forEach((f,i)=>bell(f,i*.3,.12,2.2)), reveal:()=>sfx("reveal",()=>[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>bell(f,i*.17,.1,2.6))),
+  spin:()=>sfx("spin",null,.8), slot:()=>sfx("slot",()=>{ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); }) };
 let idVoice=null; const hasTTS="speechSynthesis" in window;
 let mVoice=null, fVoice=null;
 function pickVoice(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang)); idVoice=vs.find(v=>/google/i.test(v.name))||vs[0]||null;
@@ -777,7 +782,7 @@ function clipEl(n){ if(!AUC[n]){ const a=new Audio((AUD_LOCAL||AUD_BASE)+n+".mp3
 function preloadClips(){ Object.values(CLIP).forEach(clipEl); }
 function unlockClips(ns){ ns.forEach(n=>{ const a=clipEl(n); if(a===curA) return; a.muted=true; try{ const pr=a.play(); if(pr&&pr.then) pr.then(()=>{ if(a!==curA){ a.pause(); a.currentTime=0; } a.muted=false; }).catch(()=>{ a.muted=false; }); else a.muted=false; }catch(e){ a.muted=false; } }); }
 function audioBlocked(){ if(!isProj()||$("#auHint")) return; const d=document.createElement("button"); d.id="auHint"; d.textContent="Suara diblokir browser. Klik di sini sekali untuk menyalakan suara."; d.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;background:#7a2e32;color:#fffaf2;border:0;border-radius:14px;padding:14px 22px;font:600 18px Outfit;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer"; d.onclick=()=>{ ac(); unlockClips(Object.values(CLIP)); d.remove(); }; document.body.appendChild(d); }
-setTimeout(()=>{ if(AU.nar||isProj()) preloadClips(); },2000);
+setTimeout(()=>{ if(AU.nar||isProj()) preloadClips(); if(isProj()&&AUD_LOCAL){ ac(); sfxLoad(); } },2000);
 let clipKill=null;
 function stopClip(){ if(clipKill){ const k=clipKill; clipKill=null; k(); } if(curA){ try{ curA.onended=curA.onerror=null; curA.pause(); curA.currentTime=0; }catch(e){} curA=null; } }
 // true = rekaman diputar; onFail dipanggil kalau rekaman gagal sebelum selesai
@@ -905,8 +910,9 @@ const SLOT_MS=2400; let prevWord, wInit=false, slotOn=false;
 function runSlot(final){ const el=$("#wordBig"); if(!el) return; slotOn=true; const lbl=$("#wLbl"); if(lbl) lbl.textContent=(state.cat?"Kategori "+state.cat+" · ":"")+"Mengacak…";
   const usedR=new Set((state.remote&&state.remote.used)||[]); let pool=words.filter(x=>x.cat===state.cat&&x.word!==final&&!usedR.has(x.word)).map(x=>x.word); if(pool.length<4) pool=words.filter(x=>x.cat===state.cat&&x.word!==final).map(x=>x.word); if(pool.length<3) pool=words.filter(x=>x.word!==final).map(x=>x.word); if(!pool.length) pool=["…"];
   el.classList.remove("empty","catv","landed"); setTimeout(stageSync,0); let t=0, d=55, i=Math.floor(Math.random()*pool.length); const steps=[]; while(t<SLOT_MS-400){ steps.push(t); t+=d; d=Math.min(d*1.13,380); }
-  steps.forEach((at,k)=>setTimeout(()=>{ el.textContent=pool[(i+k)%pool.length]; el.classList.remove("roll"); void el.offsetWidth; el.classList.add("roll"); try{ stageSync(); }catch(e){} if(isProj()) bell(2350,0,.018,.09); },at));
-  setTimeout(()=>{ slotOn=false; el.classList.remove("roll"); el.textContent=final; el.classList.add("landed"); if(isProj()){ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); } setTimeout(()=>{ if(state.word===final&&curV==="telepathy") sayCount(final); },450); render(); },SLOT_MS); }
+  steps.forEach((at,k)=>setTimeout(()=>{ el.textContent=pool[(i+k)%pool.length]; el.classList.remove("roll"); void el.offsetWidth; el.classList.add("roll"); try{ stageSync(); }catch(e){} if(isProj()&&!SFXB.spin) bell(2350,0,.018,.09); },at));
+  if(isProj()&&SFXB.spin) SFX.spin(); else sfxLoad();
+  setTimeout(()=>{ slotOn=false; el.classList.remove("roll"); el.textContent=final; el.classList.add("landed"); if(isProj()) SFX.slot(); setTimeout(()=>{ if(state.word===final&&curV==="telepathy") sayCount(final); },450); render(); },SLOT_MS); }
 const CNT=["Satu","Dua","Tiga","Empat","Lima"];
 function isProj(){ return AU.fol||matchMedia("(min-width:1024px)").matches; }
 function setTeam(t){ t=t==="suami"||t==="istri"?t:"all"; try{ localStorage.setItem("icare_team",t); }catch(e){} if(t==="all") delete document.body.dataset.team; else document.body.dataset.team=t; document.querySelectorAll("[data-opteam]").forEach(x=>x.classList.toggle("on",x.dataset.opteam===t)); }
@@ -916,7 +922,7 @@ function sayCountTTS(t){ if(!hasTTS) return; try{ speechSynthesis.cancel(); cons
 let qKey={}, kT=null; setInterval(()=>{ { const kt=state.k_turn||0; if(curV==="kado"&&kT!==null&&kt!==kT&&!kadoPaused){ kadoPaused=true; const ak=$("#autoKado"); if(ak) ak.textContent="▶ Putar animasi"; hush(); kadoAuto(false,true); } kT=kt; }
   { const S=scn[curV]; if(S&&!S.quiet&&state.t_game===curV&&state.t_end&&!GX(curV).countdown){ S.quiet=true; hush(); }
     if(GBY[curV]){ const k=[state.t_game===curV?state.t_end:"",GBY[curV].nq?[state.cat||"",state.word||"",state.board?1:0].join("/"):"",scores.filter(r=>!r.voided&&r.game===curV).length].join("|"); if(qKey[curV]!==undefined&&qKey[curV]!==k&&S&&!S.quiet){ S.quiet=true; hush(); } qKey[curV]=k; } }
-  cdTrack(); tickTimers(); [...GAMES,{id:"kado"}].forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(g.countdown&&run&&l!==lastL[id]&&(lastL[id]!==undefined||l>0)){ sayCount(l>0?(CNT[dur(id)-l]||""):"Peragakan!"); } if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>(g.countdown?0:3)&&l<=5) SFX.tick(); if(l===0&&g.countdown) SFX.end(); /* Dan 17 Des: 3-2-1 + waktu habis cukup suara hype, tanpa tik/lonceng */ if(!g.countdown&&(l===0||l<=3)) sayCount(["Waktu habis!","Satu!","Dua!","Tiga!"][l]); } lastL[id]=run?l:undefined; }); },250);
+  cdTrack(); tickTimers(); [...GAMES,{id:"kado"}].forEach(g=>{ const id=g.id, run=state.t_game===id&&!!state.t_end, l=tLeft(id); if(g.countdown&&run&&l!==lastL[id]&&(lastL[id]!==undefined||l>0)){ sayCount(l>0?(CNT[dur(id)-l]||""):"Peragakan!"); } if(run&&lastL[id]===undefined&&g.countdown&&l>0) SFX.tick(); if(run&&lastL[id]!==undefined&&l!==lastL[id]){ if(l>(g.countdown?0:3)&&l<=5) SFX.tick(); if(l===0&&g.countdown) SFX.chime(); /* Dan 17 Des: 3-2-1 + waktu habis suara hype; buzzer ElevenLabs lalu "Waktu habis!" */ if(!g.countdown&&l>0&&l<=3) sayCount(["","Satu!","Dua!","Tiga!"][l]); if(!g.countdown&&l===0){ SFX.end(); setTimeout(()=>{ if(state.t_game===id) sayCount("Waktu habis!"); },650); } } lastL[id]=run?l:undefined; }); },250);
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; let [cmd,id]=b.dataset.t.split("|"); if(cmd==="toggle") cmd=(state.t_game===id&&state.t_end&&tLeft(id)>0)?"pause":"start"; const l=tLeft(id);
   if(cmd==="start"){ const left=(l>0&&!GX(id).countdown)?l:dur(id); act("set_timer",{p_game:id,p_end:new Date(Date.now()+left*1000).toISOString(),p_left:null},"Timer mulai"); }
   if(cmd==="pause") act("set_timer",{p_game:id,p_end:null,p_left:l},"Timer dijeda");

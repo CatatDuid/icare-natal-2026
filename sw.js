@@ -1,6 +1,6 @@
 // Service worker sederhana: halaman selalu ambil versi terbaru dari internet (cadangan dari cache),
 // file narasi audio disimpan agar cepat. Data skor, video privat, dan Supabase tidak pernah di-cache.
-const C = "icare-v2";
+const C = "icare-v3";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"]).catch(() => {}))); });
 self.addEventListener("activate", e => { e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== C) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener("fetch", e => {
