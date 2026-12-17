@@ -79,7 +79,7 @@ body.pres .jeda,body.pres .closing{min-height:calc(100vh - 60px)}
 #stage .sgs{min-width:14vw;text-align:center;border-radius:24px;padding:2vh 1.5vw;background:#2f4a3a}#stage .sgs.i{background:#7a2e32}#stage .sgs b{display:block;font:700 clamp(56px,7vw,130px)/1.1 Outfit,sans-serif;color:#ffe6b0}#stage .sgs span{font:600 clamp(14px,1.4vw,22px) Outfit}
 #stage .sgsub{font:500 clamp(18px,2vw,32px) Outfit;color:#f3e6cf;min-height:1.3em}
 #stage .sgw{font:600 clamp(80px,11vw,210px)/1.05 'Cormorant Garamond',serif;text-align:center;max-width:92vw}
-#stage .sgw.roll{filter:blur(1.3px);opacity:.85}#stage .sgw.land{animation:land .6s cubic-bezier(.2,.9,.3,1.3)}
+#stage .sgw.roll{animation:none;filter:blur(.9px);color:#f3dca6}#stage .sgw.roll.tk{animation:sgtick .16s ease-out}@keyframes sgtick{from{transform:translateY(-35%);opacity:.3;filter:blur(3px)}to{transform:none;opacity:1}}#sgMid:has(.sgw:not(:empty)){min-width:min(64vw,1200px)}#stage .sgw.land{animation:land .6s cubic-bezier(.2,.9,.3,1.3)}
 #stage .sgc{font:700 clamp(60px,8vw,150px)/1 Outfit;color:#e9c47a;min-height:1.1em}#stage .sgc.go{color:#ffd27a;text-shadow:0 0 50px rgba(255,210,122,.6)}#stage .sgc.pop{animation:tcpop .45s cubic-bezier(.2,.9,.3,1.2)}
 #tcard{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#3a2a1c 0%,#1a120c 70%);animation:fade .6s ease}#tcard.out{pointer-events:none;z-index:89}
 #tcard .tcin{text-align:center;color:#fffaf2;animation:tcpop 1s cubic-bezier(.2,.9,.3,1.2)}#tcard .tck{font:600 clamp(18px,2.2vw,34px) Outfit;letter-spacing:.3em;text-transform:uppercase;color:#e9c47a}#tcard .tct{font:600 clamp(56px,9vw,150px)/1.05 'Cormorant Garamond',serif;margin:.15em 0}#tcard .tcl{width:min(420px,40vw);height:2px;margin:0 auto;background:linear-gradient(90deg,transparent,#e9c47a,transparent)}#tcard .tcs{font:500 clamp(18px,2vw,30px) Outfit;margin-top:.8em;color:#f3dfb8}
@@ -825,7 +825,7 @@ function stageSync(){ const g=curV, G=GX(g); const proj=isProj()&&document.body.
       catWatch(sb,cats,"#sgSub"); if(!state.cat){ setT("#sgSub","Pilih kategori"); return; }
       if(!sb._on) setT("#sgSub","Kategori "+state.cat+" · menunggu acak kata…"); return; }
     stageSet(true); setT("#sgK",state.cat?"Kategori "+state.cat:"Telepathy Runningman"); setT("#sgT","");
-    const big=$("#wordBig"), sw=$("#sgW"); const wt=slotOn&&big?big.textContent:(w||""); if(sw.textContent!==wt){ sw.textContent=wt; } sw.classList.toggle("roll",slotOn); if(!slotOn&&stg.mode!=="landed"){ stg.mode="landed"; sw.classList.remove("land"); void sw.offsetWidth; sw.classList.add("land"); } if(slotOn) stg.mode="slot";
+    const big=$("#wordBig"), sw=$("#sgW"); const wt=slotOn&&big?big.textContent:(w||""); if(sw.textContent!==wt){ sw.textContent=wt; if(slotOn){ sw.classList.remove("tk"); void sw.offsetWidth; sw.classList.add("tk"); } } sw.classList.toggle("roll",slotOn); if(!slotOn&&stg.mode!=="landed"){ stg.mode="landed"; sw.classList.remove("land"); void sw.offsetWidth; sw.classList.add("land"); } if(slotOn) stg.mode="slot";
     const c=slotOn?"":(run?(l>0?String(dur(g)+1-l):"Peragakan!"):"1 · 2 · 3"); const ce=$("#sgC"); if(ce.textContent!==c){ ce.textContent=c; ce.classList.toggle("go",c==="Peragakan!"); ce.classList.remove("pop"); void ce.offsetWidth; if(c&&c!=="1 · 2 · 3") ce.classList.add("pop"); }
     setT("#sgSub",slotOn?"Mengacak kata…":(run?"":"Bersiap…")); $("#stage").classList.remove("warn"); return; }
   // game dengan timer
@@ -905,7 +905,7 @@ const SLOT_MS=2400; let prevWord, wInit=false, slotOn=false;
 function runSlot(final){ const el=$("#wordBig"); if(!el) return; slotOn=true; const lbl=$("#wLbl"); if(lbl) lbl.textContent=(state.cat?"Kategori "+state.cat+" · ":"")+"Mengacak…";
   const usedR=new Set((state.remote&&state.remote.used)||[]); let pool=words.filter(x=>x.cat===state.cat&&x.word!==final&&!usedR.has(x.word)).map(x=>x.word); if(pool.length<4) pool=words.filter(x=>x.cat===state.cat&&x.word!==final).map(x=>x.word); if(pool.length<3) pool=words.filter(x=>x.word!==final).map(x=>x.word); if(!pool.length) pool=["…"];
   el.classList.remove("empty","catv","landed"); setTimeout(stageSync,0); let t=0, d=55, i=Math.floor(Math.random()*pool.length); const steps=[]; while(t<SLOT_MS-400){ steps.push(t); t+=d; d=Math.min(d*1.13,380); }
-  steps.forEach((at,k)=>setTimeout(()=>{ el.textContent=pool[(i+k)%pool.length]; el.classList.remove("roll"); void el.offsetWidth; el.classList.add("roll"); if(isProj()) bell(2350,0,.018,.09); },at));
+  steps.forEach((at,k)=>setTimeout(()=>{ el.textContent=pool[(i+k)%pool.length]; el.classList.remove("roll"); void el.offsetWidth; el.classList.add("roll"); try{ stageSync(); }catch(e){} if(isProj()) bell(2350,0,.018,.09); },at));
   setTimeout(()=>{ slotOn=false; el.classList.remove("roll"); el.textContent=final; el.classList.add("landed"); if(isProj()){ bell(1568,0,.09,1.2); bell(2093,.09,.08,1.4); } setTimeout(()=>{ if(state.word===final&&curV==="telepathy") sayCount(final); },450); render(); },SLOT_MS); }
 const CNT=["Satu","Dua","Tiga","Empat","Lima"];
 function isProj(){ return AU.fol||matchMedia("(min-width:1024px)").matches; }
